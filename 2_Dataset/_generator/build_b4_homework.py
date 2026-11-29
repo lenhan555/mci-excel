@@ -290,7 +290,7 @@ def wrap_rows(ws, start, rows, widths=None, head=True):
 
 def common_sheets(wb):
     so = wb.create_sheet("So_lieu_he_thong")
-    so["A1"] = "SỐ LIỆU ĐỐI SOÁT TỪ HỆ THỐNG BÁN HÀNG — THÁNG 4/2025 THEO CỬA HÀNG"; so["A1"].font = TITLE
+    so["A1"] = "SỐ LIỆU ĐỐI SOÁT TỪ HỆ THỐNG BÁN HÀNG: THÁNG 4/2025 THEO CỬA HÀNG"; so["A1"].font = TITLE
     so["A2"] = "Bảng Group By của bạn (sau khi làm sạch) phải khớp đúng các con số này, từng cửa hàng."; so["A2"].font = NOTE
     header(so, 4, ["Store_Code", "Số dòng", "Tổng Quantity", "Doanh thu (VNĐ)"])
     for i, r in enumerate(g.itertuples(), start=5):
@@ -318,21 +318,42 @@ def common_sheets(wb):
 
 TASKS = [
     ("1", "Kết nối cả thư mục", "Data → Get Data → From File → From Folder → chọn thư mục B4_BTVN_Du_lieu\\Cua_hang → Combine & Transform Data "
-     "(file mẫu: file đầu tiên). Đổi tên query thành Sales_T4. Chưa đụng tới thư mục Bo_sung."),
+     "(file mẫu: file đầu tiên). Đổi tên query thành Sales_T4. Chưa đụng tới thư mục Bo_sung.",
+     f"Query Sales_T4 gộp {mh['files_main']} file của thư mục Cua_hang: cột Source.Name cùng 7 cột dữ liệu từ Order_ID đến Unit_Price. "
+     "Chưa làm sạch gì, chưa có Store_Code.",
+     f"Transform → Count Rows ra {vn(mh['lines_main'])} dòng. Source.Name có {mh['files_main']} giá trị khác nhau."),
     ("2", "Store_Code lấy từ tên file", "Các file không có cột Store_Code: mã cửa hàng nằm trong tên file (ST01_2025-04.csv). Giữ cột Source.Name → "
-     "Transform → Extract → Text Before Delimiter, dấu \"_\" → đổi tên cột thành Store_Code."),
+     "Transform → Extract → Text Before Delimiter, dấu \"_\" → đổi tên cột thành Store_Code.",
+     f"Cột Store_Code có đúng {mh['files_main']} giá trị, từ ST01 đến ST12, mỗi giá trị khớp tên một file. Không còn cột Source.Name.",
+     "Column distribution của Store_Code: 12 distinct, mỗi giá trị 4 ký tự."),
     ("3", "Làm sạch", "Xóa bước Changed Type tự động. Order_Date → Using Locale: Date, Vietnamese (Vietnam); Unit_Price → Using Locale: Whole Number, "
-     "Vietnamese (Vietnam); Line_No, Quantity → Whole Number. Bỏ dòng \"Tổng cộng\" cuối mỗi file. Product_Code: Trim rồi UPPERCASE. "
-     "Remove Duplicates (cả bảng). Thêm cột Revenue = Quantity × Unit_Price."),
-    ("4", "Kiểm tra mã sản phẩm", "Nạp sheet Product (Data → From Table/Range). Merge Queries as New: Sales_T4 × Product theo Product_Code, "
-     "Join Kind = Left Anti. Ghi lại số dòng trước khi sửa mã (bước 3) và sau khi sửa: phải còn 0 dòng."),
+     "Vietnamese (Vietnam); Line_No, Quantity → Whole Number. Bỏ dòng \"Tổng cộng\" cuối mỗi file. "
+     "Thêm cột Revenue = Quantity × Unit_Price. Chưa sửa Product_Code và chưa Remove Duplicates (làm ở việc 4).",
+     "Không ô nào báo Error. Order_Date trải trong tháng 4/2025, Unit_Price là số nguyên đầy đủ (19000, không phải 19), không còn dòng \"Tổng cộng\". "
+     "Revenue bằng Quantity × Unit_Price ở mọi dòng.",
+     "Column profile: Order_Date nhỏ nhất 01/04/2025, lớn nhất 30/04/2025; Unit_Price từ 10.000 đến 650.000; Error = 0."),
+    ("4", "Kiểm tra mã sản phẩm và dòng trùng", "Nạp sheet Product (Data → From Table/Range). Merge Queries as New: Sales_T4 × Product theo Product_Code, "
+     "Join Kind = Left Anti; ghi số dòng (lần 1). Quay lại Sales_T4: Product_Code → Trim, ghi số dòng của query Merge (lần 2); "
+     "rồi UPPERCASE, ghi số dòng (lần 3). Cuối cùng Remove Duplicates (cả bảng) trên Sales_T4.",
+     "Số dòng Left Anti ghi ba lần: lần 1 lớn hơn 0, lần 2 nhỏ hơn lần 1, lần 3 bằng 0 (đưa ba số vào sheet Insight). "
+     "Product_Code chỉ còn dạng P001 đến P040 viết hoa, không còn dòng trùng.",
+     f"Transform → Count Rows của query Merge: lần 1 = {n_code}, lần 2 = {n_lower}, lần 3 = 0. Product_Code dài đúng 4 ký tự."),
     ("5", "Đối soát với hệ thống", "Tạo query Reference từ Sales_T4 → Group By Store_Code: So_dong = Count Rows, Tong_SL = Sum Quantity, "
      "Doanh_thu = Sum Revenue. So từng cửa hàng với sheet So_lieu_he_thong. Cửa hàng nào lệch, vì sao? Xử lý bằng thư mục Bo_sung "
-     "(không gõ tay số liệu), Refresh All đến khi khớp cả 12 cửa hàng."),
+     "(không gõ tay số liệu), Refresh All đến khi khớp cả 12 cửa hàng.",
+     f"Bảng Group By có {mh['stores']} dòng, 4 cột Store_Code | So_dong | Tong_SL | Doanh_thu. Sau khi xử lý hết chênh lệch, cả 3 cột khớp "
+     f"So_lieu_he_thong ở {mh['stores']}/{mh['stores']} cửa hàng; dòng tổng: {vn(mh['rows'])} dòng · {vn(mh['qty'])} · {vn(mh['revenue'])} VNĐ.",
+     "Hiệu số với So_lieu_he_thong bằng 0 ở mọi ô. Cửa hàng nào lệch thì ghi tên và số chênh vào Insight trước khi sửa."),
     ("6", "% đạt target tháng 4", "Nạp Target_2025 (From Table/Range, vùng A3:N15), Unpivot về Store_Code | Thang | Target, Thang là số, lọc Thang = 4. "
-     "Merge bảng Group By (câu 5) với Target theo Store_Code, thêm cột Pct_Dat = Doanh_thu / Target. Đặt tên query KetQua_T4."),
+     "Merge bảng Group By (câu 5) với Target theo Store_Code, thêm cột Pct_Dat = Doanh_thu / Target. Đặt tên query KetQua_T4.",
+     f"KetQua_T4 có {mh['stores']} dòng, 6 cột Store_Code | So_dong | Tong_SL | Doanh_thu | Target | Pct_Dat, Pct_Dat định dạng phần trăm. "
+     f"Không cửa hàng nào thiếu Target. Tổng Target tháng 4 là {vn(mh['target'])} VNĐ.",
+     f"Cả chuỗi (tổng doanh thu ÷ tổng Target) đạt {pct(mh['pct_all'])}; ST07 đạt {pct(mh['st07_pct'])}."),
     ("7", "Load và insight", "Close & Load: Sales_T4 và KetQua_T4 ra sheet (Table); các query còn lại Only Create Connection. "
-     "Sheet Insight: ghi các lỗi đã sửa (loại lỗi, số dòng) và 1 câu insight có con số so sánh, nguyên nhân khả dĩ, hàm ý."),
+     "Sheet Insight: ghi các lỗi đã sửa (loại lỗi, số dòng) và 1 câu insight có con số so sánh, nguyên nhân khả dĩ, hàm ý.",
+     "Workbook có hai sheet mới Sales_T4 và KetQua_T4 dạng Table; các query còn lại ở trạng thái Connection only. Sheet Insight liệt kê "
+     "ít nhất 3 lỗi (loại lỗi · số dòng · cách sửa), trong đó có lỗi phát hiện nhờ đối soát ở câu 5, và 1 câu insight đủ ba phần.",
+     f"Sales_T4 {vn(mh['rows'])} dòng, KetQua_T4 {mh['stores']} dòng. Refresh All không báo lỗi."),
 ]
 SELF_CHECK = [
     f"Sales_T4: {vn(mh['rows'])} dòng, doanh thu {vn(mh['revenue'])} VNĐ (khớp số tháng 4 sau Refresh trên lớp)",
@@ -343,13 +364,13 @@ SELF_CHECK = [
 
 # --- Đề
 wb = Workbook(); de = wb.active; de.title = "De_bai"
-de["A1"] = "BÀI TẬP VỀ NHÀ BUỔI 4 (BẮT BUỘC) — PIPELINE POWER QUERY CHO DỮ LIỆU THÁNG 4/2025 THEO CỬA HÀNG"; de["A1"].font = TITLE
+de["A1"] = "BÀI TẬP VỀ NHÀ BUỔI 4 (BẮT BUỘC): PIPELINE POWER QUERY CHO DỮ LIỆU THÁNG 4/2025 THEO CỬA HÀNG"; de["A1"].font = TITLE
 de["A2"] = ("Nộp trước Buổi 5. Đặt tên file: B4_BTVN_<HoTen>.xlsx (làm ngay trên file này). Tháng 4/2025, hệ thống POS mới xuất mỗi cửa hàng một file CSV "
-            f"vào thư mục B4_BTVN_Du_lieu\\Cua_hang ({mh['files_main']} file). Kế toán cần doanh thu và % đạt target theo cửa hàng — nhưng trước hết phải khớp số liệu hệ thống.")
+            f"vào thư mục B4_BTVN_Du_lieu\\Cua_hang ({mh['files_main']} file). Kế toán cần doanh thu và % đạt target theo cửa hàng, nhưng trước hết phải khớp số liệu hệ thống. Bài tập dượt cho bài capstone: tiêu chí C2 (Chuẩn bị dữ liệu: Power Query, đối soát, Refresh).")
 de["A2"].font = NOTE; de["A2"].alignment = Alignment(wrap_text=True, vertical="top"); de.row_dimensions[2].height = 42
-de["A3"] = "Nộp bài tại https://hocvien.mcivietnam.com/auth#/ — Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678"; de["A3"].font = BOLD
-de.merge_cells("A2:C2")
-header(de, 5, ["#", "Việc cần làm", "Yêu cầu"])
+de["A3"] = "Nộp bài tại https://hocvien.mcivietnam.com/auth#/. Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678"; de["A3"].font = BOLD
+de.merge_cells("A2:E2")
+header(de, 5, ["#", "Việc cần làm", "Yêu cầu", "Kết quả kỳ vọng", "Tự kiểm tra nhanh"])
 for i, row in enumerate(TASKS, start=6):
     for j, val in enumerate(row, start=1):
         c = de.cell(row=i, column=j, value=val); c.font = BODY; c.alignment = Alignment(wrap_text=True, vertical="top")
@@ -358,7 +379,7 @@ de.cell(row=kr, column=1, value="Tự kiểm tra trước khi nộp").font = BOL
 for i, tx in enumerate(SELF_CHECK, start=kr + 1):
     de.cell(row=i, column=2, value="☐ " + tx).font = BODY
 de.cell(row=kr + len(SELF_CHECK) + 2, column=1, value="Gợi ý: xem handout B4, mục 7 (lấy thông tin từ tên file) và mục 3 (đối soát trong Power Query).").font = NOTE
-set_widths(de, [5, 30, 110])
+set_widths(de, [5, 26, 70, 58, 44])
 common_sheets(wb)
 ins_ = wb.create_sheet("Insight")
 ins_["A1"] = "INSIGHT CỦA BẠN"; ins_["A1"].font = TITLE
@@ -482,7 +503,7 @@ rows = [("#", "Lỗi", "Vị trí / dấu hiệu", "Cách sửa"),
          f"Order_ID = \"Tổng cộng\", Order_Date và Unit_Price trống; Quantity là tổng cả file. Chưa bỏ thì số dòng thừa {n_footer} và Tổng Quantity gấp đôi (Revenue trống nên doanh thu không đổi).",
          "Filter Order_ID ≠ \"Tổng cộng\" (hoặc bỏ dòng Order_Date null). Column profile: Order_Date có Empty là dấu hiệu."),
         (3, f"Product_Code sai dạng: {n_lower} mã viết thường, {n_space} mã dính dấu cách cuối", code_where + ". Left Anti ra "
-         f"{n_code} dòng trước khi sửa; chỉ Trim thì còn {n_lower} dòng.", "Transform → Format → Trim rồi UPPERCASE trên Product_Code, trước Merge"),
+         f"{n_code} dòng trước khi sửa; chỉ Trim thì còn {n_lower} dòng.", "Merge Left Anti trước để ghi số dòng lần 1, rồi Transform → Format → Trim, UPPERCASE trên Product_Code"),
         (4, f"{n_dup} dòng trùng tuyệt đối", dup_where, "Remove Duplicates trên cả bảng (chọn mọi cột), sau khi đã Trim / UPPERCASE"),
         (5, "Ngày dd/mm/yyyy và giá kiểu Việt Nam (\"19.000\")", "Máy locale English (United States): Order_Date ngày ≥ 13 thành Error, ngày ≤ 12 đảo ngày–tháng; "
          "Unit_Price \"19.000\" thành 19 (không báo lỗi). Doanh thu nhỏ đi 1.000 lần.", "Xóa bước Changed Type tự động; Change Type → Using Locale → Vietnamese (Vietnam)"),

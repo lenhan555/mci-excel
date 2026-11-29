@@ -138,8 +138,8 @@ top_store = max(JS, key=lambda k: JS[k]["rev"])
 # =====================================================================
 d = base_doc()
 para(d, "MCI – MAGIC CODE INSTITUTE", bold=True, color=GREY, size=9)
-d.add_heading("Handout Buổi 4 — Tiền xử lý dữ liệu với Power Query", level=1)
-para(d, "Tài liệu tự học đi kèm Buổi 4. Mục 1–3 tóm tắt những gì đã làm trên lớp; mục 4–9 là công cụ KHÔNG giảng chi tiết trên lớp, đọc sau buổi học rồi làm "
+d.add_heading("Handout Buổi 4: Tiền xử lý dữ liệu với Power Query", level=1)
+para(d, "Tài liệu tự học đi kèm Buổi 4. Mục 1–3 tóm tắt những gì đã làm trên lớp; mục 4–9 là công cụ KHÔNG giảng chi tiết trên lớp (riêng mục 8 nhắc lại tham số DataFolder đã làm ở slide 21), đọc sau buổi học rồi làm "
         "bài tập về nhà (bắt buộc) ở mục 10. Ví dụ viết trên các file Practice/ của Buổi 4 (Data_Sales/*.csv, B4_Lookups.xlsx, B4_Target_2025.xlsx) và "
         "file đáp án B4_MCI_Mart_Answer.xlsx. Tên lệnh giữ tiếng Anh như trên Ribbon của Power Query Editor.", italic=True, color=GREY)
 
@@ -147,16 +147,16 @@ d.add_heading("Mục lục", level=2)
 for s in ["1. Tóm tắt: pipeline Power Query của Buổi 4 · lệnh chính", "2. Locale: đọc đúng ngày và số kiểu Việt Nam",
           "3. Đối soát ngay trong Power Query", "4. Index Column và công cụ cho cột số", "5. Pivot Column và Transpose (chiều ngược của Unpivot)",
           "6. Quản lý query trong workbook: Duplicate / Reference, Load To, Properties", "7. From Folder nâng cao: tên file (Source.Name), Transform Sample File",
-          "8. PRO TIP: tham số hóa đường dẫn thư mục, Rolling Calendar", "9. Xử lý sự cố: Formula.Firewall, privacy levels, lỗi hay gặp",
+          "8. Tham số DataFolder (nhắc lại slide 21) · PRO TIP Rolling Calendar", "9. Xử lý sự cố: Formula.Firewall, privacy levels, lỗi hay gặp",
           "10. Bài tập về nhà (bắt buộc)", "11. Checklist trước Buổi 5"]:
     bullet(d, s)
 
 # 1 Tóm tắt
 d.add_heading("1. Tóm tắt: pipeline Power Query của Buổi 4", level=2)
 para(d, "Power Query ghi mỗi thao tác làm sạch thành một bước trong Applied Steps. Refresh là chạy lại toàn bộ các bước trên dữ liệu mới, "
-        "nên việc làm sạch chỉ làm MỘT LẦN. Kết quả cuối buổi là 6 bảng sạch, nạp riêng vào Data Model — viên gạch cho Buổi 5.")
+        "nên việc làm sạch chỉ làm MỘT LẦN. Kết quả cuối buổi là 6 bảng sạch, nạp riêng vào Data Model: viên gạch cho Buổi 5.")
 table(d, [["Query", "Nguồn", "Các bước chính", "Load", "Số dòng"],
-          ["Sales", "Practice/Data_Sales/ (From Folder)", "Xóa Changed Type tự động · Trim Store_Code · Using Locale (vi-VN) cho Order_Date, Unit_Price · Remove Duplicates · Revenue, Nam, Thang",
+          ["Sales", "Practice/Data_Sales/ (From Folder, Source = DataFolder & \"Data_Sales\")", "17 bước: 6 bước Combine tự sinh · xóa Changed Type tự động · bỏ Source.Name · Trim Store_Code · Using Locale (vi-VN) cho Order_Date, Unit_Price · Remove Duplicates · Revenue, Nam, Thang",
            "Table Sales (sheet Sales_PQ) + Data Model", f"{vn(M['q_rows'])} → {vn(M['all_rows'])} sau khi thả tháng 4"],
           ["Product", "B4_Lookups.xlsx, bảng Product", "Remove Duplicates theo Product_Code (P015 trùng)", "Connection + Data Model", f"{M['product_raw']} → {M['product']}"],
           ["Store · Customer", "B4_Lookups.xlsx", "Giữ nguyên", "Connection + Data Model", f"{M['store']} · {vn(M['customer'])}"],
@@ -178,7 +178,7 @@ d.add_heading("2. Locale: đọc đúng ngày và số kiểu Việt Nam", level
 para(d, "Power Query đọc ngày và số theo định dạng vùng miền (locale). Mặc định là locale của máy đang chạy Excel, không phải của người tạo ra file. "
         "File CSV của MCI Mart viết ngày dd/mm/yyyy và giá có dấu chấm ngăn nghìn (\"19.000\").")
 table(d, [["Đọc cột theo", "Order_Date \"13/01/2025\"", "Order_Date \"02/01/2025\"", "Unit_Price \"19.000\""],
-          ["English (United States)", "Error (không có tháng 13)", "01/02/2025 — sai, không báo lỗi", "19 — sai 1.000 lần, không báo lỗi"],
+          ["English (United States)", "Error (không có tháng 13)", "01/02/2025: sai, không báo lỗi", "19: sai 1.000 lần, không báo lỗi"],
           ["Vietnamese (Vietnam)", "13/01/2025 ✔", "02/01/2025 ✔", "19000 ✔"]], [4.0, 3.8, 4.4, 3.8], first_bold=True)
 para(d, f"Trên file tháng 1: đọc kiểu Mỹ thì {vn(F1['day13'])} / {vn(F1['raw'])} dòng Order_Date báo lỗi, {vn(F1['day_le12'])} dòng còn lại không báo lỗi, trong đó {vn(F1['day_le12'] - F1['day_le12_same'])} dòng bị đảo ngày–tháng ({vn(F1['day_le12_same'])} dòng có ngày = tháng như 01/01 vẫn đúng); "
         f"Unit_Price chạy từ {vn(M['jan_price_us_min'])} đến {vn(M['jan_price_us_max'])} thay vì {vn(M['jan_price_min'])} đến {vn(M['jan_price_max'])}.")
@@ -238,7 +238,7 @@ tool(d, "Transform → Pivot Column", "Ngược của Unpivot: lấy các giá t
      tip="Có nhiều dòng cùng tọa độ thì chọn Sum; chọn Don't Aggregate sẽ ra lỗi ở các ô đó.")
 tool(d, "Transform → Transpose", "Lật cả bảng: dòng thành cột, cột thành dòng. Không nhận biết \"cột cùng loại\" như Unpivot.",
      example=([["Bảng Target_2025 (12 dòng × 14 cột)", "Unpivot Other Columns", "Transpose"],
-               ["Kết quả", "144 dòng × 4 cột, dạng tidy", "14 dòng × 12 cột, mỗi cửa hàng thành một cột — vẫn không tidy"]], [5.4, 5.3, 5.3]),
+               ["Kết quả", "144 dòng × 4 cột, dạng tidy", "14 dòng × 12 cột, mỗi cửa hàng thành một cột, vẫn không tidy"]], [5.4, 5.3, 5.3]),
      tip="Transpose hợp với bảng bị xoay nghiêng hoàn toàn (tên trường nằm ở cột A). Sau Transpose thường phải Use First Row as Headers.")
 
 # 6 Workbook queries
@@ -263,16 +263,17 @@ tool(d, "Cột Source.Name → Extract → Text Before Delimiter", "Combine gi�
           "Đổi tên cột thành Store_Code. Cần tháng thì Text Between Delimiters \"_\" và \".\" → \"2025-04\"."],
      shot=("Query gộp từ thư mục Cua_hang: cột Source.Name và hộp Text Before Delimiter", "Homework/B4_BTVN_Du_lieu/Cua_hang (From Folder)", "H07_source_name.png"),
      tip="Bài tập về nhà cần đúng thao tác này: các file cửa hàng không có cột Store_Code.")
-tool(d, "Transform Sample File", "Query trợ giúp mà Combine tạo ra. Bước thêm ở đây chạy trên TỪNG FILE trước khi nối — dùng cho việc phải làm theo vị trí trong mỗi file.",
+tool(d, "Transform Sample File", "Query trợ giúp mà Combine tạo ra. Bước thêm ở đây chạy trên TỪNG FILE trước khi nối, dùng cho việc phải làm theo vị trí trong mỗi file.",
      how=["Ví dụ mỗi file có một dòng \"Tổng cộng\" ở cuối: mở Transform Sample File → Home → Remove Rows → Remove Bottom Rows → 1.",
           "Việc làm theo tên cột (Trim, Using Locale, Remove Duplicates) làm trên query gộp là đủ, dễ xem hơn."],
      tip="Nhóm query trợ giúp (Sample File, Parameter, Transform File, Transform Sample File) đừng xóa. Thư mục chỉ nên chứa file dữ liệu: thêm bước lọc Extension = \".csv\" ở đầu query gộp nếu có người để lẫn file khác.")
 
 # 8 PRO TIP
-d.add_heading("8. PRO TIP: tham số hóa đường dẫn thư mục, Rolling Calendar", level=2)
+d.add_heading("8. Tham số DataFolder (nhắc lại slide 21) · PRO TIP Rolling Calendar", level=2)
 tool(d, "Home → Manage Parameters → New Parameter", "Đường dẫn thư mục nằm ở một chỗ duy nhất. Chuyển máy hoặc chuyển thư mục: sửa tham số, không sửa từng query.",
      how=["Manage Parameters → New: Name DataFolder, Type Text, Current Value = đường dẫn thư mục Practice của bạn, có dấu \\ ở cuối → OK.",
-          "Bước Source của CẢ HAI query Sales và Sample File (nhóm Helper Queries): thay chuỗi đường dẫn bằng tham số như dưới đây. Sample File cũng đọc thư mục — sót nó thì sang máy khác vẫn lỗi.",
+          "Bước Source của Product, Store, Customer: Excel.Workbook(File.Contents(DataFolder & \"B4_Lookups.xlsx\"), null, true); của Target: DataFolder & \"B4_Target_2025.xlsx\" (slide 21).",
+          "Bước Source của CẢ HAI query Sales và Sample File (nhóm Helper Queries): thay chuỗi đường dẫn bằng tham số như dưới đây (slide 22). Sample File cũng đọc thư mục, sót nó thì sang máy khác vẫn lỗi.",
           "Danh sách tham số có thêm Parameter1 (kiểu Binary) do Combine tạo: để nguyên.",
           "File đáp án B4 (file khởi đầu Buổi 5) dùng đúng tham số này: mở trên máy mới thì Manage Parameters → sửa DataFolder → Refresh All."],
      m='Source = Folder.Files(DataFolder & "Data_Sales")',
@@ -315,16 +316,16 @@ table(d, [["Lỗi", "Dấu hiệu", "Xử lý"],
 d.add_heading("10. Bài tập về nhà (bắt buộc)", level=2)
 rich(d, [("File đề: ", {"bold": True}), (f"B4_BTVN_MCI_Mart_T4_2025.xlsx và thư mục B4_BTVN_Du_lieu (Cua_hang: {H['files_main']} file CSV tháng 4/2025, mỗi cửa hàng một file; "
                                          "Bo_sung: 1 file). Làm ngay trên file đề, nộp trước Buổi 5, tên file B4_BTVN_<HoTen>.xlsx. Sheet De_bai ghi đủ yêu cầu.", {})])
-rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/ — Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678", {})])
+rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/. Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678", {})])
 for s in ["From Folder thư mục Cua_hang → Combine & Transform; query Sales_T4. Store_Code tách từ tên file (mục 7).",
-          "Làm sạch: Using Locale cho ngày và giá, bỏ dòng \"Tổng cộng\", Trim + UPPERCASE Product_Code, Remove Duplicates, cột Revenue.",
-          "Kiểm tra mã sản phẩm bằng Merge Left Anti với sheet Product: ghi số dòng trước và sau khi sửa.",
+          "Làm sạch: Using Locale cho ngày và giá, bỏ dòng \"Tổng cộng\", cột Revenue.",
+          "Kiểm tra mã sản phẩm bằng Merge Left Anti với sheet Product: ghi số dòng trước khi sửa, sau Trim, sau UPPERCASE Product_Code; rồi Remove Duplicates.",
           "Group By Store_Code (Reference của Sales_T4), so từng cửa hàng với sheet So_lieu_he_thong. Lệch ở đâu? Xử lý bằng thư mục Bo_sung, Refresh All đến khi khớp.",
           "Unpivot Target_2025, lọc tháng 4, Merge với bảng Group By → Pct_Dat = Doanh_thu / Target (query KetQua_T4).",
           "Load Sales_T4, KetQua_T4 ra sheet; các query khác Only Create Connection. Sheet Insight: lỗi đã sửa + 1 câu insight."]:
     bullet(d, s)
 rich(d, [("Tự kiểm tra trước khi nộp: ", {"bold": True, "color": NAVY}),
-         (f"Sales_T4 {vn(H['rows'])} dòng, doanh thu {vn(H['revenue'])} VNĐ — đúng bằng dòng tháng 4 của PV_Refresh trên lớp; Left Anti 0 dòng; "
+         (f"Sales_T4 {vn(H['rows'])} dòng, doanh thu {vn(H['revenue'])} VNĐ, đúng bằng dòng tháng 4 của PV_Refresh trên lớp; Left Anti 0 dòng; "
           f"Group By khớp So_lieu_he_thong ở cả 12 cửa hàng; cả chuỗi đạt {pct(H['pct_all'])} target tháng 4.", {})])
 
 # 11 Checklist
