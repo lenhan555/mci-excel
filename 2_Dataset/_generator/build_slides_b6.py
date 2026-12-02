@@ -4,12 +4,11 @@
 - Chữ trên slide khai báo trong script này, khớp phần "Trên slide" của kịch bản.
 - Speaker notes lấy NGUYÊN VĂN từ kịch bản (Lời giảng, Ghi chú giảng viên), bỏ định dạng markdown,
   nên sửa lời giảng thì sửa Slide_Script_B6.md rồi chạy lại script này.
-- Quiz: shape đáp án tên "Answer …", lớp mờ "Dim …", hiện khi bấm (build_student_slides.py sẽ xóa ở bản _HocVien).
+- Quiz: shape đáp án tên "Answer …", lớp mờ "Dim …", hiện khi bấm.
 - Ảnh chụp thật lấy từ Materials/B6/Images (tên S<số slide>_…png, danh sách: _DANH_SACH_ANH.md); chưa có thì để khung [CHỤP].
 - Số liệu khớp build_b6_meta.json (build_b6_meta.py).
 
     python3 _generator/build_slides_b6.py     # cần python-pptx
-    python3 _generator/build_student_slides.py B6
 """
 import copy, os, re, sys
 for s_ in (sys.stdout, sys.stderr):
@@ -53,7 +52,7 @@ def _runs(p, parts, size, color, bold):
         text, f = part
         r = p.add_run(); r.text = text
         r.font.size = Pt(f.get("size", size)); r.font.bold = f.get("b", bold)
-        r.font.color.rgb = rgb(f.get("color", color)); r.font.name = "Arial"
+        r.font.color.rgb = rgb(f.get("color", color)); r.font.name = f.get("font", "Arial")
         if f.get("i"): r.font.italic = True
 
 def tb(s, x, y, w, h, paras, size=18, color=INK, bold=False, anchor="t", align=None, name="TextBox", bullet=False, space=6):
@@ -66,11 +65,23 @@ def tb(s, x, y, w, h, paras, size=18, color=INK, bold=False, anchor="t", align=N
     for i, para in enumerate(paras):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         if align: p.alignment = {"l": PP_ALIGN.LEFT, "ctr": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align]
-        if i: p.space_before = Pt(space)
+        opt = {}
+        if isinstance(para, tuple) and isinstance(para[1], dict) and isinstance(para[0], list): para, opt = para
+        if i: p.space_before = Pt(opt.get("space", space))
+        if opt.get("indent"): p._p.get_or_add_pPr().set("marL", str(int(Inches(opt["indent"]))))  # lùi dòng công thức
         if isinstance(para, str): para = [para]
         if bullet: para = [("•  ", {"color": NAVY, "b": True})] + list(para)
         _runs(p, para, size, color, bold)
     return sh
+
+def step(n, text):          # dòng bước: số thứ tự + câu hướng dẫn (CLAUDE.md, "Công thức trên slide")
+    return [(f"{n}. ", {"b": True, "color": NAVY}), text]
+
+def fxl(col=None, formula=None, text=None, size=13):  # dòng lùi vào: tên cột/measure (đậm) + công thức Consolas hoặc lời mô tả
+    runs = [(col + "  ", {"b": True, "color": NAVY})] if col else []
+    if formula: runs.append((formula, {"font": "Consolas", "color": RED, "size": size}))
+    if text: runs.append(text)
+    return (runs, {"space": 2, "indent": 0.3})
 
 def box(s, x, y, w, h, fill=None, line=None, lw=1, shape=MSO_SHAPE.RECTANGLE, radius=None, name="Box", alpha=None):
     sh = s.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h)); sh.name = name
@@ -325,8 +336,12 @@ def tbl_box(s, x, y, w, h, title, sub, fill=WHITE, line=NAVY, tcolor=NAVY, name=
        anchor="ctr", align="ctr", space=2)
 
 def numbered(s, x, y, w, h, items, size=16, space=12):
-    tb(s, x, y, w, h, [[(f"{k}. ", {"b": True, "color": NAVY}), t] if isinstance(t, str) else [(f"{k}. ", {"b": True, "color": NAVY})] + t
-                       for k, t in enumerate(items, 1)], size=size, space=space)
+    paras, k = [], 0
+    for t in items:
+        if isinstance(t, tuple): paras.append(t); continue      # dòng fxl(): không đánh số
+        k += 1
+        paras.append([(f"{k}. ", {"b": True, "color": NAVY}), t] if isinstance(t, str) else [(f"{k}. ", {"b": True, "color": NAVY})] + t)
+    tb(s, x, y, w, h, paras, size=size, space=space)
 
 R0 = "PHẦN 0 · MỞ ĐẦU"; R1 = "PHẦN 1 · BRIEF"; R2 = "PHẦN 2 · RÕ RÀNG & ĐƠN GIẢN"; R3 = "PHẦN 3 · CHỌN CHART"
 R4 = "PHẦN 4 · BỐ CỤC & CÔNG CỤ"; R5 = "PHẦN 5 · DỰ BÁO"; R6 = "PHẦN 6 · BUILD"; R7 = "PHẦN 7 · KỂ CHUYỆN & PHÁT HÀNH"; R8 = "PHẦN 8 · QUIZ & TỔNG KẾT"
@@ -341,6 +356,25 @@ def practice(n, title, rail, steps, check_title, check_lines, foot=None, size=16
     if foot: footnote(s, foot)
     notes(s, n)
     return s
+
+# [VẼ] Dải dòng chảy ở chân slide 17–21 và 26–30 (Slide_Script_B6.md, mục Cách dùng kịch bản), cùng khuôn build_slides_b4.py:
+# ô đang học tô navy, ô đã có tô nhạt, ô sắp tới chỉ có viền. Đặt dưới chân slide (footnote kết thúc ở 7,15 in).
+FLOW = ["Bố cục", "Slicer", "Data_Dash", "Cai_dat · RAG", "Nối Slicer", "Sparkline", "Chart xu hướng", "Chart chi tiết", "Dashboard"]
+F_LAYOUT, F_SLICER, F_DATA, F_CAIDAT, F_CONN, F_SPARK, F_TREND, F_DETAIL, F_DASH = range(9)
+
+def flow(s, *active):
+    n, gap, y, h = len(FLOW), 0.06, 7.17, 0.26
+    w = (W - gap * (n - 1)) / n
+    last = max(active)
+    for k, label in enumerate(FLOW):
+        x = L + k * (w + gap)
+        if k in active:   fill, line, color, bold = NAVY, None, WHITE, True
+        elif k < last:    fill, line, color, bold = "E3ECF7", None, NAVY, False
+        else:             fill, line, color, bold = WHITE, HAIR, MUTED, False
+        sh = box(s, x, y, w, h, fill=fill, line=line, lw=0.75, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.3, name=f"Flow {k + 1} {label}")
+        tf = sh.text_frame; tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER; _runs(p, [label], 9, color, bold)
 
 def tool_slide(n, title, rail, name, purpose):
     s = content(title, rail)
@@ -370,8 +404,8 @@ s1.notes_slide.notes_text_frame.text = NOTES[1]
 
 # 2 · Câu hỏi mở buổi
 s = content("Câu hỏi mở buổi", R0)
-tb(s, L, 1.75, W, 1.2, [[("“Giám đốc bán hàng có 5 giây. Họ cần thấy gì đầu tiên?”", {"b": True, "color": NAVY})]], size=28)
-chip(s, L, 3.05, 4.3, "Tầng 4 — Prescriptive · nhập môn Tầng 5", fill=WHITE, line=NAVY, color=NAVY, size=14, name="Tier chip")
+tb(s, L, 1.75, W, 1.2, [[("\"Giám đốc bán hàng có 5 giây. Họ cần thấy gì đầu tiên?\"", {"b": True, "color": NAVY})]], size=28)
+chip(s, L, 3.05, 4.3, "Tầng 4: Prescriptive · nhập môn Tầng 5", fill=WHITE, line=NAVY, color=NAVY, size=14, name="Tier chip")
 box(s, L, 3.75, 5.2, 2.2, fill=WHITE, line=BAD_TXT, lw=1.5, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05, name="Dashboard A")
 tb(s, L + 0.2, 3.85, 4.8, 2.0, [[("Dashboard A", {"b": True, "color": BAD_TXT, "size": 18})],
                               "12 biểu đồ · pie 3D · trục cắt khúc", "Không có target", "Người xem không biết nhìn đâu"], size=15, space=5)
@@ -386,9 +420,9 @@ notes(s, 2)
 s = content("Recap Buổi 5 & file khởi đầu", R0)
 tb(s, L, 1.75, 7.1, 4.8, [
     [("Viên gạch B5: ", {"b": True, "color": NAVY}), "mô hình ngôi sao 6 bảng, 6 relationship; 14 measure dùng chung; KPI dictionary; đối soát 64 ô với KPI_SUMIFS khớp 0."],
-    [("Bài về nhà B5: ", {"b": True, "color": NAVY}), "báo cáo của phòng Kinh doanh có 4 lỗi — Target chưa nối Calendar, tháng lấy từ Sales[Thang], GM% trung bình của biên từng dòng, số đơn đếm dòng. Đối soát trước, kết luận sau."],
+    [("Bài về nhà B5: ", {"b": True, "color": NAVY}), "báo cáo của phòng Kinh doanh có 4 lỗi: Target chưa nối Calendar, tháng lấy từ Sales[Thang], GM% trung bình của biên từng dòng, số đơn đếm dòng. Đối soát trước, kết luận sau."],
     [("File khởi đầu hôm nay ", {"b": True, "color": NAVY}), "= đáp án B5 (B5_MCI_Mart_Answer.xlsx). Lưu thành B6_<HoTen>.xlsx. KHÔNG bấm Refresh All. Mọi con số trên dashboard đến từ các measure này."],
-], size=18, bullet=True, space=16)
+], size=18, space=16)
 bricks(s, "B5 · Star schema + DAX", "B6 · Dashboard")
 footnote(s, "Demo: ../B5_Data_Model_DAX/Practice/B5_MCI_Mart_Answer.xlsx (sheet KPI_Dictionary) · ../B5_Data_Model_DAX/Homework/B5_BTVN_MCI_Mart_KPI_T1_T4_2025_Answer.xlsx (sheet Dap_an_loi)")
 notes(s, 3)
@@ -401,25 +435,24 @@ s = content("Dashboard brief", R1)
 tb(s, L, 1.5, W, 0.5, [[("Thứ tự: ", {"b": True, "color": NAVY}), "Audience → Câu hỏi / quyết định → KPI → Layout → Chart → Build → Story → Phát hành"]], size=16)
 table(s, L, 2.1, [2.0, 3.3, 5.77], [
     ["Mục", "Câu hỏi", "Dashboard MCI Mart"],
-    ["Người xem", "Executive, operational hay self-service?", "Sales Director — executive, xem trong họp ban điều hành"],
+    ["Người xem", "Executive, operational hay self-service?", "Sales Director (executive), xem trong họp ban điều hành"],
     ["Câu hỏi (3–5)", "Chỉ số · chiều · thời gian · mốc so sánh", "Q1 Tháng này đạt bao nhiêu % target, so với tháng trước và cùng kỳ? · Q2 Cửa hàng nào dưới 90% target? · Q3 Ngày nào bất thường? · Q4 5 sản phẩm đầu chiếm bao nhiêu % doanh thu? · Q5 Thành phố nào đóng góp nhiều nhất?"],
     ["Tần suất refresh", "Bao lâu một lần?", "Hằng tháng, khi có file tháng mới"],
     ["Quyết định", "Dashboard giúp quyết định gì?", "Hỗ trợ cửa hàng nào trước; điều chỉnh target"],
 ], size=13, rowh=0.62, bold_first=True)
-tip(s, L, 5.85, W, 0.85, "Câu hỏi yếu: “Xem doanh thu”, “Phân tích khách hàng” — chỉ là chủ đề, thiếu chỉ số, chiều, mốc so sánh.")
-footnote(s, "Mẫu brief: sheet Brief trong B6_<HoTen>.xlsx (tạo ở Slide 6) · Tiêu chí C1: ../B7_Capstone/Rubric_B7_Capstone.md")
+tip(s, L, 5.85, W, 0.85, "Câu hỏi yếu: \"Xem doanh thu\", \"Phân tích khách hàng\": chỉ là chủ đề, thiếu chỉ số, chiều, mốc so sánh.")
+footnote(s, "Mẫu brief: sheet Brief trong B6_<HoTen>.xlsx (tạo ở Slide 6) · Rubric bản học viên: trong brief capstone, phát ở Slide 41")
 notes(s, 5)
 
 # 6 · Thực hành brief
 practice(6, "Thực hành: viết brief của bạn", R1, [
     "Tạo sheet Brief trong B6_<HoTen>.xlsx.",
     "Chép bảng 4 mục của Slide 5, rồi viết lại 2 câu hỏi theo cách của bạn: đủ chỉ số · chiều · thời gian · mốc so sánh.",
-    "Đổi cặp với bạn bên cạnh: câu nào còn là chủ đề thì gạch và viết lại.",
-], "Kiểm tra (5 phút)", ["Mỗi câu hỏi có đủ 4 thành phần.", "Không câu nào bắt đầu bằng “Xem…” hoặc “Phân tích…”.",
+], "Kiểm tra (5 phút)", ["Mỗi câu hỏi có đủ 4 thành phần.", "Không câu nào bắt đầu bằng \"Xem...\" hoặc \"Phân tích...\".",
                          [("Brief này là bài tập của tiêu chí C1 trong capstone.", {"b": True, "color": NAVY})]])
 
 # 7 · Chia phần 2
-notes(section("2. Rõ ràng và đơn giản: dashboard tốt, xấu, “ugly”"), 7)
+notes(section("2. Rõ ràng và đơn giản: dashboard tốt, xấu, \"ugly\""), 7)
 
 # 8 · Bài kiểm tra 5 giây
 s = content("Bài kiểm tra 5 giây", R2)
@@ -433,13 +466,13 @@ footnote(s, "Ảnh: Demo/B6_Demo_DashboardXau.xlsx, sheet Dashboard_Xau (toàn t
 notes(s, 8)
 
 # 9 · Tốt · Xấu · Ugly
-s = content("Tốt · xấu · “ugly”: 5 nguyên tắc", R2)
+s = content("Tốt · xấu · \"ugly\": 5 nguyên tắc", R2)
 table(s, L, 1.5, [0.45, 2.7, 3.3], [
     ["#", "Nguyên tắc", "Ví dụ trong dữ liệu"],
     ["1", "Trục bar/column bắt đầu từ 0", "T3 vs T4/2024: chênh 0,96%; trục từ 236 triệu → cột cao gấp 2,9 lần"],
     ["2", "Không 3D", "Chiều sâu làm méo phần trăm"],
     ["3", "Pie ≤ 5 phần", "6 ngành: 34,5 · 22,5 · 18,0 · 11,6 · 11,6 · 1,8% → dùng bar"],
-    ["4", "Mỗi KPI có mốc so sánh", "296 triệu một mình không nói gì; so target 288 triệu → “đạt”"],
+    ["4", "Mỗi KPI có mốc so sánh", "297 triệu một mình không nói gì; so target 288 triệu → \"đạt\""],
     ["5", "Màu theo thực thể", "Bắc luôn xanh dương; target luôn xám nét đứt"],
 ], size=13, rowh=0.74)
 shot(s, 8.3, 1.5, 4.44, 4.45, "Hai biểu đồ cột T3/2024 và T4/2024 cạnh nhau: trục từ 236.000.000 (xấu) và từ 0 (tốt)", "Demo/B6_Demo_DashboardXau.xlsx · Demo_TrucY", "S09_truc_y.png")
@@ -464,9 +497,9 @@ table(s, L, 2.65, [4.4, 3.5, 3.17], [
     ["Phân phối, outlier", [("Histogram", {"b": True, "color": RED})], "Box & Whisker"],
     ["Quan hệ giữa hai biến", [("Scatter (+ trendline)", {"b": True, "color": RED})], "Bubble"],
     ["Địa lý", [("Map", {"b": True, "color": RED})], "Bar theo vùng"],
-    ["Chênh lệch cộng dồn (target → actual)", [("Waterfall", {"b": True, "color": RED})], "—"],
+    ["Chênh lệch cộng dồn (target → actual)", [("Waterfall", {"b": True, "color": RED})], "không có"],
 ], size=14, rowh=0.44)
-footnote(s, "Chart ít dùng (Area, Pie, Bubble, Radar, Funnel, Sunburst…): xem handout B6")
+footnote(s, "Chart ít dùng (Area, Pie, Bubble, Radar, Funnel, Sunburst...): xem handout B6")
 notes(s, 11)
 
 # 12 · Line · Column · Combo
@@ -474,7 +507,7 @@ s = content("Line · Column · Combo 2 trục", R3)
 tool(s, L, 1.45, 5.3, "Insert → Combo", "Hai thước đo khác đơn vị (VNĐ và %) trên cùng một chart; hoặc Actual (cột) với Target (đường).")
 tb(s, L, 2.75, 5.4, 2.6, [
     [("Line: ", {"b": True, "color": NAVY}), "xu hướng · ", ("Column/Bar: ", {"b": True, "color": NAVY}), "so sánh nhóm (trục từ 0)"],
-    [("Combo ngành, T1–T4/2025: ", {"b": True, "color": NAVY}), "cột = Doanh thu (Bánh kẹo 426.916.000 … Sữa 22.790.000); đường = Gross Margin % ở trục phụ (Bánh kẹo 39,4% … Thực phẩm khô 21,6%)."],
+    [("Combo ngành, T1–T4/2025: ", {"b": True, "color": NAVY}), "cột = Doanh thu (từ Bánh kẹo 426.916.000 đến Sữa 22.790.000); đường = Gross Margin % ở trục phụ (cao nhất Bánh kẹo 39,4%, thấp nhất Thực phẩm khô 21,6%)."],
     [("Insight: ", {"b": True, "color": NAVY}), "Thực phẩm khô lớn thứ ba (222.348.000) nhưng biên thấp nhất (21,6%)."],
 ], size=14, space=8)
 shot(s, 7.4, 1.5, 5.34, 3.9, "Combo: cột Doanh thu + đường GM% (trục phụ) theo 6 ngành", "Demo/B6_Demo_Chart.xlsx · Demo_Combo · A3:C9", "S12_combo_nganh.png")
@@ -487,12 +520,12 @@ s = content("Cơ cấu · Waterfall · Map", R3)
 tool(s, L, 1.45, 5.3, "Insert → Waterfall", "Từ Target đến Actual: ai kéo lên, ai kéo xuống.")
 tb(s, L, 2.6, 5.3, 3.0, [
     [("Cơ cấu: ", {"b": True, "color": NAVY}), "Stacked bar thay pie khi hơn 5 phần; Treemap khi cần thấy kích thước."],
-    [("Waterfall T3/2025: ", {"b": True, "color": NAVY}), "Target 285.000.000 → từng cửa hàng (ST12 −11.749.000, ST07 −10.461.000, ST08 +10.733.000 …) → Actual 269.608.000 (tổng −15.392.000). Cột đầu và cuối: Set as Total."],
+    [("Waterfall T3/2025: ", {"b": True, "color": NAVY}), "Target 285.000.000 → từng cửa hàng (ST12 −11.749.000, ST07 −10.461.000, ST08 +10.733.000, ST10 +9.446.000...) → Actual 269.608.000 (tổng −15.392.000). Cột đầu và cuối: Set as Total."],
     [("Map: ", {"b": True, "color": NAVY}), "theo thành phố (TP.HCM 108.885.000, T4). Cần Internet; không có thì dùng bar."],
 ], size=14, space=8)
 shot(s, 7.2, 1.5, 5.54, 3.9, "Waterfall từ Target 285.000.000 qua 12 cửa hàng đến Actual 269.608.000, hai cột Total", "Demo/B6_Demo_Chart.xlsx · Demo_Waterfall · A3:B17", "S13_waterfall.png")
 box(s, L, 5.65, W, 1.0, fill=BAD_BG, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06, name="Limit callout")
-tb(s, L + 0.2, 5.7, W - 0.4, 0.9, [[("Giới hạn: ", {"b": True, "color": BAD_TXT}), "PivotChart không làm được Waterfall, Map, Histogram, Treemap — chúng lấy dữ liệu từ một vùng ô. Muốn chạy theo Slicer, lấp vùng ô bằng CUBEVALUE (Slide 18, 29)."]], size=15, anchor="ctr")
+tb(s, L + 0.2, 5.7, W - 0.4, 0.9, [[("Giới hạn: ", {"b": True, "color": BAD_TXT}), "PivotChart không làm được Waterfall, Map, Histogram, Treemap: chúng lấy dữ liệu từ một vùng ô. Muốn chạy theo Slicer, lấp vùng ô bằng CUBEVALUE (Slide 18, 29)."]], size=15, anchor="ctr")
 footnote(s, "Ảnh: Demo/B6_Demo_Chart.xlsx, sheet Demo_Waterfall (A3:B17)")
 notes(s, 13)
 
@@ -506,7 +539,8 @@ tb(s, L, 2.55, 4.4, 3.1, [
 ], size=13, space=8)
 shot(s, 6.3, 2.5, 3.2, 3.0, "Histogram giá trị đơn Q1, bin 100.000, đuôi phải", "Demo_Phan_phoi", "S14a_histogram.png")
 shot(s, 9.6, 2.5, 3.14, 3.0, "Scatter 12 cửa hàng + trendline + R²", "Demo_Scatter", "S14b_scatter.png")
-tip(s, L, 5.75, W, 0.95, "Histogram: Format Axis → Bin width. Scatter: Add Trendline → Display R-squared; ô riêng gõ =CORREL(x, y).")
+tip(s, L, 5.75, W, 0.95, ["Histogram: Format Axis → Bin width · Scatter: Add Trendline → Display R-squared · ô G3:",
+                          [("=CORREL(B4:B15,C4:C15)", {"font": "Consolas", "color": RED, "size": 15})]])
 footnote(s, "Ảnh: Demo/B6_Demo_Chart.xlsx, sheet Demo_Phan_phoi (cột B) và Demo_Scatter (A3:C15)")
 notes(s, 14)
 
@@ -524,52 +558,55 @@ tb(s, L + 0.15, 1.6, 7.7, 0.35, "Slicer: Tháng · Miền", size=12, color=MUTED
 for k in range(6):
     box(s, L + 0.15 + k * 1.3, 2.0, 1.2, 0.95, fill=NAVY if k == 0 else ALT, line=HAIR, name=f"KPI card {k+1}")
     tb(s, L + 0.15 + k * 1.3, 2.0, 1.2, 0.95, ["KPI chính" if k == 0 else f"KPI {k+1}"], size=12, color=WHITE if k == 0 else INK, bold=True, anchor="ctr", align="ctr")
-tb(s, L + 0.15, 3.0, 4, 0.3, "Hàng 1 — KPI (góc trên trái = quan trọng nhất)", size=11, color=MUTED)
+tb(s, L + 0.15, 3.0, 4, 0.3, "Hàng 1: KPI (góc trên trái = quan trọng nhất)", size=11, color=MUTED)
 box(s, L + 0.15, 3.35, 3.8, 1.25, fill=ALT, line=HAIR, name="Line"); tb(s, L + 0.15, 3.35, 3.8, 1.25, "Line theo ngày", size=13, anchor="ctr", align="ctr", bold=True, color=NAVY)
 box(s, L + 4.1, 3.35, 3.75, 1.25, fill=ALT, line=HAIR, name="Combo"); tb(s, L + 4.1, 3.35, 3.75, 1.25, "Combo Actual vs Target", size=13, anchor="ctr", align="ctr", bold=True, color=NAVY)
-tb(s, L + 0.15, 4.65, 4, 0.3, "Hàng 2 — Trend", size=11, color=MUTED)
+tb(s, L + 0.15, 4.65, 4, 0.3, "Hàng 2: Trend", size=11, color=MUTED)
 for k, t in enumerate(["Waterfall theo cửa hàng", "Top 5 sản phẩm", "Map theo thành phố"]):
     box(s, L + 0.15 + k * 2.65, 5.0, 2.5, 1.45, fill=ALT, line=HAIR, name=f"Detail {k+1}")
     tb(s, L + 0.15 + k * 2.65, 5.0, 2.5, 1.45, t, size=13, anchor="ctr", align="ctr", bold=True, color=NAVY)
 tb(s, 9.9, 1.6, 2.84, 5.0, [
-    [("Tối đa 5–8 visual", {"b": True, "color": NAVY})], "Hôm nay: 7",
+    [("Tối đa 5–8 visual", {"b": True, "color": NAVY})], "Hôm nay: 6 (hàng thẻ KPI + 5 chart)",
     [("Mỗi visual trả lời một câu hỏi brief", {"b": True, "color": NAVY})], "Thẻ KPI + combo → Q1 · Waterfall → Q2 · Line → Q3 · Top 5 → Q4 · Map → Q5",
-    [("Đòi thêm chart?", {"b": True, "color": NAVY})], "Hỏi: “Nó trả lời câu nào trong brief?”"], size=14, space=8)
+    [("Đòi thêm chart?", {"b": True, "color": NAVY})], "Hỏi: \"Nó trả lời câu nào trong brief?\""], size=14, space=8)
+flow(s, F_LAYOUT)
 notes(s, 17)
 
 # 18 · CUBEVALUE
 s = content("CUBEVALUE · CUBEMEMBER · KPI card", R4)
-tool(s, L, 1.4, 8.0, "CUBEVALUE · CUBEMEMBER", "Đọc một con số từ measure trong Data Model vào một ô — nền của thẻ KPI.")
+tool(s, L, 1.4, 8.0, "CUBEVALUE · CUBEMEMBER", "Đọc một con số từ measure trong Data Model vào một ô: nền của thẻ KPI.")
 fx(s, L, 2.55, W, '=CUBEVALUE("ThisWorkbookDataModel","[Measures].[Total Revenue]","[Calendar].[Nam].&[2025]",Slicer_Thang,Slicer_Region)', size=12)
 tb(s, L, 3.2, 5.1, 3.4, [
     [("Đối số: ", {"b": True, "color": NAVY}), "kết nối · measure · các bộ lọc (member hoặc Slicer) = filter context của B5."],
-    [("Bắc × Tháng 3: ", {"b": True, "color": NAVY}), "90.210.000 (= DoiSoat_B2, B5)."],
+    [("Bắc × Tháng 3/2025: ", {"b": True, "color": NAVY}), "90.210.000 (sheet DoiSoat_B2 của B5, ô D6)."],
     [("Tháng 4/2025: ", {"b": True, "color": NAVY}), "Doanh thu 296.965.000 · Target 288.000.000 · Revenue vs Target % 103,1%."],
     [("PivotTable Analyze → OLAP Tools → Convert to Formulas: ", {"b": True, "color": NAVY}), "Excel tự viết CUBEVALUE từ Pivot."],
 ], size=14, space=8)
-shot(s, 6.97, 3.2, 2.7, 2.2, "Ô CUBEVALUE, gợi ý autocomplete", "Data_Dash · B3", "S18a_cubevalue.png")
+shot(s, 6.97, 3.2, 2.7, 2.2, "Ô CUBEVALUE, gợi ý autocomplete", "Data_Dash · ô F9", "S18a_cubevalue.png")
 shot(s, 9.77, 3.2, 2.97, 2.2, "Data_Dash: 6 KPI giá trị · target · mức đạt (T4)", "Data_Dash · A3:E9", "S18b_data_dash.png")
 tip(s, L, 5.65, W, 1.0, "Gõ sai tên measure → #N/A. Dùng gợi ý khi gõ, hoặc Convert to Formulas. Mức đạt = giá trị ÷ target là phép so sánh với hằng số, không phải định nghĩa KPI.")
-footnote(s, "Ảnh: B6_<HoTen>.xlsx, sheet Data_Dash (A3:E9). Mẫu: Practice/B5_MCI_Mart_Answer.xlsx, sheet DoiSoat_B2 (ô B6)")
+footnote(s, "Ảnh: Practice/B6_MCI_Mart_Dashboard_Answer.xlsx, sheet Data_Dash (ô B4, A3:E9). Mẫu: ../B5_Data_Model_DAX/Practice/B5_MCI_Mart_Answer.xlsx, sheet DoiSoat_B2 (ô D6)")
+flow(s, F_SLICER, F_DATA)
 notes(s, 18)
 
 # 19 · RAG
 s = content("RAG: màu + biểu tượng + chữ", R4)
-tool(s, L, 1.4, 8.0, "Conditional Formatting → Icon Sets", "Trạng thái đạt / cảnh báo / không đạt — không bao giờ chỉ dùng màu.")
-table(s, L, 2.5, [1.6, 2.3, 1.5, 1.6], [
+tool(s, L, 1.4, 8.0, "Conditional Formatting → Icon Sets", "Trạng thái đạt / cảnh báo / không đạt: không bao giờ chỉ dùng màu.")
+table(s, L, 2.5, [1.4, 2.8, 1.3, 1.5], [
     ["Mức", "Mức đạt", "Biểu tượng", "Chữ"],
     ["Đạt", "≥ 100%", [("✔", {"b": True, "color": GOOD})], "Đạt"],
-    ["Cảnh báo", "90% – < 100%", [("▲", {"b": True, "color": "B7791F"})], "Cảnh báo"],
+    ["Cảnh báo", "từ 90% đến dưới 100%", [("▲", {"b": True, "color": "B7791F"})], "Cảnh báo"],
     ["Không đạt", "< 90%", [("✘", {"b": True, "color": BAD_TXT})], "Không đạt"],
 ], size=14, rowh=0.5, fills={(1, 0): GOOD_BG, (2, 0): WARN_BG, (3, 0): BAD_BG})
 tb(s, L, 4.65, 7.0, 1.1, [
     [("Tháng 4: ", {"b": True, "color": NAVY}), "Doanh thu 103,1% ✔ · Đơn 96,6% ▲ · AOV 102,5% ✔ · GM ✔ · YoY ✔ · Khách 95,7% ▲"],
-    [("Tháng 2: ", {"b": True, "color": NAVY}), "Doanh thu 82,5% ▲ · YoY −0,9% ✘"],
+    [("Tháng 2: ", {"b": True, "color": NAVY}), "Doanh thu 82,5% ✘ · Đơn 82,3% ✘ · AOV 99,6% ▲ · Khách 86,4% ✘ · YoY −0,9% ✘"],
 ], size=14, space=6)
 shot(s, 8.97, 2.5, 3.77, 3.0, "6 thẻ KPI tháng 4/2025 với ✔ ▲ ✘ và nhãn chữ", "Dashboard (hàng KPI)", "S19_rag.png")
-tip(s, L, 5.75, 6.9, 0.95, "Bộ 3 Symbols (Circled): ba hình khác nhau, người mù màu vẫn đọc được. Ngưỡng ở sheet Cai_dat.")
-tip(s, 8.77, 5.75, 3.97, 0.95, "Edit Rule → Type = Formula, trỏ ô Cai_dat.", pro=True)
-footnote(s, "Ảnh: B6_<HoTen>.xlsx, sheet Dashboard (hàng KPI, tháng 4/2025). Ngưỡng: sheet Cai_dat (C13:C14)")
+tip(s, L, 5.75, 6.9, 0.95, "Bộ 3 Symbols (Circled): ba hình khác nhau, người mù màu vẫn đọc được. Ngưỡng ở sheet Cai_dat (ô C13, ô C14).")
+tip(s, 8.77, 5.75, 3.97, 0.95, "Edit Rule → Type = Formula, trỏ =Cai_dat!$C$13.", pro=True)
+footnote(s, "Ảnh: Practice/B6_MCI_Mart_Dashboard_Answer.xlsx, sheet Dashboard (hàng KPI, tháng 4/2025). Ngưỡng: sheet Cai_dat (C13:C14)")
+flow(s, F_CAIDAT)
 notes(s, 19)
 
 # 20 · Slicer · Report Connections
@@ -578,23 +615,25 @@ tool(s, L, 1.4, 8.0, "Report Connections", "Một Slicer điều khiển mọi P
 tb(s, L, 2.55, 5.4, 3.1, [
     "Slicer Tháng (Calendar[Thang]) và Miền (Store[Region]) sinh ra từ một Pivot; mặc định chỉ lọc Pivot đó.",
     [("Chuột phải Slicer → Report Connections → tick từng Pivot.", {"b": True, "color": NAVY})],
-    [("Combo 4 tháng: ", {"b": True, "color": NAVY}), "chỉ nối Miền; ghi trên tiêu đề “Cả 4 tháng · không đổi theo Slicer Tháng”."],
-    [("Thẻ KPI, waterfall, map: ", {"b": True, "color": NAVY}), "nghe Slicer qua đối số của CUBEVALUE."],
+    [("Combo 4 tháng: ", {"b": True, "color": NAVY}), "chỉ nối Miền; ghi trên tiêu đề \"Cả 4 tháng · không đổi theo Slicer Tháng\"."],
+    [("Thẻ KPI, waterfall, map: ", {"b": True, "color": NAVY}), "nghe Slicer qua đối số của CUBEVALUE; waterfall chỉ nghe Slicer Tháng."],
 ], size=14, space=8)
 shot(s, 7.2, 2.5, 5.54, 3.15, "Hộp Report Connections của Slicer Tháng", "chuột phải Slicer Tháng", "S20_report_connections.png")
 tip(s, L, 5.85, W, 0.85, "Pivot đổi cỡ cột khi Refresh làm vỡ bố cục → PivotTable Options → bỏ Autofit column widths on update.")
-footnote(s, "Ảnh: B6_<HoTen>.xlsx, chuột phải Slicer Tháng → Report Connections")
+footnote(s, "Ảnh: Practice/B6_MCI_Mart_Dashboard_Answer.xlsx, sheet Dashboard, chuột phải Slicer Tháng → Report Connections (các Pivot ở sheet PV_Dash)")
+flow(s, F_CONN)
 notes(s, 20)
 
 # 21 · Sparklines · Alt text
 s = content("Sparklines · Alt text", R4)
 tool(s, L, 1.4, 8.0, "Insert → Sparklines · Edit Alt Text", "Xu hướng thu nhỏ trong một ô; mô tả chart cho người đọc màn hình.")
 tb(s, L, 2.55, 5.3, 3.2, [
-    [("Sparkline ", {"b": True, "color": NAVY}), "dưới mỗi thẻ KPI: T1–T4 (Doanh thu 425,9 → 246,0 → 269,6 → 297,0 triệu). Dữ liệu từ hàng T1–T4 trong Data_Dash (CUBEVALUE theo từng tháng)."],
-    [("Alt text: ", {"b": True, "color": NAVY}), "một câu cho mỗi chart, ví dụ “Biểu đồ cột và đường: doanh thu thực tế so với target, T1–T4/2025”."],
+    [("Sparkline ", {"b": True, "color": NAVY}), "dưới mỗi thẻ KPI: T1–T4 (Doanh thu 425,9 → 246,0 → 269,6 → 297,0 triệu). Dữ liệu từ khối T1–T4 trong Data_Dash: tháng 1–4 ở hàng 13–16, Doanh thu ở ô B13:B16; CUBEVALUE cố định tháng, chỉ nghe Slicer Miền."],
+    [("Alt text: ", {"b": True, "color": NAVY}), "một câu cho mỗi chart, ví dụ \"Biểu đồ cột và đường: doanh thu thực tế so với target, T1–T4/2025\"."],
 ], size=14, space=10)
 shot(s, 7.2, 2.5, 5.54, 3.2, "Thẻ Doanh thu có sparkline T1–T4", "Dashboard (thẻ Doanh thu)", "S21_sparkline.png")
-footnote(s, "Ảnh: B6_<HoTen>.xlsx, sheet Dashboard (thẻ Doanh thu, sparkline) · Data_Dash (hàng T1–T4)")
+footnote(s, "Ảnh: Practice/B6_MCI_Mart_Dashboard_Answer.xlsx, sheet Dashboard (thẻ Doanh thu, sparkline) · Data_Dash (B13:B16) · tự chèn ở Slide 27")
+flow(s, F_SPARK)
 notes(s, 21)
 
 # 22 · Chia phần 5
@@ -605,7 +644,7 @@ s = content("Trendline tuyến tính + Forward", R5)
 tool(s, L, 1.4, 8.0, "Trendline → Linear · Forecast Forward", "Kéo dài xu hướng bằng đường thẳng.")
 tb(s, L, 2.5, 5.2, 3.3, [
     [("Bảng Ngày–Doanh thu: ", {"b": True, "color": NAVY}), "486 dòng, 01/01/2024–30/04/2025, không thiếu ngày."],
-    [("Linear: ", {"b": True, "color": NAVY}), "độ dốc +4.742 VNĐ/ngày, R² = 0,045 — giải thích 4,5% biến động."],
+    [("Linear: ", {"b": True, "color": NAVY}), "độ dốc +4.742 VNĐ/ngày, R² = 0,045: giải thích 4,5% biến động."],
     [("Forward 30 ngày: ", {"b": True, "color": NAVY}), "≈ 10,3 triệu/ngày, như nhau cả cuối tuần."],
     [("Thực tế: ", {"b": True, "color": NAVY}), "Thứ Hai 8,4 triệu → Chủ nhật 10,5 triệu (+25,1%)."],
     [("Đường này có tin được không?", {"b": True, "color": BAD_TXT})],
@@ -620,13 +659,13 @@ s = content("Forecast Sheet (ETS) · giới hạn", R5)
 tool(s, L, 1.4, 11.0, "Data → Forecast Sheet · FORECAST.ETS · FORECAST.ETS.CONFINT", "Dự báo có nhịp lặp, kèm dải tin cậy.")
 tb(s, L, 2.45, 5.2, 3.7, [
     [("Hộp thoại: ", {"b": True, "color": NAVY}), "Forecast End 30/05/2025 · Confidence 95% · Seasonality = Set Manually 7 (tự phát hiện ra 121, không phải 7) · Forecast Start có thể lùi để so với thực tế."],
-    [("Kết quả T5/2025: ", {"b": True, "color": NAVY}), "237,7 triệu (thấp hơn T4 thực tế cỡ 20%); cuối tuần +24%; dải 95% ±6,6 triệu ngày đầu, ±18,0 triệu trung bình — rộng hơn cả giá trị dự báo. Kiểm chứng ngược T4: 280,0 vs 297,0 triệu (−5,7%)."],
+    [("Kết quả T5/2025: ", {"b": True, "color": NAVY}), "237,7 triệu (thấp hơn T4 thực tế cỡ 20%); cuối tuần +24%; dải 95% ±6,6 triệu ngày đầu, ±18,0 triệu trung bình, rộng hơn cả giá trị dự báo. Kiểm chứng ngược T4: 280,0 vs 297,0 triệu (−5,7%)."],
     [("Giới hạn: ", {"b": True, "color": BAD_TXT}), "16 tháng chưa đủ 2 chu kỳ năm · Tết đổi ngày theo âm lịch (10/02/2024 · 29/01/2025 · 17/02/2026) · luôn kèm dải + giả định."],
     [("Dự báo = mẫu hình quá khứ + giả định.", {"b": True, "color": NAVY})],
 ], size=13, space=7)
 shot(s, 6.9, 2.45, 2.7, 3.3, "Hộp thoại Create Forecast Worksheet (Options)", "Data → Forecast Sheet", "S24a_forecast_dialog.png")
 shot(s, 9.7, 2.45, 3.04, 3.3, "Biểu đồ dự báo 30 ngày + hai đường Confidence Bound", "Demo_ETS", "S24b_forecast_chart.png")
-tip(s, L, 6.0, W, 0.75, "Hai hàm: FORECAST.ETS cho điểm dự báo; FORECAST.ETS.CONFINT cho nửa chiều rộng dải.")
+tip(s, L, 6.0, W, 0.75, "FORECAST.ETS cho điểm dự báo; FORECAST.ETS.CONFINT cho nửa chiều rộng dải. Ở nhà: làm lại trên Demo/B6_Demo_DuBao_HocVien.xlsx (sheet Vi_du_ETS), đối chiếu sheet Du_bao của file đáp án.")
 footnote(s, "Ảnh: Demo/B6_Demo_DuBao.xlsx (Data → Forecast Sheet trên tblNgay; hàm ETS ở sheet Demo_ETS)")
 notes(s, 24)
 
@@ -634,44 +673,52 @@ notes(s, 24)
 notes(section("6. Build: dựng dashboard từng bước"), 25)
 
 # 26–29 · Build
-practice(26, "Build 1: khung, Slicer, tham số", R6, [
-    "Sheet Cai_dat: target KPI (Orders 1.000 · AOV 300.000 · GM 33% · YoY +10% · Khách 700) và ngưỡng RAG (100% · 90%).",
-    "Sheet Dashboard: View → bỏ Gridlines; độ rộng cột đều; tiêu đề lớn ở A1.",
+s = practice(26, "Build 1: khung, Slicer, tham số", R6, [
+    "Sheet Cai_dat: target KPI ở ô C5:C9 (Orders 1.000 · AOV 300.000 · GM 33% · YoY +10% · Khách 700); ngưỡng RAG ô C13 = 100%, ô C14 = 90%.",
+    "Sheet Dashboard: View → bỏ Gridlines; độ rộng cột đều; tiêu đề lớn ở hàng 2.",
     "Sheet Data_Dash: vùng lấy dữ liệu cho thẻ KPI, waterfall, map (sẽ ẩn ở Slide 33).",
-    "Pivot trống từ Data Model → chèn Slicer Tháng (Calendar[Thang]) và Miền (Store[Region]); đặt lên Dashboard; chọn tháng 4.",
+    "Pivot trống từ Data Model (sheet mới, đặt tên PV_Dash) → chèn Slicer Tháng (Calendar[Thang]) và Miền (Store[Region]); đặt lên Dashboard; chọn tháng 4.",
     "Đặt tên Slicer Settings: Slicer_Thang, Slicer_Region.",
-], "Kiểm tra (8 phút)", ["Slicer Tháng đang chọn 4.", "Cai_dat có 5 target + 2 ngưỡng.", "Điểm hay vấp: Slicer cần một Pivot làm gốc."])
-practice(27, "Build 2: hàng KPI card", R6, [
-    "Data_Dash: 6 KPI × (giá trị · target · mức đạt · nhãn) bằng CUBEVALUE (Slicer_Thang, Slicer_Region) + hàng T1–T4 cho sparkline.",
+], "Kiểm tra (8 phút)", ["Slicer Tháng đang chọn 4.", "Cai_dat có 5 target + 2 ngưỡng.", "Điểm hay vấp: Slicer cần một Pivot làm gốc.",
+                        "Đã tạo Data_Dash, Cai_dat ở Slide 18–19? Dùng tiếp."])
+flow(s, F_SLICER, F_DATA, F_CAIDAT)
+s = practice(27, "Build 2: hàng KPI card", R6, [
+    "Data_Dash A3:E9: 6 KPI (hàng 4 Doanh thu đến hàng 9 Khách) × (giá trị · target · mức đạt · nhãn) bằng CUBEVALUE (Slicer_Thang, Slicer_Region) + khối T1–T4 ở hàng 13–16 cho sparkline.",
     "Dashboard: 6 thẻ (ô gộp, viền hairline, chữ lớn); thẻ Doanh thu ở góc trên trái.",
-    "Mỗi thẻ: tên KPI · giá trị · “Target …” · mức đạt + biểu tượng + nhãn · sparkline.",
+    "Mỗi thẻ: tên KPI · giá trị · \"Target ...\" · mức đạt + biểu tượng + nhãn · sparkline.",
     "Bấm Slicer sang tháng 3, tháng 2 và quay lại tháng 4.",
-], "Kiểm tra — tháng 4/2025", ["Doanh thu 296.965.000 (103,1%) ✔", "Đơn 966 (96,6%) ▲", "AOV 307.417 (102,5%) ✔", "GM 33,8% ✔ · YoY +24,0% ✔", "Khách 670 (95,7%) ▲",
-                            [("Tháng 2: Doanh thu 82,5% ▲ · YoY −0,9% ✘", {"b": True})]], size=14)
-practice(28, "Build 3: line ngày · combo vs Target", R6, [
+], "Kiểm tra (tháng 4/2025)", ["Doanh thu 296.965.000 (103,1%) ✔", "Đơn 966 (96,6%) ▲", "AOV 307.417 (102,5%) ✔", "GM 33,8% ✔ · YoY +24,0% ✔", "Khách 670 (95,7%) ▲",
+                            [("Tháng 2: Doanh thu 82,5% ✘ · YoY −0,9% ✘", {"b": True})]], size=14)
+flow(s, F_DATA, F_CAIDAT, F_SPARK)
+s = practice(28, "Build 3: line ngày · combo vs Target", R6, [
     "PivotChart Line: Filters Calendar[Nam] = 2025 · Rows Calendar[Date] · Values Total Revenue → Line. Nối Slicer Tháng và Miền.",
     "PivotChart Combo: Rows Calendar[Thang] · Values Total Revenue + Total Target → Revenue = Column, Target = Line xám nét đứt. Rows: Value Filters → Total Revenue > 0. Nối chỉ Slicer Miền.",
     "Tiêu đề chart là kết luận; thêm chú thích chỉ vào điểm bất thường.",
 ], "Kiểm tra (8 phút)", ["Combo: T1 120,6% · T2 82,5% · T3 94,6% · T4 103,1%", "Target T1–T4: 353 · 298 · 285 · 288 triệu", "Line tháng 4: 30 ngày",
-                       [("Combo = câu chuyện số 4: Tết 29/01 dồn mua sắm sang T1.", {"b": True, "color": NAVY})]])
-practice(29, "Build 4: Top 5 · Waterfall · Map", R6, [
+                       [("Combo cho thấy target lệch mùa Tết: Tết 29/01 dồn mua sắm sang T1.", {"b": True, "color": NAVY})]])
+flow(s, F_CONN, F_TREND)
+s = practice(29, "Build 4: Top 5 · Waterfall · Map", R6, [
     "Top 5: Rows Product[Product_Name] · Values Total Revenue → Value Filters → Top 10 → 5 → PivotChart Bar; nối cả hai Slicer.",
-    "Waterfall: Data_Dash A20:B33 — Target (Total Target), 12 Variance từng cửa hàng (CUBEMEMBER + CUBEVALUE), Actual (Total Revenue) → Insert → Waterfall; Set as Total đầu và cuối.",
-    "Map hoặc Bar: doanh thu từng thành phố (CUBEVALUE, Slicer_Thang) → Filled Map; không có Internet → Bar.",
-], "Kiểm tra — tháng 4", ["Top 5: Hộp quà Tết 35.100.000 · Chảo 29.155.000 · Dầu gội 26.565.000 · Mì tôm 19.712.000 · Bột giặt 19.276.000",
-                        "Waterfall: Target 288.000.000 → Actual 296.965.000 (+8.965.000)", [("Tháng 3: ST07 −10.461.000", {"b": True, "color": NAVY})]], size=14)
+    "Waterfall: Data_Dash A20:C33. Hàng 21–32: mã (cột A), tên (cột B), CUBEVALUE measure Variance theo mã và Slicer_Thang (cột C). Hàng 33 là Tổng, ô C33:",
+    fxl(formula="=SUM(C21:C32)"),
+    fxl(text="Chọn B20:C33 → Insert → Waterfall; Set as Total cho Tổng."),
+    "Map hoặc Bar: Data_Dash A37:B46: 9 thành phố (cột City của sheet Store, bỏ trùng), doanh thu bằng CUBEVALUE → Filled Map; không có Internet → Bar.",
+], "Kiểm tra (tháng 4)", ["Top 5: Hộp quà Tết 35.100.000 · Chảo 29.155.000 · Dầu gội 26.565.000 · Mì tôm 19.712.000 · Bột giặt 19.276.000",
+                        "Waterfall: Tổng (ô C33) +8.965.000 = 296.965.000 − 288.000.000", [("Tháng 3: ST07 −10.461.000 · Tổng −15.392.000", {"b": True, "color": NAVY})]], size=14)
+flow(s, F_DETAIL)
 
 # 30 · Build 5
 s = content("Build 5: ráp trang · kiểm tra 5 giây", R6)
 numbered(s, L, 1.55, 5.6, 4.2, [
-    "Sắp 7 visual theo bố cục Slide 17; căn lề bằng Align; màu theo thực thể; target xám nét đứt.",
+    "Sắp 6 visual (hàng thẻ KPI + 5 chart) theo bố cục Slide 17; căn lề bằng Align; màu theo thực thể; target xám nét đứt.",
     "Report Connections: Tháng nối mọi Pivot trừ combo; Miền nối tất cả.",
     "Alt text cho từng chart; tiêu đề chart là kết luận.",
-    "Kiểm tra 5 giây: đổi cặp — KPI chính · đạt hay chưa · nhìn đâu tiếp.",
+    "Kiểm tra 5 giây: đổi cặp, nói KPI chính · đạt hay chưa · nhìn đâu tiếp.",
 ], size=14, space=10)
 shot(s, 7.4, 1.55, 5.34, 3.85, "Dashboard hoàn chỉnh, tháng 4/2025 (toàn trang)", "Practice/B6_MCI_Mart_Dashboard_Answer.xlsx · Dashboard", "S30_dashboard_t4.png")
-tip(s, L, 5.65, W, 1.0, "Kiểm tra: bấm Slicer Tháng 4 → 3 → 2: thẻ, line, waterfall, Top 5, map đều đổi; combo không đổi. Tối đa 8 visual.")
+tip(s, L, 5.65, W, 1.0, "Kiểm tra: bấm Slicer Tháng 4 → 3 → 2: thẻ, line, waterfall, Top 5, map đều đổi; combo không đổi. Slicer Miền không đổi waterfall (chỉ theo Tháng). Tối đa 8 visual.")
 footnote(s, "Ảnh: Practice/B6_MCI_Mart_Dashboard_Answer.xlsx, sheet Dashboard (tháng 4/2025)")
+flow(s, F_CONN, F_DASH)
 notes(s, 30)
 
 # 31 · Chia phần 7
@@ -680,9 +727,9 @@ notes(section("7. Kể chuyện (SCR) & phát hành dashboard"), 31)
 # 32 · SCR
 s = content("Storytelling SCR", R7)
 for k, (lab, body) in enumerate([
-    ("S — Situation", "Con số có mốc so sánh. Tháng 3: 269.608.000, đạt 94,6% target (hụt 15.392.000), nhưng +13,7% so với cùng kỳ."),
-    ("C — Complication", "Nguyên nhân đã kiểm chứng bằng drill-down. ST07 hụt 10.461.000 (44,9%), chiếm 68% khoản hụt, do cải tạo 10–31/03. ST12 dưới 90% ba tháng liền (76,9% · 53,0% · 65,2%)."),
-    ("R — Resolution", "Đề xuất cho đúng người xem: (1) đánh giá ST07 theo số ngày mở cửa; (2) rà soát cách lập target ST12; (3) target 2026 theo lịch Tết âm (17/02/2026), đánh giá T1+T2 gộp."),
+    ("S (Situation)", "Con số có mốc so sánh. Tháng 3: 269.608.000, đạt 94,6% target (hụt 15.392.000), nhưng +13,7% so với cùng kỳ."),
+    ("C (Complication)","Nguyên nhân đã kiểm chứng bằng drill-down. ST07 hụt 10.461.000 (44,9%), chiếm 68% khoản hụt, do cải tạo 10–31/03. ST12 dưới 90% ba tháng liền (76,9% · 53,0% · 65,2%)."),
+    ("R (Resolution)","Đề xuất cho đúng người xem: (1) đánh giá ST07 theo số ngày mở cửa; (2) rà soát cách lập target ST12; (3) target 2026 theo lịch Tết âm (17/02/2026), đánh giá T1+T2 gộp."),
 ]):
     card(s, L + k * 3.73, 1.55, 3.61, 3.9, lab, [body], size=16, name=f"SCR {k+1}", title_color=NAVY)
 tip(s, L, 5.65, W, 1.0, "Chú thích trực tiếp trên chart, chỉ vào điểm bất thường (ST07, T2). Giả thuyết chưa kiểm chứng phải ghi là giả thuyết.")
@@ -701,7 +748,7 @@ table(s, L, 2.5, [1.9, 5.8], [
     [[("Giới hạn", {"b": True, "color": BAD_TXT})], "Excel không tự refresh theo lịch → cần Power BI"],
 ], size=12, rowh=0.62, bold_first=True)
 shot(s, 9.55, 2.5, 3.19, 3.6, "Hộp Protect Sheet, tick Use PivotTable & PivotChart", "Review → Protect Sheet", "S33_protect_sheet.png")
-footnote(s, "Ảnh: B6_<HoTen>.xlsx, Review → Protect Sheet (trên sheet Dashboard)")
+footnote(s, "Ảnh: Practice/B6_MCI_Mart_Dashboard_Answer.xlsx, Review → Protect Sheet (trên sheet Dashboard)")
 notes(s, 33)
 
 # 34 · Chấm chéo
@@ -716,7 +763,7 @@ for k, t in enumerate(items34):
     box(s, x, y + 0.13, 0.3, 0.3, fill=WHITE, line=NAVY, lw=1.5, name=f"Checkbox {k+1}")
     tb(s, x + 0.45, y, 5.0, 0.62, t, size=14, anchor="ctr")
 tip(s, L, 6.0, W, 0.7, "Chỉ chấm, không sửa. Ghi 1 điểm làm tốt và 1 điểm cần sửa.")
-footnote(s, "Checklist: Course_Plan.md, Phụ lục D · Tiêu chí C5: ../B7_Capstone/Rubric_B7_Capstone.md")
+footnote(s, "Checklist: handout mục 8 · Rubric bản học viên: trong brief capstone, phát ở Slide 41")
 notes(s, 34)
 
 # 35 · Quiz cover
@@ -726,10 +773,10 @@ quiz(36, "Chọn chart", "Muốn đặt doanh thu (VNĐ) và biên lợi nhuận
 quiz(37, "Slicer", "Dashboard có ba PivotChart. Bạn bấm Slicer Miền, chỉ một chart đổi. Nguyên nhân và cách xử lý?",
      {"A": "Phải Refresh All", "B": "Slicer chưa nối các Pivot còn lại: chuột phải Slicer → Report Connections, tick đủ",
       "C": "Phải tạo Slicer riêng cho từng chart", "D": "Đổi Slicer thành Timeline"}, "B", osize=15)
-quiz(38, "Tình huống — Dự báo Tết", "Giám đốc xem Forecast Sheet và hỏi: “Doanh thu Tết 2026 là bao nhiêu?” Câu trả lời đúng?",
+quiz(38, "Tình huống dự báo Tết", "Giám đốc xem Forecast Sheet và hỏi: \"Doanh thu Tết 2026 là bao nhiêu?\" Câu trả lời đúng?",
      {"A": "Đọc số trên đường Forecast, chắc chắn đúng", "B": "Chạy lại với dải tin cậy 99%",
       "C": "Không nên dùng: mới 16 tháng dữ liệu, Tết đổi ngày theo âm lịch (17/02/2026); chỉ dự báo ngắn hạn, kèm dải tin cậy và giả định", "D": "Dùng Linear Trendline cho chắc"}, "C", qsize=20, osize=13)
-quiz(39, "Tình huống — Trục Y", "Bar chart so doanh thu tháng 3 (237.192.000) và tháng 4 (239.466.000) năm 2024: cột tháng 4 cao gần gấp ba. Vì sao và sửa thế nào?",
+quiz(39, "Tình huống trục Y", "Bar chart so doanh thu tháng 3 (237.192.000) và tháng 4 (239.466.000) năm 2024: cột tháng 4 cao gần gấp ba. Vì sao và sửa thế nào?",
      {"A": "Doanh thu thật sự tăng gấp ba", "B": "Trục Y bắt đầu từ 236.000.000: đặt trục từ 0 (chênh thật chỉ 0,96%)",
       "C": "Đổi sang pie 3D", "D": "Thêm đường lưới"}, "B", qsize=20, osize=15)
 
@@ -746,17 +793,18 @@ tb(s, 7.17, 1.8, 5.37, 0.45, "Insight của bạn (3 câu SCR)", size=18, color=
 tb(s, 7.17, 2.35, 5.37, 2.5, ["S: ___ (con số có mốc so sánh)", "C: ___ (nguyên nhân đã kiểm chứng)", "R: ___ (đề xuất cho Sales Director)"], size=18, space=14)
 for k, t in enumerate(["Con số", "Nguyên nhân", "Hành động"]):
     chip(s, 7.17 + k * 1.84, 4.8, 1.69, t, fill=WHITE, line=HAIR, name=f"Tag {t}", h=0.45)
-tb(s, 6.97, 5.6, 5.77, 0.9, "Chọn tháng bạn thích. Câu “vậy thì sao?” là câu hỏi chấm điểm C6.", size=14, color=INK2)
+tb(s, 6.97, 5.6, 5.77, 0.9, "Chọn tháng bạn thích. Câu \"vậy thì sao?\" là câu hỏi chấm điểm C6.", size=14, color=INK2)
 notes(s, 40)
 
 # 41 · Giao capstone & bài về nhà
 s = content("Giao capstone & bài về nhà", R8)
-tb(s, L, 1.65, 7.0, 0.9, "Buổi 7: ôn tập, hoàn thiện dự án, thuyết trình 5–7 phút, nhận xét theo rubric.", size=17, color=NAVY, bold=True)
-tb(s, L, 2.65, 7.0, 4.0, [[("Capstone (cá nhân, làm ở nhà): ", {"b": True, "color": NAVY}), "brief dự án + dataset mới + rubric bản học viên (../B7_Capstone/Rubric_B7_Capstone.md). Chuỗi Brief → Power Query → Data Model → KPI measure → Dashboard → Insight."],
-                          [("Bài tập về nhà B6 (bắt buộc): ", {"b": True, "color": NAVY}), "dashboard một trang cho Marketing Director (Active Customers, phân khúc) trên file khởi đầu; tập dượt C1 · C5 · C6. Nộp trước Buổi 7 tại hocvien.mcivietnam.com."],
-                          "Đọc handout B6 · tick “Checklist trước Buổi 7”"], size=14, space=10)
+tb(s, L, 1.55, 7.0, 0.95, "Buổi 7: ôn tập 20' · làm dự án tại lớp 70' (file khởi đầu B7_KhoiDau_HatViet.xlsx, Query và Data Model dựng sẵn) · sửa bài chung 40' · không thuyết trình.", size=15, color=NAVY, bold=True)
+tb(s, L, 2.6, 7.0, 4.1, [[("Bài tập về nhà B6 (bắt buộc): ", {"b": True, "color": NAVY}), "Homework/B6_BTVN_MCI_Mart_Dashboard_Marketing.xlsx. Kiểm tra sheet Dashboard_Cu (dashboard khách hàng cũ, 5 lỗi cài sẵn), rồi làm lại dashboard một trang cho Marketing Director; tập dượt C1 · C5 · C6. Nộp trước Buổi 7 tại hocvien.mcivietnam.com."],
+                          [("Capstone (cá nhân), giao hôm nay: ", {"b": True, "color": NAVY}), "brief Hạt Việt Coffee (có rubric bản học viên) + thư mục Du_lieu_Capstone. Ở nhà: đọc brief, mở thử dữ liệu, nháp người xem và câu hỏi. Ở B7: Brief → Measure và KPI Card → Dashboard → Insight."],
+                          "Đọc handout B6 · tick \"Checklist trước Buổi 7\""], size=14, space=10)
 bricks(s, "B6 · Dashboard", "B7 · Capstone")
-tb(s, 9.07, 5.7, 3.67, 0.9, "C5 Dashboard và C2 Dữ liệu là điều kiện bắt buộc để đạt Level 3 — Builder.", size=13, color=INK2)
+tb(s, 9.07, 5.7, 3.67, 0.9, "Muốn hoàn thành khóa (mức 3 trên thang 4), C5 Dashboard và C2 Dữ liệu phải đạt từ mức 3.", size=13, color=INK2)
+footnote(s, "Bài về nhà: Homework/B6_BTVN_MCI_Mart_Dashboard_Marketing.xlsx (sheet De_bai, Dashboard_Cu) · Capstone: ../B7_Capstone/Brief/Capstone_Brief_HatViet.pdf · ../B7_Capstone/Du_lieu_Capstone/")
 notes(s, 41)
 
 assert len(prs.slides) == 41, len(prs.slides)

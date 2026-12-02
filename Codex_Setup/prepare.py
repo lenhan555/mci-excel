@@ -100,7 +100,7 @@ Trả lời và viết tài liệu bằng tiếng Việt.
   backend phù hợp, có sao lưu trước khi ghi đè sản phẩm.
 - Bài học viên nộp chỉ đọc. Không dùng _capture/ hoặc bản backup làm nguồn
   phát học viên. Tách bản giảng viên/học viên theo quy ước hiện có.
-- Dùng ảnh chụp Excel thật. Tài liệu phát phải hết [CHỤP], bản _HocVien không
+- Dùng ảnh chụp Excel thật. Tài liệu phát phải hết [CHỤP], bản demo _HocVien không
   lộ notes/đáp án, PDF và infographic được dựng từ nguồn hiện hành.
 
 ## Skill và agent

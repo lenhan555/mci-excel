@@ -1,5 +1,6 @@
 """Dựng brief capstone B7: Brief/Capstone_Brief_HatViet.docx (phát học viên cuối B6) bằng python-docx.
 
+Mô hình buổi 18/10/2026: file khởi đầu B7_KhoiDau_HatViet.xlsx (chỉ có Power Query + Calendar) phát cùng brief; học viên dựng Data Model ở nhà.
 Theo mẫu "PROJECT BRIEF" của Statistics PDF (p41, 64, 99, 125, 155): khung giới thiệu, thư của khách hàng (From / Subject), Key Objectives.
 Số liệu lấy từ build_capstone_meta.json (gen_capstone.py); phần rubric Student-Friendly lấy nguyên văn từ Rubric_B7_Capstone.md.
     python3 _generator/build_brief_b7.py
@@ -121,32 +122,45 @@ box(d, [("From: Lan Phương (Giám đốc Vận hành, Hạt Việt Coffee)", {
         ("Cảm ơn bạn!", {})])
 
 d.add_heading("Key Objectives", level=2)
-for s in ["Tự viết brief cho dashboard: người xem, 3–5 câu hỏi đo lường được, tần suất refresh, quyết định mà dashboard hỗ trợ (ở đây khách hàng chỉ nêu mong muốn chung, chưa có câu hỏi đo lường được).",
-          "Nạp và làm sạch dữ liệu bằng Power Query, có thể Refresh khi thêm file tháng mới.",
-          "Dựng mô hình ngôi sao trong Data Model và định nghĩa KPI bằng explicit measure.",
+for s in ["Dựng Data Model ở nhà, trước Buổi 7, trên file khởi đầu: 7 quan hệ 1-*, Calendar đã Mark as Date Table, 6 measure cơ sở; tự kiểm bằng sheet Kiem_tra_KhoiDau.",
+          "Tự viết brief cho dashboard: người xem, 4–5 câu hỏi đo lường được, tần suất refresh, quyết định mà dashboard hỗ trợ (ở đây khách hàng chỉ nêu mong muốn chung, chưa có câu hỏi đo lường được).",
+          "Hiểu pipeline Power Query của file khởi đầu (làm sạch, tham số DataFolder) và Refresh được khi thêm file tháng mới.",
+          "Viết explicit measure dẫn xuất từ các measure cơ sở và định nghĩa KPI bằng KPI Definition Card.",
           "Dựng dashboard một trang cho Ban điều hành, có mốc so sánh và trạng thái RAG.",
           "Tìm ra những điều Ban điều hành nên biết, kiểm chứng bằng dữ liệu, và đề xuất hành động theo cấu trúc Situation → Complication → Resolution."]:
     bullet(d, s)
 
+d.add_heading("File khởi đầu và việc làm ở nhà trước Buổi 7", level=2)
+para(d, "Cùng brief này, bạn nhận file B7_KhoiDau_HatViet.xlsx do MCI dựng sẵn bằng đúng các kỹ thuật đã học ở Buổi 4 (Power Query). File có tham số DataFolder, query Sales (From Folder), "
+        "các lookup, Target (đã Unpivot) và bảng Calendar 01/01/2024–31/12/2025, tất cả đã nạp vào Data Model. File chưa có quan hệ và measure: đó là phần bạn tự dựng ở nhà bằng kỹ thuật Buổi 5, "
+        "rồi mang file đến Buổi 7 làm tiếp ngay tại lớp. File có ba sheet: Huong_dan (các bước bên dưới, kèm bảng 7 quan hệ và 6 measure), Kiem_tra_KhoiDau (15 dòng tự kiểm mô hình) và Doi_soat (ghi số trước và sau Refresh ở lớp).")
+table(d, [["Bước", "Việc làm ở nhà", "Kỹ thuật"],
+          ["1", "Mở file khởi đầu, File → Save As → B7_<HoTen>.xlsx (thay <HoTen> bằng tên bạn).", "-"],
+          ["2", "Đổi tham số DataFolder trỏ tới thư mục Du_lieu_Capstone trên máy bạn, có dấu \\ ở cuối (ví dụ D:\\Capstone\\Du_lieu_Capstone\\). Chưa bấm Refresh All.", "B4"],
+          ["3", "Data → Manage Data Model → Diagram View: tạo 7 quan hệ 1-* theo bảng trong sheet Huong_dan (Sales nối tblProduct, tblBranch, tblChannel, tblCustomer, Calendar; Target_2025 nối tblBranch và Calendar).", "B5"],
+          ["4", "Calendar: Design → Mark as Date Table (cột Date); ẩn các cột khóa khỏi Client Tools.", "B5"],
+          ["5", "Tạo 6 measure cơ sở đúng tên: Total Revenue, Total COGS, Total Commission, Orders, Total Target, Sales Rows (Sales Rows chỉ để đếm dòng đối soát).", "B5"],
+          ["6", "Mở sheet Kiem_tra_KhoiDau: đủ 15 dòng ✔. Dòng nào ✘ thì quay lại quan hệ hoặc measure tương ứng.", "B5"]],
+      [1.4, 12.2, 2.4], first_bold=True)
+rich(d, [("Chưa dựng xong thì vẫn đến lớp: ", {"bold": True}), ("giơ tay ở đầu phần làm bài, giảng viên đưa file đã có mô hình để bạn làm tiếp cùng lớp. Cách tính điểm tiêu chí C3 trong trường hợp này giảng viên báo riêng.", {})])
+
 d.add_heading("Sản phẩm phải nộp", level=2)
 table(d, [["#", "Sản phẩm", "Nội dung"],
           ["1", "File Excel B7_<HoTen>.xlsx",
-           "Các query Power Query; Data Model (star schema) và explicit measure; KPI Definition Card cho từng KPI; sheet Brief; dashboard một trang (5–8 visual); sheet Insight; ghi chú đối soát (số dòng và tổng doanh thu của nguồn)."],
-          ["2", "Thuyết trình 5–7 phút tại Buổi 7",
-           "Cá nhân. Kể bằng dashboard, không kể lại các bước kỹ thuật: tình hình, vấn đề đã kiểm chứng, đề xuất cho Ban điều hành. Có phần hỏi đáp (một câu về filter context, một câu phản biện)."]],
+           "Power Query có sẵn trong file khởi đầu; Data Model (7 quan hệ, Calendar, 6 measure cơ sở) do bạn dựng ở nhà. Bạn làm thêm tại lớp: sheet Brief; explicit measure dẫn xuất và sheet KPI_Cards (KPI Definition Card cho từng KPI); dashboard một trang (5–8 visual); sheet Insight (Situation → Complication → Resolution, kèm đề xuất); sheet Doi_soat (số dòng và tổng doanh thu trước và sau khi thêm file tháng mới)."]],
       [0.8, 4.4, 10.8], first_bold=True)
-rich(d, [("Hạn nộp: ", {"bold": True}), ("trước Buổi 7, tại https://hocvien.mcivietnam.com/auth#/ (tài khoản như các buổi trước). Làm cá nhân, không làm nhóm. Máy Windows có Power Query và Power Pivot như các buổi trước.", {})])
+rich(d, [("Hạn nộp: ", {"bold": True}), ("Data Model dựng xong trước giờ vào lớp Buổi 7; cả file B7_<HoTen>.xlsx nộp cuối khối làm bài 70 phút ở Buổi 7, tại https://hocvien.mcivietnam.com/auth#/ (tài khoản như các buổi trước). Làm cá nhân, không làm nhóm. Máy Windows có Power Query và Power Pivot như các buổi trước. Sau buổi, giảng viên gửi nhận xét chi tiết riêng từng học viên; chưa đạt thì được nộp lại một lần.", {})])
 
 d.add_heading("Lịch Buổi 7", level=2)
 table(d, [["Phút", "Nội dung"],
           ["20", "Ôn tập: 3 chuỗi xương sống, \"3 điều cần nhớ\" mỗi buổi; xếp các câu chuyện dữ liệu vào thang 5 tầng; quiz tổng hợp"],
-          ["40", "Hoàn thiện dự án, hỏi đáp, bài kiểm tra Refresh: giảng viên đưa một file dữ liệu tháng mới để bạn thả vào folder rồi Refresh (chấm tiêu chí C2)"],
-          ["70", "Thuyết trình 5–7 phút mỗi học viên, nhận xét theo rubric"],
-          ["20", "Tổng kết khóa học, lộ trình tiếp theo (Power BI, thống kê suy luận)"]], [1.8, 14.2], first_bold=True)
+          ["70", "Làm bài tại lớp trên chính B7_<HoTen>.xlsx (Data Model đã dựng ở nhà): kiểm nhanh mô hình, rồi Brief, measure và KPI Card, dashboard, insight; cuối khối là bài kiểm tra Refresh (giảng viên đưa một file dữ liệu tháng mới để bạn thả vào folder rồi Refresh, chấm tiêu chí C2) và nộp file"],
+          ["40", "Sửa bài chung theo từng tiêu chí C1–C6; mở bốn câu chuyện cài sẵn trong dữ liệu"],
+          ["20", "Tổng kết khóa học, cách nhận nhận xét cá nhân và nộp lại, lộ trình tiếp theo (Power BI, thống kê suy luận)"]], [1.8, 14.2], first_bold=True)
 
 d.add_heading("Quy tắc làm bài", level=2)
 for s in ["Mọi bước làm sạch nằm trong Power Query (Applied Steps); không sửa tay dữ liệu trên sheet. File mới được thả vào folder Sales thì Refresh phải chạy không lỗi và ra số đúng.",
-          "Đường dẫn folder nên là tham số (Parameter) để đổi máy không phải sửa query.",
+          "Đường dẫn folder là tham số DataFolder có sẵn trong file khởi đầu: đổi máy thì chỉ đổi tham số (nhớ dấu \\ ở cuối), không sửa query.",
           "Mọi con số trên dashboard lấy từ measure (CUBEVALUE hoặc Pivot). Không viết công thức KPI ở tầng hiển thị.",
           "Mỗi visual trả lời đúng một câu hỏi trong brief của bạn; visual nào không trả lời câu nào thì bỏ.",
           "Ghi lại số đối soát của nguồn (số dòng, tổng doanh thu) và so với kết quả sau khi làm sạch."]:
@@ -179,26 +193,30 @@ table(d, [["Thuật ngữ", "Định nghĩa của khách hàng"],
           ["Doanh thu (Revenue)", "Qty × Unit_Price × (1 − Discount_Pct / 100), tính từ Unit_Price trong Sales"],
           ["Giá vốn (COGS)", "Qty × Unit_Cost của sản phẩm (từ tblProduct)"],
           ["Biên lợi nhuận gộp (Gross Margin %)", "(Doanh thu − COGS) ÷ Doanh thu"],
+          ["Biên sau hoa hồng (Net GM %)", "(Doanh thu − COGS − hoa hồng nền tảng) ÷ Doanh thu; đây là biên sau hoa hồng, chưa trừ mọi chi phí vận hành"],
+          ["Revenue YoY %", "Doanh thu kỳ hiện tại ÷ doanh thu cùng kỳ năm trước − 1; kỳ trước bằng 0 hoặc không có dữ liệu thì để trống"],
+          ["Revenue LFL YoY %", "Tăng trưởng doanh thu cùng kỳ trên cùng tập chi nhánh có hoạt động trong cả hai kỳ. Với kỳ 2025 của bài này, dùng chi nhánh có Open_Date trước 01/01/2025 cho cả tử và mẫu; doanh thu kỳ trước bằng 0 hoặc thiếu thì để trống"],
           ["Hoa hồng nền tảng", "Doanh thu của đơn × Commission_Rate của kênh bán"],
           ["Số đơn / AOV", "Số Order_ID khác nhau; AOV = Doanh thu ÷ Số đơn"],
           ["Đạt target", "Doanh thu ÷ Target của cùng chi nhánh và tháng. ✔ Đạt ≥ 100% · ▲ Cảnh báo 90% đến dưới 100% · ✘ Không đạt dưới 90% (theo Warning 90% của KPI Dictionary)"]],
       [5.2, 10.8], first_bold=True)
+para(d, "Revenue PY, Revenue LFL, Revenue LFL PY và Target Guard là bốn logic trợ giúp cho KPI so sánh; có thể tách thành measure hoặc viết ngay trong measure dẫn xuất. Target Guard để trống target khi lọc Kênh, Sản phẩm hoặc Khách hàng vì Target chỉ có grain Chi nhánh × Tháng. Chia trực tiếp cho Total Target được chấp nhận khi chỉ lọc Chi nhánh và Tháng. Đối soát C4: so measure tháng 1/2025 với cột số nguồn trong Kiem_tra_KhoiDau; tính tay AOV = Revenue ÷ Orders, GM % = (Revenue − COGS) ÷ Revenue. Nếu lọc danh mục, lấy ba tổng từ Pivot cùng bộ lọc rồi tính lại tỷ lệ để kiểm logic; đây không phải đối soát nguồn độc lập.")
 d.add_heading("Số tự đối chiếu sau khi làm sạch", level=3)
 para(d, f"Ghép {len(CK['sales_files_students'])} file Sales ({', '.join(CK['sales_files_students'][:2])}, … , {CK['sales_files_students'][-1]}), "
         f"làm sạch và bỏ dòng trùng. Bạn phải ra: {vn(CK['total_rows_clean_students'])} dòng bán hàng và tổng doanh thu {vn(CK['total_rev_students'])} VNĐ. "
-        "Ra số khác thì quay lại tìm nguyên nhân: đây là thói quen đối soát (D2) mà rubric chấm ở C2. Dữ liệu thô có thể có vấn đề; bạn cần tìm và xử lý chúng bằng Power Query, không sửa tay.")
+        "Ra số khác thì quay lại tìm nguyên nhân: đây là thói quen đối soát (D2) mà rubric chấm ở C2. Dữ liệu thô có thể có vấn đề; file khởi đầu đã xử lý chúng bằng Power Query, nhưng bạn vẫn phải kiểm số và hiểu từng bước, không sửa tay trên sheet.")
 
 # ---------------------------------------------------------------- gợi ý
 d.add_heading("Gợi ý quy trình (đối chiếu với các buổi đã học)", level=2)
 table(d, [["Bước", "Việc cần làm", "Học ở", "Tiêu chí"],
-          ["1", "Đọc thư, viết brief: người xem, 3–5 câu hỏi có đủ chỉ số · chiều · thời gian · mốc so sánh", "B6", "C1"],
-          ["2", "Query Sales (From Folder), lookups và Target (Unpivot); làm sạch, đặt tên query, tham số folder; ghi số đối soát", "B4", "C2"],
-          ["3", "Nạp vào Data Model; fact Sales và Target nối qua lookup chung, Calendar liên tục; ẩn cột kỹ thuật", "B5", "C3"],
-          ["4", "Viết explicit measure theo tầng; KPI Definition Card; đối soát ít nhất một KPI bằng cách tính thứ hai", "B2, B5", "C4"],
-          ["5", "Dựng dashboard: KPI → Trend → Detail; target và RAG có biểu tượng; Slicer nối đủ; chú thích điểm bất thường; phát hành", "B3, B6", "C5"],
-          ["6", "Drill-down để kiểm chứng nguyên nhân; viết insight theo SCR kèm hành động; chuẩn bị 5–7 phút", "B6", "C6"]],
+          ["Ở nhà", "Lưu B7_<HoTen>.xlsx, đổi DataFolder, tạo 7 quan hệ, Mark as Date Table, 6 measure cơ sở; Kiem_tra_KhoiDau đủ 15 dòng ✔", "B4, B5", "C3"],
+          ["1", "Đọc thư, viết brief: người xem, 4–5 câu hỏi có đủ chỉ số · chiều · thời gian · mốc so sánh", "B6", "C1"],
+          ["2", "Viết explicit measure dẫn xuất (AOV, GM %, Net GM %, Revenue vs Target %, YoY, like-for-like) từ 5 measure KPI; KPI Definition Card; so measure tháng 1/2025 với số nguồn trong Kiem_tra_KhoiDau rồi tự tính AOV/GM %", "B2, B5", "C4"],
+          ["3", "Dựng dashboard: KPI → Trend → Detail; target và RAG có biểu tượng; Slicer nối đúng visual cần lọc theo từng chiều; chú thích điểm bất thường; phát hành", "B3, B6", "C5"],
+          ["4", "Drill-down để kiểm chứng nguyên nhân; viết insight theo SCR kèm hành động; sheet Insight", "B6", "C6"],
+          ["5", "Bài kiểm tra Refresh: ghi số vào Doi_soat, thả file tháng mới vào folder Sales, Refresh All, ghi số sau Refresh, nộp file", "B4", "C2"]],
       [1.6, 9.4, 2.0, 3.0], first_bold=True)
-rich(d, [("Gợi ý thời gian: ", {"bold": True}), ("khoảng 6–8 giờ làm ở nhà, chia nhiều buổi. Làm theo thứ tự trên, kiểm số sau mỗi bước.", {})])
+rich(d, [("Gợi ý thời gian: ", {"bold": True}), ("70 phút tại lớp, chia chặng: kiểm mô hình 2–3 · Brief 10 · Measure và KPI Card 17 · Dashboard 20 · Insight 10 · Refresh và nộp 10. Làm theo thứ tự trên, kiểm số sau mỗi chặng; chặng nào chưa xong thì nộp phần đã có.", {})])
 rich(d, [("Lưu ý: ", {"bold": True, "color": NAVY}),
          ("brief này cố ý chỉ nêu mong muốn chung. Phần việc đầu tiên của bạn là biến nó thành câu hỏi đo lường được. "
           "Dữ liệu có những điều thú vị cần tự khám phá; câu insight tốt là câu bạn đã kiểm chứng trên dashboard, không phải câu đoán.", {})])
@@ -210,7 +228,7 @@ d.add_page_break()
 d.add_heading("Rubric tự đánh giá (bản Student-Friendly)", level=2)
 para(d, "Dùng để tự đánh giá trước khi nộp. Chấm theo 6 tiêu chí, mỗi tiêu chí 4 level. Hoàn thành khóa, đạt Level 3 (Builder): không tiêu chí nào ở Level 1, "
         "và C2 từ Level 3, và C5 từ Level 3. Đạt Level 4 (Modeler): đạt Builder, và C3 = Level 4, và C4 = Level 4. Chưa đạt thì được nộp lại một lần sau khi nhận phản hồi. "
-        "Trọng số: C1 10% · C2 20% · C3 15% · C4 20% · C5 20% · C6 15%. Bản đầy đủ: Rubric_B7_Capstone.md.", italic=True, color=GREY)
+        "Trọng số: C1 10% · C2 20% · C3 15% · C4 20% · C5 20% · C6 15%. C2 chấm qua bài kiểm tra Refresh và sheet Doi_soat; C3 chấm trên Data Model bạn dựng ở nhà, trong file nộp.", italic=True, color=GREY)
 if m:
     for line in m.group(1).strip().splitlines():
         line = line.strip()
@@ -219,7 +237,7 @@ if m:
         if line.startswith("**C"):
             d.add_heading(line.strip("*"), level=3).paragraph_format.keep_with_next = True
         elif line.startswith("- L"):
-            lvl, _, text = line[2:].partition(":")
+            lvl, _, text = line[3:].partition(":")
             p = d.add_paragraph(style="List Bullet")
             p.add_run(f"L{lvl}: ").bold = True
             # in nghiêng cụm *Thử ngay:* / *Bài kiểm tra 5 giây:*
@@ -233,11 +251,11 @@ d.add_heading("Checklist trước khi nộp", level=3).paragraph_format.keep_wit
 for s in ["Brief: mỗi câu hỏi có đủ chỉ số, chiều, thời gian, mốc so sánh; mỗi visual trả lời một câu.",
           f"Số đối soát: {vn(CK['total_rows_clean_students'])} dòng và {vn(CK['total_rev_students'])} VNĐ sau khi làm sạch.",
           "Thả thêm một file Sales vào folder rồi Refresh: không lỗi, số dòng và tổng doanh thu khớp.",
-          "Mô hình hình ngôi sao, Calendar liên tục, cột kỹ thuật đã ẩn; lọc theo chi nhánh, kênh, sản phẩm đều ra số đúng.",
+          "Data Model bạn dựng ở nhà: 7 quan hệ 1-*, Calendar đã Mark as Date Table, cột kỹ thuật đã ẩn; Kiem_tra_KhoiDau đủ 15 dòng ✔; lọc theo chi nhánh, kênh, sản phẩm đều ra số đúng.",
           "Mỗi KPI có Definition Card và explicit measure; KPI tỷ lệ là tổng chia tổng; đã đối soát một KPI bằng cách tính khác.",
-          "Dashboard 5–8 visual; KPI có mốc so sánh và RAG có biểu tượng; Slicer nối mọi visual; qua bài kiểm tra 5 giây.",
+          "Dashboard 5–8 visual; KPI có mốc so sánh và RAG có biểu tượng; Slicer nối các visual cần lọc theo chiều đó (Pivot qua Report Connections, CUBEVALUE qua tên Slicer); qua bài kiểm tra 5 giây.",
           "Insight theo SCR kèm đề xuất cho đúng người xem; biết trả lời \"vậy thì sao?\".",
-          "Đã nộp B7_<HoTen>.xlsx trước Buổi 7."]:
+          "Đã nộp B7_<HoTen>.xlsx cuối khối làm bài ở Buổi 7."]:
     bullet(d, "☐  " + s)
 d.save(f"{OUT}/Capstone_Brief_HatViet.docx")
 print("ok", f"{OUT}/Capstone_Brief_HatViet.docx")

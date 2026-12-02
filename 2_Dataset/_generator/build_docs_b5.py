@@ -304,7 +304,7 @@ d.add_heading("9. Bài tập về nhà (bắt buộc) và checklist trước Bu�
 rich(d, [("Tình huống: ", {"bold": True}), ("Phòng Kinh doanh gửi Sales Director báo cáo tháng 1–4/2025; Phòng Tài chính báo số khác. Bạn là BI analyst được giao kiểm tra số nào đúng, "
                                               "vì sao lệch và sửa để hai phòng dùng chung một định nghĩa.", {})])
 rich(d, [("File đề: ", {"bold": True}), ("Homework/B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx. Làm ngay trên file đề, nộp trước Buổi 6, tên file B5_BTVN_<HoTen>.xlsx. Sheet De_bai ghi đủ yêu cầu.", {})])
-rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/ (tài khoản như Buổi 4).", {})])
+rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/ — Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678", {})])
 for s in ["Đối soát: so BaoCao_KinhDoanh với So_lieu_Tai_chinh; ghi Nhat_ky_doi_soat đủ 4 lỗi gốc, mỗi lỗi một dòng: chỉ tiêu, số hai bên, nguyên nhân, cách sửa.",
           "Sửa mô hình thành hình ngôi sao: nối Target vào Calendar, ẩn cột kỹ thuật của hai bảng fact (mục 1), Mark as Date Table; dán ảnh Diagram View vào Brief_Insight.",
           "Viết lại KPI bằng explicit measure theo tầng (measure cơ sở → measure dẫn xuất); thêm like-for-like: Revenue LFL, Revenue LFL LY, YoY LFL %; xóa 6 measure KD.",

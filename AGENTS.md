@@ -16,7 +16,7 @@ Cấu trúc thư mục và quy ước chung: xem `README.md`. Tài liệu gốc:
 ## Bản giảng viên và bản học viên
 
 - File nào phát cho học viên thì phải có bản riêng hậu tố `_HocVien`, dựng lại bằng script mỗi khi bản giảng viên đổi:
-  - **Slide:** `Slide_B<n>_HocVien.pptx` không có speaker notes và **không có đáp án quiz** (`_generator/build_student_slides.py` xóa các shape tên `Answer …`, `Dim …` và animation hiện đáp án). Khi làm slide quiz mới, đặt tên shape đáp án theo quy ước này.
+  - **Slide:** mỗi buổi chỉ một deck `Slide_B<n>.pptx`, không dựng bản `_HocVien`.
   - **Demo:** `Demo/…_HocVien.xlsx` không có câu chỉ dẫn dành cho giảng viên ("làm lại trước lớp", "demo cho lớp xem"…), vì học viên đọc thấy sẽ nghĩ giảng viên đang được người khác hướng dẫn. Viết thành bước làm cho người học. Tiêu đề "DEMO" đổi thành "VÍ DỤ".
   - **Practice:** không cần bản riêng; file đề (Dirty) và đáp án (Answer) đã tách sẵn.
 - Bản giảng viên của file demo mở ra ở sheet làm việc, sheet `Huong_dan` để cuối, để khi chiếu lên màn hình học viên không thấy hướng dẫn.
@@ -41,8 +41,8 @@ Cấu trúc thư mục và quy ước chung: xem `README.md`. Tài liệu gốc:
 - Script dựng slide (`build_slides_b<n>.py`) và handout (`build_docs…py`) **tự chèn** ảnh có trong thư mục vào đúng khung: giữ tỉ lệ, canh giữa khung, viền hairline, không bo góc. Thiếu ảnh thì giữ khung [CHỤP] ghi tên file cần lưu, và script in ra danh sách khung còn thiếu.
 - **Chân slide:** ghi file demo chứa ảnh, dạng "Ảnh: Demo/B2_Demo_Lookup.xlsx, sheet Demo_XLOOKUP (cột B)", kèm ghi chú nội dung nếu cần. **Không** ghi trích dẫn tài liệu PDF nguồn ("Formulas PDF p…", "Statistics PDF p…") trên slide; số trang PDF chỉ để trong kịch bản (`[PDF p…]`) cho người soạn. Không để nhãn sản xuất như [VẼ], [CHỤP] trên slide đã có ảnh; vùng chụp chi tiết (file · sheet · vùng → tên file ảnh) nằm trong khung [CHỤP], biến mất khi ảnh đã chèn.
 - Không chèn hay sửa ảnh bằng tay trong `.pptx` / `.docx`: lần dựng lại sau sẽ ghi đè.
-- Thêm ảnh xong: chạy lại script dựng slide → `build_student_slides.py B<n>` → script handout → xuất PDF bằng Word.
-- Trước khi phát tài liệu cho học viên: deck `_HocVien` và handout PDF **không còn khung [CHỤP]**. Còn thì báo người dùng danh sách ảnh thiếu thay vì phát.
+- Thêm ảnh xong: chạy lại script dựng slide → script handout → xuất PDF bằng Word.
+- Trước khi phát tài liệu cho học viên: deck và handout PDF **không còn khung [CHỤP]**. Còn thì báo người dùng danh sách ảnh thiếu thay vì phát.
 - B1 dựng deck trước khi có quy ước này (ảnh đã chèn sẵn, tên cũ `H01…` và `_capture/shots/`); giữ nguyên, không cần đổi tên.
 
 ## Infographic tóm tắt buổi
@@ -63,7 +63,7 @@ Mac chạy mọi script dựng; Windows chỉ chụp ảnh (và chạy lệnh gh
 
 1. `session-builder` chế độ `khung` (`.codex/agents/session-builder.toml`): dựng dữ liệu, deck, handout; trả về danh sách khung [CHỤP] còn thiếu, nhóm theo file nguồn.
 2. `screenshot-capturer` (`.codex/agents/screenshot-capturer.toml`): người dùng bật `_capture/watcher.ps1` trên Windows trước; agent chụp, cắt, tự kiểm, lưu PNG vào `Materials/B<n>/Images/`. Ảnh cần mở hộp thoại hay Query Editor thì agent trả hướng dẫn để người dùng dựng trạng thái, rồi gọi lại agent để chụp.
-3. `session-builder` chế độ `chot`: sao lưu, dựng lại deck → `_HocVien`, handout → PDF, infographic; kiểm tra không còn [CHỤP].
+3. `session-builder` chế độ `chot`: sao lưu, dựng lại deck, handout → PDF, infographic; kiểm tra không còn [CHỤP].
 4. `consistency-checker` (mục dưới).
 
 Bước 2 và 3 làm được theo từng đợt ảnh. Trước khi agent ghi `.pptx` / `.docx`, hỏi người dùng đã đóng các file đó trên cả Mac và Windows chưa.
@@ -81,9 +81,9 @@ Bài học viên nộp tải về `1_Sessions/B<n>_…/Homework/Bai_nop/`, rồi
 Skill dùng chung: `.agents/skills/viet-van-phong-mci/SKILL.md` (kèm `references/`). Ba agent đọc nó trước khi viết hoặc kiểm chữ:
 - `homework-grader` viết nhận xét học viên (sắc thái đào tạo, xưng "bạn") và báo cáo lớp (nội bộ, khách quan), hai lượt.
 - `consistency-checker` kiểm văn phong ở mục K, chỉ báo cáo.
-- `session-builder` viết báo cáo cuối theo skill và quét tell trên deck `_HocVien` và PDF vừa dựng, chỉ báo.
+- `session-builder` viết báo cáo cuối theo skill và quét tell trên deck và PDF vừa dựng, chỉ báo.
 
-Quy ước đã chốt: giữ ký hiệu `→` trong `(→ demo …)` và `·` trong chân slide, không coi là tell; không đụng công thức, tên hàm, địa chỉ ô, tên file/sheet, mã dữ liệu; không dùng "tay nghề" (dùng "cách làm", "tư duy làm"). Sửa văn phong trong kịch bản thì dựng lại deck → `_HocVien` → handout theo quy trình ở mục trên.
+Quy ước đã chốt: giữ ký hiệu `→` trong `(→ demo …)` và `·` trong chân slide, không coi là tell; không đụng công thức, tên hàm, địa chỉ ô, tên file/sheet, mã dữ liệu; không dùng "tay nghề" (dùng "cách làm", "tư duy làm"). Sửa văn phong trong kịch bản thì dựng lại deck → handout theo quy trình ở mục trên.
 
 ## Rà soát tính nhất quán
 
@@ -115,7 +115,7 @@ Trả lời và viết tài liệu bằng tiếng Việt.
   backend phù hợp, có sao lưu trước khi ghi đè sản phẩm.
 - Bài học viên nộp chỉ đọc. Không dùng _capture/ hoặc bản backup làm nguồn
   phát học viên. Tách bản giảng viên/học viên theo quy ước hiện có.
-- Dùng ảnh chụp Excel thật. Tài liệu phát phải hết [CHỤP], bản _HocVien không
+- Dùng ảnh chụp Excel thật. Tài liệu phát phải hết [CHỤP], bản demo _HocVien không
   lộ notes/đáp án, PDF và infographic được dựng từ nguồn hiện hành.
 
 ## Skill và agent

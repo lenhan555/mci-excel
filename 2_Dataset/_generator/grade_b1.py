@@ -7,7 +7,8 @@ Pct_Share, Data Validation, Circle Invalid Data, Insight.
 Chỉ ĐỌC file học viên (openpyxl, không save) và đọc thẳng XML trong file zip cho Data Validation
 (kể cả extLst / x14). Đáp án lấy từ file _Answer (sheet Sales, Store, Product, Kiem_tra cột D).
 
-Chấm điểm (thang tạm 10 điểm, trọng số nguyên: việc 1-7 mỗi việc 1 điểm, việc 8 (insight) 3 điểm = 1 điểm mỗi thành phần; Đạt 100%, Một phần 50%, Chưa đạt 0).
+Chấm điểm: điểm chính = việc 1-7 (mỗi việc như nhau; Đạt 100%, Một phần 50%, Chưa đạt 0) quy về thang 10.
+Việc 8 (insight) optional, điểm cộng: có viết +0,5, đủ 3 thành phần +1. Tổng tối đa 10, làm tròn số nguyên.
 Không còn kết luận "nộp lại"/"cần sửa nhỏ": khóa không yêu cầu nộp lại, chỉ chấm điểm.
 Tên sheet Kiem_tra / Kiem tra / Kiểm tra coi là giống nhau.
 
@@ -344,7 +345,7 @@ def resolve_cell(book, sheet, col, row):
     return book.wf[sheet][c].value, book.wv[sheet][c].value
 
 
-DIEM_MOI_VIEC = 1.0  # việc 1-7 mỗi việc 1 điểm, insight 3 điểm (1 điểm/thành phần) = 10 điểm (thang tạm; đề và Kiem_tra chưa quy định điểm)
+DIEM_MOI_VIEC = 1.0  # việc 1-7 (thang tạm; đề và Kiem_tra chưa quy định điểm)
 
 
 def diem_viec(kq):
@@ -354,10 +355,12 @@ def diem_viec(kq):
 
 def ap_dung_insight(res, tp):
     """tp: số thành phần insight đạt (0-3), do người chấm đọc. Trả về tổng điểm /10."""
-    d8 = float(tp)  # 1 điểm mỗi thành phần
+    co_viet = tp > 0 or bool(res.get("insight", {}).get("van_ban"))
+    d8 = 1.0 if tp == 3 else 0.5 if co_viet else 0.0  # điểm cộng
     res["diem_viec"]["8"] = d8
     from decimal import Decimal, ROUND_HALF_UP
-    res["tong_diem"] = float(Decimal(repr(round(res["diem_viec_1_7"] + d8, 6))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    tong = min(10.0, res["diem_viec_1_7"] / (7 * DIEM_MOI_VIEC) * 10 + d8)
+    res["tong_diem"] = int(Decimal(repr(round(tong, 6))).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
     res["insight_thanh_phan_dat"] = tp
     return res
 
@@ -821,8 +824,8 @@ def grade(path, ans_path, ans=None):
                       "goi_y_may_thanh_phan": hints,
                       "luu_y": "Máy chỉ gợi ý; người chấm đọc nội dung, tra lại con số và quyết định mức D4"}
     if not ins_sheet or not ins_text:
-        v8 = "Chưa đạt"
-        ev8 = ["Không có sheet Insight hoặc sheet trống"]
+        v8 = "Không làm (không trừ điểm)"
+        ev8 = ["Không có sheet Insight hoặc sheet trống (kiểm thêm text box)"]
     else:
         v8 = "Cần chấm tay"
         ev8 = [f"Sheet '{ins_sheet}': {ins_text[:300]}"]
@@ -841,7 +844,7 @@ def grade(path, ans_path, ans=None):
     res["junk"] = junk
     res["ghi_chu_tinh_lai"] = bk.recalc
 
-    # ---- điểm (thang tạm, chờ GV xác nhận: việc 1-7 x 1 + insight 3 = 10) ----
+    # ---- điểm (thang tạm: việc 1-7 quy về 10; insight cộng thêm) ----
     kq = [v for _, v, _ in viec]
     res["chi_tieu_lech"] = [x["chi_tieu"] for x in kt if not x["khop"]]
     res["diem_viec"] = {str(i): diem_viec(k) for i, k, _ in viec if i != 8}
@@ -925,8 +928,8 @@ def main(argv):
         if len(argv) >= 6 and argv[4] == "--insight-file":  # JSON {ten_file: so_thanh_phan_0_3}
             tay = json.load(open(argv[5], encoding="utf8"))
             for r in results:
-                if r.get("mo_duoc") and r["file"] in tay:
-                    ap_dung_insight(r, tay[r["file"]])
+                if r.get("mo_duoc"):
+                    ap_dung_insight(r, tay.get(r["file"], 0))
         names = {}
         for r in results:
             nm = r.get("nguoi_sua_cuoi")

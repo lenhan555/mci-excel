@@ -1,0 +1,5 @@
+{
+ "Leo_am": "Chào các bạn, mình là Leo. Hôm nay mình sẽ cùng các bạn làm bài tập về nhà buổi một, từng bước một, thật là chậm rãi. Bạn cứ yên tâm, nếu lệch một chỗ nào thì mình cũng sẽ cùng các bạn tìm ra ngay. Mình tin là sau video này bạn sẽ thấy dữ liệu bẩn không còn đáng sợ nữa. Mình bắt đầu thôi nhé.",
+ "Leo_giang": "Bây giờ, mình chọn cột Quantity, vào thẻ Data, và chọn Text to Columns, bấm Next hai lần, rồi chọn định dạng là General nha. Tiếp tục là chúng ta bấm Finish. Tiếp theo, mình mở sheet Sales, bấm Ctrl T để tạo Excel Table. Hộp thoại hiện ra, bạn nhớ tích vào My table has headers, rồi bấm OK. Cuối cùng ở ô Table Name, mình sẽ gõ là tblSales tháng tư.",
+ "Leo_nhan": "Nhìn này, số dòng dữ liệu là một nghìn chín trăm mười chín, đúng y như đề bài, và tổng percent share ra đúng một trăm phần trăm. Còn tổng doanh thu, sau khi sửa bảy ô sai, là hai trăm chín mươi sáu triệu chín trăm sáu mươi lăm nghìn đồng. Khớp rồi, mười ba dòng cộng lẫn trong Quantity chính là thủ phạm làm tổng lệch."
+}

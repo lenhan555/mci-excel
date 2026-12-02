@@ -1,0 +1,58 @@
+{
+ "marks": [
+  {
+   "id": "q5_pivot",
+   "start": 1.000885248184204,
+   "caps": [
+    {
+     "t": 1.0009841918945312,
+     "dur": 5,
+     "text": "Sheet mới Pivot_Nguon: nơi đặt PivotTable làm nguồn cho biểu đồ"
+    },
+    {
+     "t": 6.459635019302368,
+     "dur": 5,
+     "text": "Insert → PivotTable → From Data Model (Alt N V D)"
+    },
+    {
+     "t": 15.408565998077393,
+     "dur": 4,
+     "text": "Chọn Existing Worksheet, ô A1, bấm OK"
+    },
+    {
+     "t": 25.4319064617157,
+     "dur": 5,
+     "text": "PivotTable Fields: gõ tên field vào ô Search rồi tick"
+    },
+    {
+     "t": 25.431915521621704,
+     "dur": 4,
+     "text": "Tick Thang (field số nên Excel đặt vào Columns)"
+    },
+    {
+     "t": 44.269500970840454,
+     "dur": 5,
+     "text": "Thang đang ở Columns: bấm mũi tên cạnh Thang → Move to Row Labels"
+    },
+    {
+     "t": 50.86858415603638,
+     "dur": 4,
+     "text": "Values: Total Revenue (measure đã gõ ở Power Pivot)"
+    },
+    {
+     "t": 60.6337194442749,
+     "dur": 4,
+     "text": "Values: Total Target"
+    },
+    {
+     "t": 72.47476243972778,
+     "dur": 5,
+     "text": "Tháng 1: 236.751.800 doanh thu, target 273.400.000"
+    }
+   ],
+   "fast": [],
+   "end": 76.47505259513855
+  }
+ ],
+ "total": 77.04653549194336
+}

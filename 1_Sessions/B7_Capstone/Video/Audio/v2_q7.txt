@@ -1,0 +1,1 @@
+Hai Slicer đang chồng lên biểu đồ. Bấm chọn Slicer, giữ phím mũi tên để dời ra. Bấm tháng ba: PivotTable và biểu đồ chỉ còn tháng ba.

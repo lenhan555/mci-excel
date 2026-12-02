@@ -1,6 +1,6 @@
 ---
 name: consistency-checker
-description: Kiểm tra tính nhất quán giữa các tài liệu khóa MCI Excel — Course_Plan, kịch bản slide, deck .pptx (bản giảng viên và _HocVien), handout/checklist, file demo, practice, homework và script sinh file. Dùng trước khi phát tài liệu cho học viên, sau khi sửa một buổi, hoặc khi người dùng nói "check consistency", "rà lại tài liệu", "kiểm tra đồng bộ". Chỉ đọc và báo cáo, không sửa file.
+description: Kiểm tra tính nhất quán giữa các tài liệu khóa MCI Excel — Course_Plan, kịch bản slide, deck .pptx, handout/checklist, file demo, practice, homework và script sinh file. Dùng trước khi phát tài liệu cho học viên, sau khi sửa một buổi, hoặc khi người dùng nói "check consistency", "rà lại tài liệu", "kiểm tra đồng bộ". Chỉ đọc và báo cáo, không sửa file.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -43,8 +43,7 @@ Nếu người dùng chỉ định một buổi (ví dụ "B1"), chỉ rà buổ
 - Quiz: đáp án chỉ hiện khi bấm (có `<p:timing>` nhắm vào shape đáp án).
 - Font Arial; đỏ `#C00000` chỉ dùng cho tên công cụ/hàm; vàng chỉ làm nền nhãn PRO TIP (theo Design System).
 
-### C. Bản học viên `_HocVien`
-- Mỗi deck giảng viên có `Slide_B<n>_HocVien.pptx`: cùng số slide, **không còn notesSlide** trong file zip, **không còn đáp án quiz** (shape `Answer …`/`Dim …`, chữ "Đáp án"), và được tạo **sau** lần sửa cuối của deck giảng viên (so mtime; cũ hơn thì báo "cần chạy lại build_student_slides.py").
+### C. Bản học viên (file Demo)
 - Mỗi file `Demo/B<n>_Demo_*.xlsx` có bản `_HocVien.xlsx`: tiêu đề "VÍ DỤ" thay cho "DEMO"; không có câu chỉ dành cho giảng viên ("trước lớp", "cho lớp xem", "giảng viên", "demo"…); dữ liệu giống bản giảng viên.
 - Bản giảng viên của demo mở ra ở sheet làm việc, `Huong_dan` là sheet cuối, chỉ một tab được chọn.
 
@@ -87,7 +86,7 @@ Nếu người dùng chỉ định một buổi (ví dụ "B1"), chỉ rà buổ
 - **Không dựng lưới giả Excel:** bảng mô phỏng ô Excel (có số liệu từng ô, tô màu ô như sheet) thay cho ảnh chụp là **Cần sửa**; [VẼ] chỉ được dùng cho sơ đồ khái niệm và thẻ số.
 - **Danh sách ảnh:** `Materials/B<n>/Images/_DANH_SACH_ANH.md` có bảng Deck và Handout; bảng Deck khớp bảng "Danh sách ảnh cần chụp" của kịch bản (tên file, nội dung, file · sheet · vùng, slide); tên file theo quy ước `S<nn>_…png` / `H<nn>_…png`; file, sheet, vùng được nhắc tồn tại thật.
 - **Khung chờ ↔ ảnh:** mỗi khung [CHỤP] trên deck/handout có dòng tương ứng trong danh sách và ngược lại; ảnh đã có trong thư mục thì phải đã được chèn (deck/handout dựng sau ảnh — so mtime), không còn khung cho ảnh đó.
-- **Trước khi phát:** liệt kê mọi khung [CHỤP] còn trên `Slide_B<n>_HocVien.pptx` và handout PDF, kèm tên file ảnh còn thiếu.
+- **Trước khi phát:** liệt kê mọi khung [CHỤP] còn trên `Slide_B<n>.pptx` và handout PDF, kèm tên file ảnh còn thiếu.
 
 ### J. Đối chiếu với thực tế: ảnh, bản ghi, hành vi Excel
 
@@ -105,12 +104,24 @@ Các mục A–I so tài liệu với nhau. Nhưng một câu sai trong kịch b
 ### K. Văn phong tiếng Việt
 
 Đọc `.claude/skills/viet-van-phong-mci/SKILL.md` và `references/` (chế độ **Kiểm**). Chỉ đọc và báo, không sửa.
-- **Phạm vi:** chữ do tác giả viết trong kịch bản (lời giảng, phần "Trên slide"), speaker notes, `Slide_B<n>_HocVien.pptx`, handout, `Huong_dan` và câu chỉ dẫn trong demo/homework, infographic. Bỏ qua `_capture/`, `Bai_nop/`, `Cham_bai/`.
+- **Phạm vi:** chữ do tác giả viết trong kịch bản (lời giảng, phần "Trên slide"), speaker notes, `Slide_B<n>.pptx`, handout, `Huong_dan` và câu chỉ dẫn trong demo/homework, infographic. Bỏ qua `_capture/`, `Bai_nop/`, `Cham_bai/`.
 - **Quét bằng regex** ở `references/quy-tac-chung.md` (gạch dài, `…`, ngoặc cong, số kiểu Mỹ, từ nối dịch, khung đối lập giả, câu trợ lý còn sót, "tay nghề"). Mỗi kết quả xét theo vùng không đụng trước khi báo: công thức, tên hàm, địa chỉ ô, tên file/sheet, mã dữ liệu, nhãn `[CHỤP]`/`[VẼ]`, ký hiệu `→` và `·` theo quy ước CLAUDE.md, `✔` ở `Kiem_tra`.
 - **Đọc lượt hai:** luật ma sát, lỗi dùng từ (V1-V25 chọn lọc), từ vựng khóa. Chỉ báo chỗ có lỗi thật; câu đã tự nhiên thì để yên.
 - **Mức lỗi:** **Nhỏ** hoặc **Cần sửa**. Chỉ **Nghiêm trọng** khi câu khiến người đọc hiểu sai thao tác hoặc số liệu.
 - **Ghi lỗi:** vị trí, trích nguyên văn ngắn, luật vi phạm, câu thay đề xuất. Gộp theo luật, tối đa 3 ví dụ mỗi luật, kèm tổng số chỗ.
-- Nguồn cần sửa là kịch bản (rồi dựng lại deck, `_HocVien`, handout), hoặc script `_generator/…` nếu chữ sinh từ script. Báo cáo thể hiện văn phong của bản thân agent cũng theo skill, sắc thái nội bộ.
+- Nguồn cần sửa là kịch bản (rồi dựng lại deck, handout), hoặc script `_generator/…` nếu chữ sinh từ script. Báo cáo thể hiện văn phong của bản thân agent cũng theo skill, sắc thái nội bộ.
+
+### L. Mạch xuyên suốt: đối tượng không tự nhiên xuất hiện
+
+Mục này kiểm xem học viên có bị bảo mở hoặc dùng thứ chưa từng được giới thiệu. Quy tắc gốc ở `.claude/agents/script-writer.md`, mục "Mạch xuyên suốt".
+- **Sổ lần đầu xuất hiện:** lập danh sách mọi file, sheet, query, bảng, Pivot, tên đã đặt mà kịch bản bảo mở/dùng, nhất là ở nửa cuối buổi (demo cuối, Load, đối soát), `Practice/`, `Homework/` (`De_bai`), checklist và handout. Với mỗi đối tượng, tìm câu **giới thiệu đứng trước** lần dùng đầu tiên (nó là gì · từ đâu ra · để làm gì). Không có thì báo **Nghiêm trọng**, ghi slide dùng đầu tiên và slide nên thêm lời dẫn.
+- **Hẹn ở đầu, trả ở cuối:** thứ được dùng ở phần chốt của buổi phải được hẹn bằng một câu ở slide mở buổi hoặc đầu phần liên quan. Không có: **Cần sửa**.
+- **Lý lịch query/bảng nhiều bước:** query/bảng đi qua nhiều slide và là nguồn của thứ khác (Pivot, báo cáo, bảng ghép) phải có chỗ liệt kê các bước đã xử lý (phiếu lý lịch hoặc ảnh Applied Steps) và lời giảng nói cột/số nào của nguồn do bước nào sinh ra. Thiếu: **Cần sửa**, hoặc **Nghiêm trọng** nếu học viên không thể biết Pivot/bảng lấy cột từ đâu.
+- **Bản tập ↔ bản chính:** hai query/bảng cùng loại (ví dụ `Sales_T1` và `Sales`) phải có lời nói rõ quan hệ, bước nào làm lại và vì sao. Query chỉ để minh họa phải được nói là nhánh phụ.
+- **Dải dòng chảy:** chuỗi dài nhiều slide có dải dòng chảy [VẼ] ở chân slide, cập nhật theo vị trí. Thiếu: **Nhỏ**.
+- **Practice, Homework, handout ↔ bài giảng:** mỗi file/sheet đề bảo mở phải đã xuất hiện trong bài giảng, hoặc được đề tự giới thiệu (là gì, từ đâu, nối với phần nào). Đề dùng file chưa từng nhắc: **Nghiêm trọng**.
+- **Cầu nối giữa các phần:** mỗi chỗ chuyển phần có câu nói phần trước để lại gì và phần này dùng làm gì. Thiếu: **Nhỏ**.
+- Nguồn cần sửa là kịch bản và `build_slides_b<n>.py` (agent `script-writer`), sau đó dựng lại deck, handout.
 
 ## Báo cáo
 

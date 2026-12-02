@@ -1,0 +1,279 @@
+1
+00:00:00,300 --> 00:00:01,133
+Chào các bạn.
+
+2
+00:00:01,133 --> 00:00:07,610
+Video này làm từng bước bài capstone buổi bảy, từ file khởi đầu đã có mô hình đến bản mẫu hoàn chỉnh.
+
+3
+00:00:07,610 --> 00:00:11,586
+Mình làm trên Excel thật, các bạn làm theo được từng thao tác.
+
+4
+00:00:11,586 --> 00:00:20,179
+Khách hàng là Lan Phương, Giám đốc Vận hành của Hạt Việt Coffee, cần một dashboard cho Ban điều hành và mỗi tháng chỉ bấm Refresh All.
+
+5
+00:00:21,379 --> 00:00:23,254
+Bước một, dựng mô hình.
+
+6
+00:00:23,254 --> 00:00:30,104
+Mở Power Pivot, vào Diagram View, rồi kéo từng cột khóa từ bảng nhiều sang bảng một:
+
+7
+00:00:30,104 --> 00:00:41,030
+SKU sang tblProduct, Branch_Code sang tblBranch, Channel_Code sang tblChannel, Customer_ID sang tblCustomer, Order_Date sang Calendar.
+
+8
+00:00:41,030 --> 00:00:43,640
+Rồi hai quan hệ của bảng Target.
+
+9
+00:00:43,640 --> 00:00:44,863
+Đủ bảy quan hệ.
+
+10
+00:01:14,045 --> 00:01:16,491
+Bây giờ viết các measure dẫn xuất.
+
+11
+00:01:16,491 --> 00:01:24,765
+Trong Power Pivot, bật Calculation Area, bấm vào một ô trống, gõ tên measure, dấu hai chấm bằng, rồi công thức DAX.
+
+12
+00:01:24,765 --> 00:01:26,851
+AOV là doanh thu chia số đơn.
+
+13
+00:01:26,851 --> 00:01:30,736
+GM phần trăm là doanh thu trừ giá vốn, chia doanh thu.
+
+14
+00:01:30,736 --> 00:01:33,254
+Net GM phần trăm trừ thêm hoa hồng.
+
+15
+00:01:33,254 --> 00:01:37,211
+Revenue PY lấy cùng kỳ năm trước, từ đó có Revenue YoY.
+
+16
+00:01:37,211 --> 00:01:42,175
+Revenue LFL loại chi nhánh mới, rồi LFL cùng kỳ năm trước và LFL YoY.
+
+17
+00:01:42,175 --> 00:01:46,492
+Target Guard chặn target khi lọc theo chiều không có target.
+
+18
+00:01:46,492 --> 00:01:49,441
+Cuối cùng là Revenue vs Target phần trăm.
+
+19
+00:03:28,179 --> 00:03:29,504
+Định dạng measure:
+
+20
+00:03:29,504 --> 00:03:33,256
+chọn ô measure, dùng nhóm Formatting trên tab Home.
+
+21
+00:03:33,256 --> 00:03:37,303
+Các tỷ lệ chọn phần trăm rồi giảm một chữ số thập phân.
+
+22
+00:03:37,303 --> 00:03:40,614
+Các measure số chọn dấu phân cách hàng nghìn.
+
+23
+00:04:40,946 --> 00:04:44,726
+Cuối phần mô hình, đánh dấu Calendar là bảng ngày.
+
+24
+00:04:44,726 --> 00:04:52,134
+Chọn bảng Calendar, một ô trong cột Date, vào Design, Mark as Date Table, chọn cột Date và bấm OK.
+
+25
+00:04:52,134 --> 00:04:56,594
+Nhờ vậy các hàm thời gian như SAMEPERIODLASTYEAR chạy đúng.
+
+26
+00:05:07,280 --> 00:05:08,999
+Bước hai, sheet Brief.
+
+27
+00:05:08,999 --> 00:05:13,141
+Tạo sheet mới bằng Shift F11, đổi tên bằng Alt H O R.
+
+28
+00:05:13,141 --> 00:05:26,349
+Dán người xem, tần suất refresh và quyết định mà dashboard hỗ trợ, rồi bốn câu hỏi, mỗi câu đủ chỉ số, chiều, thời gian và mốc so sánh, và mục dữ liệu chưa trả lời được.
+
+29
+00:05:30,513 --> 00:05:32,285
+Bước ba, sheet KPI_Cards.
+
+30
+00:05:32,285 --> 00:05:33,915
+Gõ tên measure ở cột A.
+
+31
+00:05:33,915 --> 00:05:37,601
+Công thức CUBEVALUE có sẵn ở sheet Kiem_tra_KhoiDau:
+
+32
+00:05:37,601 --> 00:05:42,634
+copy ô C chín, dán vào sáu ô, rồi sửa tên measure trong từng công thức.
+
+33
+00:05:42,634 --> 00:05:47,667
+Excel sẽ hỏi vài hộp cảnh báo bảo mật, chọn Enable và Paste everything.
+
+34
+00:05:47,667 --> 00:05:50,573
+Định dạng ba thẻ tỷ lệ bằng Ctrl Shift 5.
+
+35
+00:05:50,573 --> 00:05:51,849
+Số khóa tháng một:
+
+36
+00:05:51,849 --> 00:06:11,839
+doanh thu hai trăm ba mươi sáu triệu bảy trăm năm mươi mốt nghìn tám trăm, hai nghìn bảy trăm bảy mươi hai đơn, AOV tám mươi lăm nghìn bốn trăm linh tám, GM sáu mươi sáu phẩy chín phần trăm, sau hoa hồng sáu mươi bốn phẩy không phần trăm, đạt target tám mươi sáu phẩy sáu phần trăm.
+
+37
+00:07:46,747 --> 00:07:49,607
+Bước bốn, PivotTable từ Data Model.
+
+38
+00:07:49,607 --> 00:07:54,429
+Tạo sheet Pivot_Nguon, Insert, PivotTable, From Data Model.
+
+39
+00:07:54,429 --> 00:07:58,678
+Trong danh sách field, gõ tên vào ô Search rồi tick:
+
+40
+00:07:58,678 --> 00:08:01,539
+Thang, Total Revenue, Total Target.
+
+41
+00:08:01,539 --> 00:08:07,749
+Thang đang nằm ở Columns, bấm mũi tên cạnh Thang và chọn Move to Row Labels.
+
+42
+00:09:04,114 --> 00:09:06,794
+Bước năm, biểu đồ và Slicer.
+
+43
+00:09:06,794 --> 00:09:11,390
+Chọn một ô trong PivotTable, Insert, PivotChart.
+
+44
+00:09:11,390 --> 00:09:16,176
+Rồi PivotTable Analyze, Insert Slicer, tick Thang.
+
+45
+00:09:16,176 --> 00:09:17,612
+Slicer thứ hai:
+
+46
+00:09:17,612 --> 00:09:22,399
+sang tab All, mở bảng tblBranch, tick Branch_Name.
+
+47
+00:10:23,547 --> 00:10:26,423
+Hai Slicer đang chồng lên biểu đồ.
+
+48
+00:10:26,423 --> 00:10:30,145
+Bấm chọn Slicer, giữ phím mũi tên để dời ra.
+
+49
+00:10:30,145 --> 00:10:31,245
+Bấm tháng ba:
+
+50
+00:10:31,245 --> 00:10:34,544
+PivotTable và biểu đồ chỉ còn tháng ba.
+
+51
+00:11:04,847 --> 00:11:06,770
+Bước sáu, sheet Insight.
+
+52
+00:11:06,770 --> 00:11:08,854
+Mỗi câu chuyện đủ ba phần:
+
+53
+00:11:08,854 --> 00:11:18,150
+Situation là con số có mốc so sánh, Complication là nguyên nhân đã kiểm chứng, Resolution là đề xuất gửi đúng người.
+
+54
+00:11:18,150 --> 00:11:18,630
+Ví dụ:
+
+55
+00:11:18,630 --> 00:11:22,717
+kênh giao hàng tăng nhanh, hoa hồng kéo biên xuống.
+
+56
+00:11:22,717 --> 00:11:24,000
+Phép thử là câu:
+
+57
+00:11:24,000 --> 00:11:24,961
+vậy thì sao?
+
+58
+00:11:27,580 --> 00:11:29,711
+Bước cuối, bài kiểm tra Refresh.
+
+59
+00:11:29,711 --> 00:11:36,303
+Cột C của Doi_soat đọc thẳng Data Model nên sẽ đổi sau Refresh, vì vậy ghi ngay số trước vào cột D:
+
+60
+00:11:36,303 --> 00:11:43,893
+một trăm mười nghìn không trăm hai mươi tám dòng và năm tỷ bảy trăm ba mươi ba triệu năm trăm linh tám nghìn đồng.
+
+61
+00:11:43,893 --> 00:11:49,020
+Thả file Sales tháng mười hai vào thư mục Sales, mười hai file thành mười ba.
+
+62
+00:11:49,020 --> 00:11:51,418
+Bấm Data, Refresh All, không sửa gì.
+
+63
+00:11:51,418 --> 00:12:01,339
+Sau Refresh có một trăm mười sáu nghìn một trăm hai mươi bảy dòng và sáu tỷ không trăm bảy mươi mốt triệu năm trăm tám mươi chín nghìn năm trăm đồng.
+
+64
+00:12:01,339 --> 00:12:02,271
+Ghi vào cột E.
+
+65
+00:12:29,814 --> 00:12:31,699
+Trước khi nộp, tự hỏi ba câu.
+
+66
+00:12:31,699 --> 00:12:35,795
+Thả thêm một file rồi bấm Refresh, pipeline có chạy sạch không?
+
+67
+00:12:35,795 --> 00:12:39,956
+Nhìn dashboard năm giây, có thấy ngay điều cần quyết định không?
+
+68
+00:12:39,956 --> 00:12:43,207
+Mỗi insight có trả lời được câu vậy thì sao không?
+
+69
+00:12:43,207 --> 00:12:45,742
+Chặng nào chưa xong thì nộp phần đã có.
+
+70
+00:12:45,742 --> 00:12:47,368
+Chúc các bạn làm bài tốt.

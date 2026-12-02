@@ -9,7 +9,7 @@
 - Dòng *(→ …)* trong lời giảng là **chỉ dẫn hành động**. Đường dẫn file tính từ thư mục buổi này (`1_Sessions/B3_PivotTable/`).
 - Mỗi slide có thời lượng dự kiến. Nếu lớp chậm, cắt ở những chỗ đánh dấu **[có thể rút gọn]**.
 - Buổi này **làm cùng nhau** là chính: giảng viên dựng Pivot trên `Demo/B3_Demo_Pivot.xlsx`, học viên làm cùng lúc trên file khởi đầu của mình. Hai file có cùng bảng tblSales (6.187 dòng, cùng cột, cùng công thức), nên mọi con số trên màn hình giống nhau.
-- Mỗi Pivot mới đặt ở sheet mới; đổi tên sheet ngay theo tên ghi trong lời giảng (PV_MienThang, PV_Thu…) để lúc cần quay lại dễ tìm.
+- Mỗi Pivot đặt ở một sheet riêng, tên ghi trong lời giảng (PV_MienThang, PV_Thu…). File demo đã có sẵn các sheet này, đang trống: chèn Pivot bằng Existing Worksheet, ô A3. Trên file `B3_<HoTen>.xlsx` của học viên: chọn New Worksheet rồi đổi tên sheet ngay theo đúng tên đó, để lúc cần quay lại dễ tìm.
 - Cột Thu là `TEXT(ngày,"ddd")`: máy cài tiếng Anh hiện Mon…Sun, máy cài tiếng Việt hiện T2…CN. Số liệu không đổi. Excel 365 tự nhóm ngày theo tháng khi kéo Order_Date vào Rows; slide 19 và 29 nói cách nhóm lại theo ngày.
 
 ### Điều chỉnh cho lớp đã biết Excel sơ bộ (đề xuất, Course Plan chưa quy định cho B3)
@@ -41,7 +41,7 @@ Loại slide và nguồn ảnh giống `Slide_Script_B2.md`: BÌA · CHIA PHẦN
 | `Handout/B3_Handout.docx` / `.pdf` | Handout tự học (Show Values As mở rộng, Calculated Item, Report Filter Pages, Subtotal, PRO TIP, bài về nhà, checklist trước B4) | 42 |
 | `Handout/B3_Infographic_TomTat.png` | Infographic tóm tắt buổi, phát riêng (không chèn vào handout); sửa ở `2_Dataset/_generator/infographic_b3.html` rồi chạy `build_infographic.py B3` | 42 |
 
-Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đợi). Bản giảng viên mở ra ở sheet làm việc, `Huong_dan` để cuối.
+Mọi file demo có sheet `Huong_dan` (bảng 5 cột: # · Bước · Yêu cầu · Kết quả kỳ vọng · Tự kiểm tra nhanh). Bản giảng viên mở ra ở sheet làm việc, `Huong_dan` để cuối.
 
 **Số liệu đáp án B3** (Quý 1/2025, dùng khi chữa bài):
 
@@ -98,14 +98,14 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 ### Slide 3 · KHÁI NIỆM · Recap B2 & file khởi đầu · 4'
 - **Trên slide:**
   - Viên gạch B2: tblSales làm giàu (Category, COGS, Gross_Margin, Thang, Thu…) · bảng KPI_SUMIFS: tổng **941.454.000** · T1 **425.850.000**, T2 **245.996.000**.
-  - Bài về nhà B2 (tháng 4): doanh thu **296.965.000** · **966** đơn · lỗi cài sẵn: **4 mã Product_Code dính dấu cách cuối** (XLOOKUP ra #N/A; sửa bằng TRIM).
+  - Bài về nhà B2 (tháng 4): doanh thu **296.965.000** · **966** đơn · 2 lỗi cài sẵn: **4 mã Product_Code dính dấu cách cuối** (XLOOKUP ra #N/A; sửa bằng TRIM, không che bằng IFERROR) và **3 ô Quantity dạng chữ** (đối soát lệch; sửa bằng VALUE).
   - Hôm nay nhận **file khởi đầu** = đáp án B2 (`B2_MCI_Mart_Q1_2025_Answer.xlsx`), lưu thành `B3_<HoTen>.xlsx`.
 - **Ảnh:** [VẼ] viên gạch B2 (đã xong) nằm dưới viên gạch B3 (sáng lên).
 
 **Lời giảng:**
 > Nhắc nhanh buổi trước. *(→ demo: mở `../B2_Ham_va_KPI/Practice/B2_MCI_Mart_Q1_2025_Answer.xlsx`, sheet KPI_SUMIFS, khối Doanh thu A4:E9)* Đây là bảng KPI chúng ta dựng bằng SUMIFS: tổng quý 941 triệu 454 nghìn, tháng 1 gần 426 triệu, tháng 2 chỉ 246 triệu. Câu hỏi "vì sao" vẫn đang treo; hôm nay mình trả lời.
 >
-> Bài về nhà Buổi 2: *(→ mở `../B2_Ham_va_KPI/Homework/B2_BTVN_MCI_Mart_T4_2025_Answer.xlsx`, sheet Kiem_tra)* tháng 4 doanh thu 296 triệu 965 nghìn, 966 đơn. Lỗi cài sẵn là 4 mã sản phẩm có dấu cách ở cuối, XLOOKUP ra #N/A. Bạn nào dùng IFERROR để che thì xem lại sheet Dap_an_loi: lỗi vẫn còn, chỉ là bị giấu đi.
+> Bài về nhà Buổi 2: *(→ mở `../B2_Ham_va_KPI/Homework/B2_BTVN_MCI_Mart_T4_2025_Answer.xlsx`, sheet Kiem_tra)* tháng 4 doanh thu 296 triệu 965 nghìn, 966 đơn. Có hai lỗi cài sẵn. Lỗi thứ nhất: 4 mã sản phẩm có dấu cách ở cuối, XLOOKUP ra #N/A. Bạn nào dùng IFERROR để che thì xem lại sheet Dap_an_loi: lỗi vẫn còn, chỉ là bị giấu đi. Lỗi thứ hai: 3 ô Quantity là chữ, không báo lỗi gì, chỉ lộ ra khi đối soát với số hệ thống: SUMIFS bỏ qua ô chữ nên lệch. Sửa bằng VALUE. Hôm nay các bạn sẽ gặp lại đúng loại lỗi này trong Pivot: số mà bị coi là chữ thì Pivot cũng đếm thay vì cộng.
 >
 > File khởi đầu hôm nay là đáp án Buổi 2, trợ giảng đã gửi trong nhóm chat. Các bạn mở ra, lưu thành tên mình, ví dụ `B3_NguyenVanA.xlsx`. **Giữ nguyên sheet KPI_SUMIFS**: lát nữa mình dùng nó để kiểm tra Pivot.
 
@@ -183,13 +183,13 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 | **Insert PivotTable** | Tạo Pivot trống từ một Table / vùng dữ liệu |
 | **Recommended PivotTables** | Excel gợi ý sẵn vài Pivot để bắt đầu |
 
-- **Ảnh:** [CHỤP] hộp Create PivotTable: Table/Range = tblSales, chọn New Worksheet: `Demo/B3_Demo_Pivot.xlsx`, sheet Sales, chọn ô A2 → Insert → PivotTable → From Table/Range; [PDF p6].
+- **Ảnh:** [CHỤP] hộp Create PivotTable: Table/Range = tblSales, chọn Existing Worksheet, Location PV_MienThang!$A$3: `Demo/B3_Demo_Pivot.xlsx`, sheet Sales, chọn ô A2 → Insert → PivotTable → From Table/Range; [PDF p6].
 - **TIP:** Chọn **một ô** trong Table rồi Insert → PivotTable: Excel tự điền tên Table. Phím tắt: Alt, N, V, T.
 
 **Lời giảng:**
 > *(→ demo: mở `Demo/B3_Demo_Pivot.xlsx`, sheet Sales; các bước ở sheet Huong_dan)* Các bạn làm cùng mình trên file khởi đầu. Bấm vào **một ô bất kỳ** trong bảng, không cần bôi đen cả bảng. Vào Insert, PivotTable, From Table/Range.
 >
-> Hộp thoại hỏi hai câu, đúng như slide: **dữ liệu ở đâu**, và **đặt Pivot ở đâu**. Ô Table/Range đã tự ghi tblSales, vì mình đang đứng trong Table. Chọn New Worksheet, OK. *(→ đổi tên sheet mới thành PV_MienThang)*
+> Hộp thoại hỏi hai câu, đúng như slide: **dữ liệu ở đâu**, và **đặt Pivot ở đâu**. Ô Table/Range đã tự ghi tblSales, vì mình đang đứng trong Table. Pivot đặt ở đâu: mình chọn Existing Worksheet, ô A3 của sheet PV_MienThang, sheet có sẵn trong file. Trên file của các bạn thì chọn New Worksheet rồi đổi tên sheet thành PV_MienThang. OK. *(→ Existing Worksheet, Location `PV_MienThang!$A$3` → OK)*
 >
 > Nút bên cạnh, **Recommended PivotTables**, là Excel đoán giúp vài Pivot. Tiện để khám phá, nhưng mình khuyên các bạn tự dựng, vì mình bắt đầu từ **câu hỏi** chứ không bắt đầu từ gợi ý của máy.
 
@@ -317,23 +317,23 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 - **PRO TIP:** Thứ tự T2 → CN cố định: tạo **Custom List** (File → Options → Advanced → Edit Custom Lists), rồi Sort → More Sort Options → A to Z.
 
 **Lời giảng:**
-> Câu chuyện thứ ba trước, vì nó nhanh nhất. *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable từ tblSales, New Worksheet, đổi tên sheet thành PV_Thu; Thu vào Rows, Revenue vào Values)* Doanh thu theo thứ trong tuần. *(→ chuột phải một số → Sort → Sort Largest to Smallest)* Sắp xếp giảm dần.
+> Câu chuyện thứ ba trước, vì nó nhanh nhất. *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable → From Table/Range → Existing Worksheet, Location `PV_Thu!$A$3` (sheet có sẵn trong file demo, đang trống); Thu vào Rows, Revenue vào Values)* Doanh thu theo thứ trong tuần. *(→ chuột phải một số → Sort → Sort Largest to Smallest)* Sắp xếp giảm dần.
 >
 > **Chủ nhật** đứng đầu, 159,8 triệu, rồi **thứ Bảy** 154,4 triệu. Thấp nhất là thứ Năm, 111,4 triệu. Quý 1 có 13 ngày mỗi thứ, riêng thứ Ba 12 ngày, nên so tổng được. Trung bình hai ngày cuối tuần 157 triệu, trung bình năm ngày thường 125 triệu: **cuối tuần cao hơn khoảng 25%**. Câu hỏi số 3 đã có đáp án.
 >
-> *(→ Insert → PivotTable mới, đổi tên sheet PV_Top5; Product_Name vào Rows, Revenue vào Values; mũi tên ở ô tiêu đề hàng → Value Filters → Top 10 → sửa 10 thành 5 → OK)* Thêm một câu hỏi sếp hay hỏi: 5 sản phẩm bán nhiều tiền nhất. Value Filters, Top 10, sửa thành 5. Đứng đầu là **Hộp quà Tết cao cấp, 135,85 triệu**, rồi chảo chống dính, thùng mì, dầu gội, hạt điều. Một hộp quà Tết đứng đầu cả quý: thêm một manh mối cho câu hỏi số 1.
+> *(→ Insert → PivotTable → From Table/Range → Existing Worksheet, Location `PV_Top5!$A$3` (sheet có sẵn trong file demo, đang trống); Product_Name vào Rows, Revenue vào Values; mũi tên ở ô tiêu đề hàng → Value Filters → Top 10 → sửa 10 thành 5 → OK)* Thêm một câu hỏi sếp hay hỏi: 5 sản phẩm bán nhiều tiền nhất. Value Filters, Top 10, sửa thành 5. Đứng đầu là **Hộp quà Tết cao cấp, 135,85 triệu**, rồi chảo chống dính, thùng mì, dầu gội, hạt điều. Một hộp quà Tết đứng đầu cả quý: thêm một manh mối cho câu hỏi số 1.
 
 ### Slide 19 · CÔNG CỤ · Group: theo ngày, theo nhóm tự chọn · 5.5'
 - **Tên (đỏ):** **Group**
 - **Mục đích:** Gộp mục thành nhóm mới: ngày → tuần / tháng / quý; số → khoảng; chữ → nhóm tự đặt tên.
-- **Ảnh:** [CHỤP] hộp Grouping (By: Days, Number of days: 7) và Pivot 13 tuần: `Demo/B3_Demo_Pivot.xlsx`, sheet PV_Tuan, A3:B17; [CHỤP] thông báo "Cannot group that selection.": `Demo/B3_Demo_Loi_Du_lieu.xlsx`, sheet Pivot mới từ tblSalesLoi; [PDF p20].
+- **Ảnh:** [CHỤP] hộp Grouping (By: Days, Number of days: 7) và Pivot 13 tuần: `Demo/B3_Demo_Pivot.xlsx`, sheet PV_Tuan, A3:B17; [CHỤP] thông báo "Cannot group that selection.": `Demo/B3_Demo_Loi_Du_lieu.xlsx`, sheet PV_Ngay (Pivot từ tblSalesLoi); [PDF p20].
 - **Thẻ số:** 3 tuần trước Tết **118,8 · 111,7 · 112,9 triệu** · tuần Tết 29/01–04/02 **31,6 triệu** · tuần bình thường 53–74 triệu.
 - **TIP:** "Cannot group that selection" = cột ngày có ô **chữ** hoặc ô trống → sửa ở nguồn, Refresh.
 
 **Lời giảng:**
 > Giờ đến câu hỏi số 1: vì sao tháng 1 cao hơn tháng 2? Theo tháng thì quá thô, mình cần nhìn **theo tuần**. tblSales không có cột tuần, nhưng Pivot tự nhóm được.
 >
-> *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable mới, đổi tên sheet PV_Tuan; Order_Date vào Rows, Revenue vào Values)* Excel 365 tự nhóm ngày thành tháng. *(→ chuột phải một mục ngày → Group → bỏ chọn Months, chọn Days, Number of days: 7 → OK)* Mình đổi: nhóm theo **Days**, mỗi nhóm **7 ngày**, bắt đầu từ 01/01.
+> *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable → From Table/Range → Existing Worksheet, Location `PV_Tuan!$A$3` (sheet có sẵn trong file demo, đang trống); Order_Date vào Rows, Revenue vào Values)* Excel 365 tự nhóm ngày thành tháng. *(→ chuột phải một mục ngày → Group → bỏ chọn Months, chọn Days, Number of days: 7 → OK)* Mình đổi: nhóm theo **Days**, mỗi nhóm **7 ngày**, bắt đầu từ 01/01.
 >
 > Các bạn đọc cột số cùng mình. Tuần đầu tháng 1: 72 triệu. Ba tuần sau đó, **từ 8 đến 28 tháng 1: 119, 112, 113 triệu**, gần gấp đôi một tuần bình thường. Rồi tuần **29/01 đến 04/02: chỉ 31,6 triệu**. Mùng 1 Tết Ất Tỵ là 29/01/2025. Sau Tết, các tuần quay về khoảng 53 đến 74 triệu.
 >
@@ -341,7 +341,7 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 >
 > Group còn làm được với chữ. *(→ Pivot Store_Code × Revenue; giữ Ctrl chọn ST08, ST09, ST10 → chuột phải → Group; đổi tên Group1 thành TP.HCM)* Ba cửa hàng ở TP.HCM gộp lại: 309.645.000. **[có thể rút gọn]**
 >
-> Và một lỗi các bạn sẽ gặp. *(→ mở `Demo/B3_Demo_Loi_Du_lieu.xlsx`, sheet Sales_Loi: Insert → PivotTable, Order_Date vào Rows → chuột phải → Group)* Excel báo "**Cannot group that selection**". Nhìn lên đầu danh sách: ba mục 11/01/2025, 15/01/2025, 23/03/2025 đứng riêng, trước cả các ngày thật, vì đó là **chữ** trông giống ngày, ở dòng 1913, 2274, 3926 của Sales_Loi. Chỉ một ô ngày dạng chữ là Pivot không nhóm được. Sửa ở nguồn, gõ lại thành ngày thật, Refresh.
+> Và một lỗi các bạn sẽ gặp. *(→ mở `Demo/B3_Demo_Loi_Du_lieu.xlsx`, sheet Sales_Loi: Insert → PivotTable → From Table/Range → Existing Worksheet, Location `PV_Ngay!$A$3` (sheet có sẵn trong file demo, đang trống), Order_Date vào Rows → chuột phải → Group)* Excel báo "**Cannot group that selection**". Nhìn lên đầu danh sách: ba mục 11/01/2025, 15/01/2025, 23/03/2025 đứng riêng, trước cả các ngày thật, vì đó là **chữ** trông giống ngày, ở dòng 1913, 2274, 3926 của Sales_Loi. Chỉ một ô ngày dạng chữ là Pivot không nhóm được. Sửa ở nguồn, gõ lại thành ngày thật, Refresh.
 
 ### Slide 20 · CÔNG CỤ · Show Details (drill-down) · 5'
 - **Tên (đỏ):** **Show Details** (double-click ô giá trị)
@@ -351,7 +351,7 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 - **TIP:** Sheet chi tiết là bản sao tĩnh: xem xong thì xóa, đừng sửa dữ liệu ở đó.
 
 **Lời giảng:**
-> Câu hỏi số 2: cửa hàng nào bất thường? *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable mới, đổi tên sheet PV_CuaHang; Store_Code vào Rows, Thang vào Columns, Revenue vào Values)* Cửa hàng × Tháng: 36 ô, 10 giây.
+> Câu hỏi số 2: cửa hàng nào bất thường? *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable → From Table/Range → Existing Worksheet, Location `PV_CuaHang!$A$3` (sheet có sẵn trong file demo, đang trống); Store_Code vào Rows, Thang vào Columns, Revenue vào Values)* Cửa hàng × Tháng: 36 ô, 10 giây.
 >
 > Tháng 3 cả công ty **tăng 9,6%** so với tháng 2, nhưng các bạn dò cột 3: ST07 Nha Trang chỉ còn **8,5 triệu**, tháng 2 là 18 triệu. Giảm hơn một nửa, sâu nhất trong 12 cửa hàng. **Vì sao?** Nhìn bảng tổng thì không thể biết.
 >
@@ -392,14 +392,14 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 ### Slide 23 · CÔNG CỤ · Summarize Values By · 4.5'
 - **Tên (đỏ):** **Summarize Values By**
 - **Mục đích:** Chọn phép tổng hợp: Sum · Count · Average · Max · Min…
-- **Ảnh:** [CHỤP] Pivot từ tblSalesLoi, Revenue vào Values ra **Count of Revenue** = 6.186 thay vì Sum: `Demo/B3_Demo_Loi_Du_lieu.xlsx`, sheet Pivot mới, A3:B7; [PDF p24].
+- **Ảnh:** [CHỤP] Pivot từ tblSalesLoi, Revenue vào Values ra **Count of Revenue** = 6.186 thay vì Sum: `Demo/B3_Demo_Loi_Du_lieu.xlsx`, sheet PV_Tong, A3:B7; [PDF p24].
 - **Thẻ số (tblSales):** Sum **941.454.000** · Count **6.187 dòng** (không phải 3.144 đơn) · Average **152.166 / dòng** · Max **1.470.000**.
 - **TIP:** Kéo một cột số vào Values mà Pivot hiện **Count** → cột đó có ô **trống hoặc chữ**. Đổi sang Sum thì Excel lặng lẽ bỏ qua các ô đó.
 
 **Lời giảng:**
 > *(→ trên `Demo/B3_Demo_Pivot.xlsx`, sheet PV_MienThang: chuột phải một số → Summarize Values By → Count)* Đổi từ Sum sang Count: tổng **6.187**. **Đây có phải số đơn không?** *(→ chờ)* Không: nhớ grain, Count đếm **dòng**. Số đơn là 3.144; lát nữa mình đếm đúng bằng Calculated Field. *(→ Average, rồi Max, rồi trả về Sum)* Average: 152 nghìn mỗi dòng. Max: 1 triệu 470 nghìn, dòng lớn nhất.
 >
-> Giờ lỗi hay gặp nhất. *(→ mở `Demo/B3_Demo_Loi_Du_lieu.xlsx`, sheet Sales_Loi: Insert → PivotTable, Region vào Rows, Revenue vào Values)* Cùng thao tác, nhưng Pivot hiện **Count of Revenue**. Vì sao? Tài liệu Pivot nói rõ: cột có **ô trống hoặc ô chữ** thì Excel mặc định Count.
+> Giờ lỗi hay gặp nhất. *(→ mở `Demo/B3_Demo_Loi_Du_lieu.xlsx`, sheet Sales_Loi: Insert → PivotTable → From Table/Range → Existing Worksheet, Location `PV_Tong!$A$3` (sheet có sẵn trong file demo, đang trống), Region vào Rows, Revenue vào Values)* Cùng thao tác, nhưng Pivot hiện **Count of Revenue**. Vì sao? Tài liệu Pivot nói rõ: cột có **ô trống hoặc ô chữ** thì Excel mặc định Count.
 >
 > *(→ Summarize Values By → Sum)* Đổi sang Sum: **940.480.000**, thiếu 974.000 so với 941.454.000, không một lời cảnh báo. *(→ sheet Sales_Loi: lọc cột Revenue, dòng 1372, 4674 là số dạng chữ, dòng 5183 trống)* Hai ô là số lưu dạng chữ, một ô trống. *(→ Convert to Number cho 2 ô chữ; gõ 356000 vào ô I5183; Refresh)* Sửa xong, Refresh: 941.454.000. Bài học D2: **Pivot hiện Count là một lời cảnh báo**, đừng chỉ bấm sang Sum rồi đi tiếp.
 
@@ -411,7 +411,7 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 - **TIP:** % of **Column** Total = mỗi cột cộng lại 100%. Tháng ở cột → so cơ cấu **trong từng tháng**.
 
 **Lời giảng:**
-> *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable mới, đổi tên sheet PV_NganhHang; Category vào Rows, Thang vào Columns, Revenue vào Values; chuột phải một số → Show Values As → % of Column Total)* Bằng chứng thứ hai cho câu hỏi số 1. Mình đổi số tiền thành **tỷ trọng trong từng tháng**: mỗi cột cộng lại 100%.
+> *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable → From Table/Range → Existing Worksheet, Location `PV_NganhHang!$A$3` (sheet có sẵn trong file demo, đang trống); Category vào Rows, Thang vào Columns, Revenue vào Values; chuột phải một số → Show Values As → % of Column Total)* Bằng chứng thứ hai cho câu hỏi số 1. Mình đổi số tiền thành **tỷ trọng trong từng tháng**: mỗi cột cộng lại 100%.
 >
 > Tháng 1, **Bánh kẹo chiếm 45,6%** doanh thu. Tháng 2 còn 30,9%, tháng 3 còn 25,5%. Bánh kẹo là mứt Tết, hộp quà, hạt điều: hàng Tết. Nếu tính riêng 20 ngày trước Tết thì Bánh kẹo chiếm hơn một nửa doanh thu, 50,8%.
 >
@@ -430,7 +430,7 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 - **TIP:** Base item **(previous)** = so với tháng liền trước; tháng đầu tiên để trống vì không có tháng trước.
 
 **Lời giảng:**
-> *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable mới, đổi tên sheet PV_Thang; Thang vào Rows; kéo Revenue vào Values 3 lần)* Ba cột giống nhau. Cột thứ nhất giữ nguyên. *(→ cột thứ hai: Show Values As → % Difference From → Base field: Thang, Base item: (previous))* Cột thứ hai là **tăng trưởng so với tháng trước**: tháng 2 **âm 42,2%**, tháng 3 **dương 9,6%**. Tháng 1 để trống, vì trước nó không có tháng nào trong dữ liệu.
+> *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable → From Table/Range → Existing Worksheet, Location `PV_Thang!$A$3` (sheet có sẵn trong file demo, đang trống); Thang vào Rows; kéo Revenue vào Values 3 lần)* Ba cột giống nhau. Cột thứ nhất giữ nguyên. *(→ cột thứ hai: Show Values As → % Difference From → Base field: Thang, Base item: (previous))* Cột thứ hai là **tăng trưởng so với tháng trước**: tháng 2 **âm 42,2%**, tháng 3 **dương 9,6%**. Tháng 1 để trống, vì trước nó không có tháng nào trong dữ liệu.
 >
 > *(→ cột thứ ba: Show Values As → Running Total In → Base field: Thang)* Cột thứ ba là **lũy kế**: đến hết tháng 2 được 672 triệu, hết quý 941 triệu. Cột này hay dùng để so với kế hoạch năm.
 >
@@ -441,7 +441,7 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 - **Mục đích:** Tạo trường mới bằng công thức trên **tổng** của các trường khác: `AOV = Revenue / So_don`.
 - **Ảnh:** [CHỤP] hộp Insert Calculated Field: Name AOV, Formula `=Revenue/So_don`: `Demo/B3_Demo_Pivot.xlsx`, sheet PV_Thang; [PDF p28–29].
 - **Thẻ số:** Count of Order_ID **6.187** ✘ · Sum of So_don **3.144** ✔ · AOV Quý 1 **299.445** = 941.454.000 ÷ 3.144 (tổng ÷ tổng).
-- **PRO TIP:** Calculated Field luôn tính trên **tổng** (SUM) của các trường. Vì vậy KPI tỷ lệ tính bằng Calculated Field tự động là **tổng ÷ tổng**. Cần đếm thì thêm cột đếm (=1) vào nguồn [PDF p29].
+- **PRO TIP:** Calculated Field luôn tính trên **tổng** (SUM) của các trường. Nên KPI tỷ lệ tính bằng Calculated Field luôn là **tổng ÷ tổng**. Cần đếm thì thêm cột đếm (=1) vào nguồn [PDF p29].
 
 **Lời giảng:**
 > Pivot đếm ra 6.187 dòng, vậy làm sao đếm **đơn**? Mẹo trong tài liệu Pivot: thêm vào nguồn một cột đếm. *(→ trên `Demo/B3_Demo_Pivot.xlsx`, sheet Sales: thêm cột So_don ở U1, ô U2 gõ `=IF([@Line_No]=1,1,0)`)* Mỗi đơn có đúng một dòng Line_No bằng 1, nên cột So_don có số 1 ở dòng đầu của mỗi đơn, còn lại là 0. *(→ quay lại PV_Thang, Refresh, kéo So_don vào Values)* Sum of So_don: **3.144 đơn**. Đúng con số Buổi 2.
@@ -490,7 +490,7 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 - **TIP:** Ẩn các nút lọc trên biểu đồ: PivotChart Analyze → Field Buttons → Hide All (handout mục 5).
 
 **Lời giảng:**
-> *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable mới, đổi tên sheet PV_Ngay; Order_Date vào Rows; chuột phải → Group → chỉ chọn Days (Number of days: 1) → OK; Revenue vào Values; PivotTable Analyze → PivotChart → Line)* Bằng chứng cuối cho câu hỏi số 1, dạng hình. Doanh thu **từng ngày** Quý 1, biểu đồ đường.
+> *(→ trên `Demo/B3_Demo_Pivot.xlsx`: Insert → PivotTable → From Table/Range → Existing Worksheet, Location `PV_Ngay!$A$3` (sheet có sẵn trong file demo, đang trống); Order_Date vào Rows; chuột phải → Group → chỉ chọn Days (Number of days: 1) → OK; Revenue vào Values; PivotTable Analyze → PivotChart → Line)* Bằng chứng cuối cho câu hỏi số 1, dạng hình. Doanh thu **từng ngày** Quý 1, biểu đồ đường.
 >
 > Các bạn thấy hình dạng rất rõ: đầu tháng 1 khoảng 10 triệu mỗi ngày. **Từ 9/1 vọt lên**, trung bình 16,5 triệu mỗi ngày, trong 20 ngày. Rồi **rơi xuống đáy**: 29/01 đến 02/02 chỉ khoảng 3 triệu mỗi ngày, kỳ nghỉ Tết. Sau đó đi ngang quanh 9 triệu, có những gai nhỏ đều đặn: đó là các ngày cuối tuần, câu chuyện số 3.
 >
@@ -504,12 +504,14 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 
 ### Slide 30 · THỰC HÀNH 1 · Báo cáo Pivot & đối soát (15 phút)
 - **Trên slide:**
-  1. File của bạn (`B3_<HoTen>.xlsx`): thêm cột **So_don** `=IF([@Line_No]=1,1,0)` vào tblSales.
-  2. Sheet **PV_MienThang**: Region × Thang, Doanh thu (`#,##0`, Outline). Đối soát: `=GETPIVOTDATA(…"Bắc"…3)−KPI_SUMIFS!D6` = 0.
+  1. File của bạn (`B3_<HoTen>.xlsx`): thêm vào tblSales cột
+     - **So_don**: `=IF([@Line_No]=1,1,0)`
+  2. Sheet **PV_MienThang**: Region × Thang, Doanh thu (`#,##0`, Outline). Đối soát Bắc–T3, phải ra 0:
+     - `=GETPIVOTDATA("Doanh thu",$A$4,"Region","Bắc","Thang",3)-KPI_SUMIFS!D6`
   3. Sheet **PV_NganhHang**: Category × Thang, **% of Column Total**.
   4. Sheet **PV_Thang**: Thang × Doanh thu, **MoM %** (% Difference From, previous), **Lũy kế**, **Số đơn** (Sum So_don), **AOV** (Calculated Field).
   5. **Slicer Store_Code**, Report Connections nối 3 Pivot.
-- **Kiểm tra:** Tổng **941.454.000** · Bắc–T3 **90.210.000** · Bánh kẹo T1 **45,6%** · MoM T2 **−42,2%** · **3.144** đơn · AOV **299.445**.
+- **Kết quả kỳ vọng:** Tổng **941.454.000** · Bắc–T3 **90.210.000** · Bánh kẹo T1 **45,6%** · MoM T2 **−42,2%** · **3.144** đơn · AOV **299.445**.
 
 **Lời giảng (giao bài):**
 > Giờ các bạn tự dựng báo cáo, 15 phút, trên file của mình. Phần lớn thao tác mình đã làm cùng nhau; bài này gom lại thành một báo cáo gọn: mỗi Pivot một sheet, đặt tên đúng như slide.
@@ -532,7 +534,7 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
   2. Sheet **PV_Thu**: Thu × Doanh thu, sắp xếp giảm dần → **PivotChart Column**.
   3. Sheet **PV_CuaHang**: Store_Code × Thang; thêm cột **% so tháng trước**; double-click ô **ST07 × 3**, ghi số đơn trước và sau 10/03.
   4. Mỗi biểu đồ: tiêu đề là **câu kết luận**, dòng "Câu hỏi:" ở ô A2.
-- **Kiểm tra:** CN **159.845.000** đứng đầu, T5 **111.408.000** cuối · ST07 T3 **8.539.000 (−52,4%)**, **55** dòng chi tiết · 3 tuần trước Tết ~**16,5 triệu/ngày**.
+- **Kết quả kỳ vọng:** CN **159.845.000** đứng đầu, T5 **111.408.000** cuối · ST07 T3 **8.539.000 (−52,4%)**, **55** dòng chi tiết · 3 tuần trước Tết ~**16,5 triệu/ngày**.
 
 **Lời giảng (giao bài):**
 > Bài 2 là ba câu chuyện của hôm nay, 12 phút. Lần này các bạn tự làm và tự viết tiêu đề biểu đồ bằng lời của mình. Tiêu đề phải là một câu kết luận có con số, ví dụ "Chủ nhật bán nhiều nhất tuần: 160 triệu", không phải "Doanh thu theo thứ".
@@ -651,14 +653,14 @@ Quiz kiểu hỏi nhanh: khoảng 40 giây mỗi câu. **Câu 6–7 là câu tì
 - **Trên slide:**
   - *Buổi sau:* "Làm sao để việc làm sạch dữ liệu chỉ làm **một lần**, từ đó chỉ cần bấm Refresh?" (Power Query)
   - Giới hạn hôm nay: dữ liệu tháng mới về dạng **CSV bẩn, tách nhiều file** → lại phải copy-paste, sửa tay, rồi mới Refresh được Pivot.
-  - *Về nhà:* đọc handout B3 · làm **Bài tập về nhà (bắt buộc)** `B3_BTVN_MCI_Mart_T1_T4_2025.xlsx`, nộp trước Buổi 4 tại hocvien.mcivietnam.com, tên file `B3_BTVN_<HoTen>.xlsx` · tick "Checklist trước Buổi 4" (mục 10 handout).
+  - *Về nhà:* đọc handout B3 · làm **Bài tập về nhà (bắt buộc)** `B3_BTVN_MCI_Mart_T1_T4_2025.xlsx`, nộp trước Buổi 4 tại hocvien.mcivietnam.com, tên file `B3_BTVN_<HoTen>.xlsx`, tập dượt tiêu chí C4 của capstone · tick "Checklist trước Buổi 4" (mục 10 handout).
   - **Buổi 4 bắt buộc máy Windows** có Power Query (Data → Get Data).
 - **Ảnh:** [VẼ] viên gạch B3 (đã xong) → viên gạch B4 (sáng lên).
 
 **Lời giảng:**
 > Hôm nay các bạn đã trả lời được hai mươi câu hỏi "theo chiều nào" chỉ bằng kéo thả, và tìm ra ba câu chuyện trong dữ liệu. Nhưng để ý: dữ liệu hôm nay đã **sạch sẵn**. Ngoài đời, tháng 4 sẽ về dưới dạng vài file CSV, cột ngày lộn xộn, mã thừa dấu cách, như các bạn thấy ở Buổi 1. Mỗi tháng lại copy-paste và sửa tay rồi mới Refresh được Pivot. Buổi 4 học **Power Query**: làm sạch **một lần**, tháng sau chỉ bấm Refresh.
 >
-> Về nhà: đọc handout Buổi 3, có Calculated Item, Report Filter Pages, Subtotal. Làm **bài tập về nhà bắt buộc**: dữ liệu 4 tháng đầu năm, dựng Pivot trả lời 5 câu hỏi, trong đó có câu "ST07 đã hồi phục chưa". Việc đầu tiên là **đối soát** Pivot với số liệu hệ thống có sẵn trong file: sẽ có một cột lệch, các bạn phải tự tìm ra vì sao. Nộp trước Buổi 4 trên hocvien.mcivietnam.com.
+> Về nhà: đọc handout Buổi 3, có Calculated Item, Report Filter Pages, Subtotal. Làm **bài tập về nhà bắt buộc**: dữ liệu 4 tháng đầu năm, làm 7 câu (Câu 1 đến Câu 7: đối soát, các Pivot, PivotChart với Slicer, insight), trong đó có câu "ST07 đã hồi phục chưa". Việc đầu tiên là **đối soát** Pivot với số liệu hệ thống có sẵn trong file: sẽ có một cột lệch, các bạn phải tự tìm ra vì sao. Nộp trước Buổi 4 trên hocvien.mcivietnam.com.
 >
 > Và nhắc lần cuối: **Buổi 4 bắt buộc máy Windows**. Bạn nào dùng Mac mà chưa cài máy ảo thì liên hệ trợ giảng ngay tuần này. Cảm ơn cả lớp, hẹn gặp lại Buổi 4!
 
@@ -692,7 +694,7 @@ Một số ảnh cần làm thao tác trước khi chụp (dán dòng, Group, do
 
 | # | Tên file | Nội dung ảnh | File · sheet · vùng | Slide |
 |---|---|---|---|---|
-| 1 | S09_create_pivot.png | Hộp Create PivotTable: Table/Range = tblSales, New Worksheet | `Demo/B3_Demo_Pivot.xlsx` · Sales · chọn A2 → Insert → PivotTable → From Table/Range | 9 |
+| 1 | S09_create_pivot.png | Hộp Create PivotTable: Table/Range = tblSales, Existing Worksheet, Location PV_MienThang!$A$3 (**chụp lại**: ảnh hiện có là New Worksheet) | `Demo/B3_Demo_Pivot.xlsx` · Sales · chọn A2 → Insert → PivotTable → From Table/Range | 9 |
 | 2 | S10_field_list.png | Pivot Region × Thang (3 × 3 + Grand Total) và khung PivotTable Fields: Region ở Rows, Thang ở Columns, Sum of Revenue ở Values | `Demo/B3_Demo_Pivot.xlsx` · PV_MienThang (sheet vừa tạo) · A3:E8 + khung Fields | 10 |
 | 3 | S11_pivot_vs_sumifs.png | Pivot Miền × Tháng và khối đối soát; chọn B13, thanh công thức hiện `=GETPIVOTDATA("Doanh thu",$A$4,"Region","Bắc","Thang",3)`; chênh lệch 0 | `Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx` · PV_MienThang · A4:D15 | 11 |
 | 4 | S12a_refresh_table_vs_range.png | Sau khi dán 10 dòng tháng 4 và Refresh All: PV_Table tổng 942.937.000, PV_Vung vẫn 941.454.000 (hai cửa sổ cạnh nhau) | `Demo/B3_Demo_Refresh.xlsx` · PV_Table, PV_Vung · A3:B7 | 12 |
@@ -704,12 +706,12 @@ Một số ảnh cần làm thao tác trước khi chụp (dán dòng, Group, do
 | 10 | S18a_sort_thu.png | Pivot Thu × Doanh thu sắp xếp giảm dần: Sun 159.845.000 … Thu 111.408.000 | `Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx` · PV_Thu · A4:B12 | 18 |
 | 11 | S18b_top5.png | Hộp Top 10 Filter (Top 5 Items by Sum of Revenue) và kết quả 5 sản phẩm, Hộp quà Tết cao cấp 135.850.000 đứng đầu | `Demo/B3_Demo_Pivot.xlsx` · PV_Top5 (sheet vừa tạo) · A3:B9 | 18 |
 | 12 | S19a_group_7days.png | Hộp Grouping (Days, Number of days: 7) và Pivot 13 tuần (08–14/01 118.778.000; 29/01–04/02 31.567.000) | `Demo/B3_Demo_Pivot.xlsx` · PV_Tuan (sheet vừa tạo) · A3:B17 | 19 |
-| 13 | S19b_cannot_group.png | Thông báo "Cannot group that selection." và 3 mục ngày dạng chữ ở đầu danh sách | `Demo/B3_Demo_Loi_Du_lieu.xlsx` · Pivot mới từ tblSalesLoi · Order_Date ở Rows | 19 |
+| 13 | S19b_cannot_group.png | Thông báo "Cannot group that selection." và 3 mục ngày dạng chữ ở đầu danh sách | `Demo/B3_Demo_Loi_Du_lieu.xlsx` · PV_Ngay (Pivot từ tblSalesLoi) · Order_Date ở Rows | 19 |
 | 14 | S20a_store_month.png | Pivot Store_Code × Thang, ô ST07 × 3 = 8.539.000 được chọn | `Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx` · PV_CuaHang · A4:E18 | 20 |
 | 15 | S20b_show_details.png | Sheet chi tiết sau khi double-click ô D12 (ST07 × 3), sắp xếp Order_Date: 55 dòng, từ 10/03 thưa hẳn | `Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx` · sheet mới sau double-click PV_CuaHang!D12 · A1:J30 | 20 |
 | 16 | S21a_slicer_connections.png | Slicer Store_Code (2 cột) cạnh Pivot Miền × Tháng và hộp Report Connections tick 3 Pivot | `Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx` · PV_MienThang · A4:I20 | 21 |
 | 17 | S21b_timeline.png | Timeline Order_Date (mức Months) phía trên PivotChart | `Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx` · PV_Ngay · D4:N11 | 21 |
-| 18 | S23_count_default.png | Pivot từ tblSalesLoi, Region × **Count of Revenue** (tổng 6.186) | `Demo/B3_Demo_Loi_Du_lieu.xlsx` · Pivot mới · A3:B7 + khung Values | 23 |
+| 18 | S23_count_default.png | Pivot từ tblSalesLoi, Region × **Count of Revenue** (tổng 6.186) | `Demo/B3_Demo_Loi_Du_lieu.xlsx` · PV_Tong · A3:B7 + khung Values | 23 |
 | 19 | S24_pct_column.png | Category × Thang, % of Column Total (Bánh kẹo 45,6% → 30,9% → 25,5%) | `Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx` · PV_NganhHang · A4:E12 | 24 |
 | 20 | S25_mom_running.png | Thang × Doanh thu, MoM %, Lũy kế, Số đơn, AOV, Gross Margin % | `Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx` · PV_Thang · A4:G9 | 25 |
 | 21 | S26_calc_field.png | Hộp Insert Calculated Field: Name AOV, Formula `=Revenue/So_don` | `Demo/B3_Demo_Pivot.xlsx` · PV_Thang (sau khi thêm cột So_don) | 26 |

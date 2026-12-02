@@ -4,10 +4,9 @@
 - Chữ trên slide khai báo trong script này, khớp phần "Trên slide" của kịch bản.
 - Speaker notes lấy NGUYÊN VĂN từ kịch bản (Lời giảng, Ghi chú giảng viên), bỏ định dạng markdown,
   nên sửa lời giảng thì sửa Slide_Script_B2.md rồi chạy lại script này.
-- Quiz: shape đáp án tên "Answer …", lớp mờ "Dim …", hiện khi bấm (build_student_slides.py sẽ xóa ở bản _HocVien).
+- Quiz: shape đáp án tên "Answer …", lớp mờ "Dim …", hiện khi bấm.
 
     python3 _generator/build_slides_b2.py     # cần python-pptx
-    python3 _generator/build_student_slides.py B2
 """
 import copy, os, re
 from pptx import Presentation
@@ -49,11 +48,11 @@ def _runs(p, parts, size, color, bold):
         text, f = part
         r = p.add_run(); r.text = text
         r.font.size = Pt(f.get("size", size)); r.font.bold = f.get("b", bold)
-        r.font.color.rgb = rgb(f.get("color", color)); r.font.name = "Arial"
+        r.font.color.rgb = rgb(f.get("color", color)); r.font.name = f.get("font", "Arial")
         if f.get("i"): r.font.italic = True
 
 def tb(s, x, y, w, h, paras, size=18, color=INK, bold=False, anchor="t", align=None, name="TextBox", bullet=False, space=6):
-    """paras: str | list[para]; para: str | list[run]; run: str | (text, {b, color, size, i})."""
+    """paras: str | list[para]; para: str | list[run] | (list[run], {space, indent}); run: str | (text, {b, color, size, i, font})."""
     sh = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h)); sh.name = name
     tf = sh.text_frame; tf.word_wrap = True
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
@@ -62,7 +61,10 @@ def tb(s, x, y, w, h, paras, size=18, color=INK, bold=False, anchor="t", align=N
     for i, para in enumerate(paras):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         if align: p.alignment = {"l": PP_ALIGN.LEFT, "ctr": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align]
-        if i: p.space_before = Pt(space)
+        opt = {}
+        if isinstance(para, tuple) and isinstance(para[1], dict) and isinstance(para[0], list): para, opt = para
+        if i: p.space_before = Pt(opt.get("space", space))
+        if opt.get("indent"): p._p.get_or_add_pPr().set("marL", str(int(Inches(opt["indent"]))))  # lùi dòng công thức
         if isinstance(para, str): para = [para]
         if bullet: para = [("•  ", {"color": NAVY, "b": True})] + list(para)
         _runs(p, para, size, color, bold)
@@ -503,7 +505,7 @@ tb(s, L, 4.85, 7.5, 0.8, "Một công thức, kéo ra 9 ô: khóa cột $A (Mi�
 stat(s, 9.4, 2.3, 3.34, 1.45, "AVERAGE GM% 6 ngành", "31,2%  ✘", None, vcolor=BAD_TXT, vsize=30)
 stat(s, 9.4, 3.85, 3.34, 1.45, "Tổng lãi gộp ÷ tổng doanh thu", "34,2%  ✔", None, vcolor=GOOD, vsize=30)
 tip(s, L, 5.65, W, 0.95, "KPI tỷ lệ (AOV, Margin %) luôn tính TỔNG ÷ TỔNG. Ngành Sữa (16,6 triệu) không được “một phiếu” ngang Bánh kẹo (338,7 triệu).")
-footnote(s, "Ảnh: Demo/B2_Demo_SUMIFS.xlsx, sheet Demo_SUMIFS (B12:E15, dòng 20–28)")
+footnote(s, "Ảnh: Demo/B2_Demo_SUMIFS.xlsx, sheet Demo_SUMIFS (vùng A11:E15)")
 notes(s, 17)
 
 # 18 · Nghỉ
@@ -619,14 +621,32 @@ notes(s, 28)
 # 29 · Thực hành 1
 s = content("Thực hành 1: Làm giàu tblSales", "PHẦN 6 · THỰC HÀNH")
 chip(s, L, 1.6, 1.53, "15 phút", name="Time chip")
-tb(s, L, 2.2, 6.9, 4.5, [
-    [("1. ", {"b": True, "color": NAVY}), "Mở file khởi đầu, lưu thành B2_<HoTen>.xlsx. Chép sheet Product từ B2_Product_DuplicateKey.xlsx: chuột phải tab → Move or Copy → tick Create a copy."],
-    [("2. ", {"b": True, "color": NAVY}), "Kiểm tra khóa: =COUNTIF(tblProduct[Product_Code],[@Product_Code]) → xóa bản ghi P021 cũ (dòng 22)."],
-    [("3. ", {"b": True, "color": NAVY}), "tblSales thêm: Category, Unit_Cost (XLOOKUP) · COGS = [@Quantity]*[@Unit_Cost] · Gross_Margin = [@Revenue]-[@COGS]."],
-    [("4. ", {"b": True, "color": NAVY}), "Thang = MONTH · Quy = \"Q\"&ROUNDUP(MONTH(…)/3,0) · Thu = TEXT(…,\"ddd\") · Phan_khuc = IFS (≥100.000 Cao, ≥30.000 Trung, còn lại Thấp)."],
-], size=15, space=10)
+def step(n, text):        # dòng bước: số thứ tự + câu hướng dẫn
+    return [(f"{n}. ", {"b": True, "color": NAVY}), text]
+
+def fxl(col=None, formula=None, text=None):  # dòng lùi vào: tên cột (đậm) + công thức Consolas hoặc lời mô tả
+    runs = [(col + "  ", {"b": True, "color": NAVY})] if col else []
+    if formula: runs.append((formula, {"font": "Consolas", "color": RED, "size": 13}))
+    if text: runs.append(text)
+    return (runs, {"space": 2, "indent": 0.3})
+
+tb(s, L, 2.15, 6.9, 4.6, [
+    step(1, "Mở file khởi đầu, lưu thành B2_<HoTen>.xlsx. Mở B2_Product_DuplicateKey.xlsx, bấm chuột phải vào tab Product → Move or Copy → chọn file của bạn, đánh dấu Create a copy."),
+    step(2, "Tìm mã sản phẩm trùng: thêm một cột tạm vào tblProduct, gõ"),
+    fxl(formula="=COUNTIF(tblProduct[Product_Code],[@Product_Code])"),
+    fxl(text="Dòng nào ra 2 là mã trùng: xóa dòng P021 cũ (dòng 22), rồi xóa cột tạm."),
+    step(3, "Trong tblSales, thêm 4 cột:"),
+    fxl("Category, Unit_Cost", text="XLOOKUP theo Product_Code"),
+    fxl("COGS", "=[@Quantity]*[@Unit_Cost]"),
+    fxl("Gross_Margin", "=[@Revenue]-[@COGS]"),
+    step(4, "Thêm 4 cột nữa:"),
+    fxl("Thang", "=MONTH([@Order_Date])"),
+    fxl("Quy", "=\"Q\"&ROUNDUP(MONTH([@Order_Date])/3,0)"),
+    fxl("Thu", "=TEXT([@Order_Date],\"ddd\")"),
+    fxl("Phan_khuc", text="IFS theo Unit_Price: Cao ≥ 100.000 · Trung ≥ 30.000 · Thấp"),
+], size=14, space=9)
 box(s, 8.87, 1.6, 3.87, 5.0, fill=ALT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.03, name="Check box")
-tb(s, 9.07, 1.75, 3.47, 4.7, [[("Kiểm tra", {"b": True, "color": NAVY, "size": 16})], "Không còn #N/A.", [("Tổng COGS", {"b": True, "color": NAVY})],
+tb(s, 9.07, 1.75, 3.47, 4.7, [[("Kết quả kỳ vọng", {"b": True, "color": NAVY, "size": 16})], "Không còn #N/A.", [("Tổng COGS", {"b": True, "color": NAVY})],
                               [("619.663.000", {"b": True, "color": NAVY, "size": 30})], "Nếu ra 617.871.000: còn P021 cũ.",
                               [("Phan_khuc (dòng)", {"b": True, "color": NAVY})], "Cao 1.814 · Trung 3.005 · Thấp 1.368"], size=15, space=8)
 footnote(s, "File khởi đầu: ../B1_Nen_tang_Excel_Du_lieu/Practice/B1_MCI_Mart_Q1_2025_Answer.xlsx · Practice/B2_Product_DuplicateKey.xlsx")
@@ -635,14 +655,21 @@ notes(s, 29)
 # 30 · Thực hành 2
 s = content("Thực hành 2: Bảng KPI & KPI Card", "PHẦN 6 · THỰC HÀNH")
 chip(s, L, 1.6, 1.53, "12 phút", name="Time chip")
-tb(s, L, 2.2, 6.9, 4.5, [
-    [("1. ", {"b": True, "color": NAVY}), "Sheet KPI_SUMIFS: Doanh thu Miền (A6:A8) × Tháng (B5:D5 = 1, 2, 3). MỘT công thức ở B6, kéo ra 9 ô ($A6, B$5); thêm cột Quý 1 và dòng Tổng."],
-    [("2. ", {"b": True, "color": NAVY}), "Số đơn: COUNTIFS thêm tblSales[Line_No],1."],
-    [("3. ", {"b": True, "color": NAVY}), "AOV = Doanh thu ÷ Số đơn · Gross Margin % = SUMIFS(Gross_Margin) ÷ Doanh thu. Dòng Tổng: tổng ÷ tổng."],
-    [("4. ", {"b": True, "color": NAVY}), "Viết 2 card: Total Orders, Gross Margin %."],
-], size=15, space=10)
+tb(s, L, 2.15, 6.9, 4.6, [
+    step(1, "Tạo sheet mới KPI_SUMIFS, dựng bảng Doanh thu: Miền ở A6:A8, Tháng (1, 2, 3) ở B5:D5. Ở ô B6, gõ MỘT công thức:"),
+    fxl(formula="=SUMIFS(tblSales[Revenue],"),
+    fxl(formula="   tblSales[Region],$A6,tblSales[Thang],B$5)"),
+    fxl(text="Kéo ra B6:D8 (9 ô). Thêm cột Quý 1 và dòng Tổng."),
+    step(2, "Bảng Số đơn: làm tương tự bằng COUNTIFS, thêm điều kiện để mỗi đơn chỉ đếm một lần:"),
+    fxl(formula="tblSales[Line_No],1"),
+    step(3, "Bảng AOV và Gross Margin %:"),
+    fxl("AOV", text="= Doanh thu ÷ Số đơn"),
+    fxl("Gross Margin %", text="= SUMIFS(Gross_Margin) ÷ Doanh thu"),
+    fxl(text="Dòng Tổng: lấy tổng ÷ tổng, không lấy trung bình."),
+    step(4, "Viết 2 KPI card: Total Orders, Gross Margin %."),
+], size=14, space=9)
 box(s, 8.87, 1.6, 3.87, 5.0, fill=ALT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.03, name="Check box")
-tb(s, 9.07, 1.75, 3.47, 4.7, [[("Kiểm tra", {"b": True, "color": NAVY, "size": 16})], [("941.454.000", {"b": True, "color": NAVY, "size": 28})],
+tb(s, 9.07, 1.75, 3.47, 4.7, [[("Kết quả kỳ vọng", {"b": True, "color": NAVY, "size": 16})], [("941.454.000", {"b": True, "color": NAVY, "size": 28})],
                               "Tổng bảng doanh thu", "Tháng 1: 425.850.000", "Số đơn: 3.144 (không phải 6.187)", "AOV: 299.445", "Gross Margin: 34,2%"], size=15, space=8)
 footnote(s, "Mẫu card: Handout/B2_KPI_Definition_Card.docx")
 notes(s, 30)
@@ -697,7 +724,7 @@ s = content("Buổi sau: PivotTable", "PHẦN 7 · QUIZ & TỔNG KẾT")
 tb(s, L, 1.65, 7.0, 1.1, "“Doanh thu biến động thế nào theo cửa hàng, ngày trong tuần và ngành hàng — và vì sao tháng 1 cao hơn hẳn tháng 2?”", size=19, color=NAVY, bold=True)
 tb(s, L, 2.85, 7.0, 1.0, [[("Giới hạn hôm nay: ", {"b": True}), "mỗi chiều phân tích mới lại phải viết lại SUMIFS → PivotTable (Tầng 2–3)."]], size=16)
 tb(s, L, 3.85, 7.0, 2.8, [[("Về nhà", {"b": True, "color": NAVY})], "Đọc handout B2 · hoàn thành 3 KPI card",
-                          "Bài tập về nhà (bắt buộc): B2_BTVN_MCI_Mart_T4_2025.xlsx — nộp trước Buổi 3 tại hocvien.mcivietnam.com, tên file B2_BTVN_<HoTen>.xlsx",
+                          "Bài tập về nhà (bắt buộc): B2_BTVN_MCI_Mart_T4_2025.xlsx — luyện hàm của buổi trên dữ liệu tháng 4; nộp trước Buổi 3 tại hocvien.mcivietnam.com, tên file B2_BTVN_<HoTen>.xlsx",
                           "Tick “Checklist trước Buổi 3” (mục 10 handout)"], size=15, space=6)
 box(s, 9.07, 4.6, 3.67, 1.0, fill=NAVY, name="Brick B2")
 tb(s, 9.17, 4.6, 3.47, 1.0, "✓  B2 · Bảng KPI (SUMIFS)", size=18, color=WHITE, bold=True, anchor="ctr")

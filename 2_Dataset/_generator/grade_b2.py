@@ -1,249 +1,378 @@
 #!/usr/bin/env python3
-"""Chấm bài tập về nhà B2 (Hàm và KPI). Chỉ ĐỌC file học viên.
+"""Chấm bài tập về nhà B2 (Luyện hàm, đề mới 6 việc). Chỉ ĐỌC file học viên.
 Dùng:
   python3 grade_b2.py <file_nop.xlsx> <B2_BTVN_..._Answer.xlsx>                      -> JSON một bài
   python3 grade_b2.py --folder <thu_muc_Bai_nop> <..._Answer.xlsx> [--cham-tay f.json] -> JSON cả lớp
-f.json (chấm tay việc 5 và 6): {"ten_file.xlsx": {"v5": "Đạt|Một phần|Chưa đạt", "insight": 0-3}}
+f.json (chấm tay việc 6): {"ten_file.xlsx": {"insight": 0-3}}   (số thành phần đạt: số có so sánh · nguyên nhân · hàm ý)
 Không quy điểm khi chưa có thang và trọng số do người dùng đưa.
+
+Việc 1 tra cứu · 2 text/date · 3 logic · 4 CuaHang + KPI (đối soát) · 5 thống kê + RANK · 6 insight (chấm tay).
+Đối chiếu: cột thêm vào tblSales_T4 so từng dòng với _Answer; sheet CuaHang, KPI so từng ô; 22 chỉ tiêu Kiem_tra.
+Lưu ý: đọc giá trị đã lưu (cache) của file nộp; file chưa mở bằng Excel thì ô công thức rỗng.
 """
-import sys, json, re, zipfile, collections, glob, os, difflib
-from decimal import Decimal, ROUND_HALF_UP
+import sys, json, re, zipfile, glob, os, difflib, collections, unicodedata
+import xml.etree.ElementTree as ET
 import openpyxl
 from openpyxl.formula.translate import Translator
 
+ADDED = ['Region', 'Store_Name', 'Category', 'Unit_Cost', 'Nhan_CH', 'Thang_nam', 'Thu', 'Loai_ngay',
+         'COGS', 'Gross_Margin', 'Phan_khuc', 'Dong_lon', 'Can_xac_nhan']
+ALIAS = {'UnitCost': 'Unit_Cost', 'Gross Margin': 'Gross_Margin', 'COG': 'COGS'}
+
+
+def fold(s):
+    """Bỏ dấu tiếng Việt, hoa/thường, gạch dài thành gạch thường: so nhãn theo nghĩa."""
+    s = unicodedata.normalize('NFD', str(s).strip().casefold().replace('đ', 'd'))
+    s = ''.join(ch for ch in s if unicodedata.category(ch) != 'Mn')
+    return re.sub(r'\s*-\s*', '-', re.sub(r'\s+', ' ', s.replace('–', '-').replace('—', '-')))
+
+
+CANON = {re.sub(r'[\s_]+', '', n).lower(): n for n in ADDED}
+CANON['cog'] = 'COGS'
+CANON['unitcost'] = 'Unit_Cost'
+
+
+def hname(n):
+    """Tên cột chuẩn hóa: bỏ khoảng trắng thừa, không phân biệt hoa/thường, space thay cho gạch dưới, COG thành COGS."""
+    n = str(n).strip()
+    return CANON.get(re.sub(r'[\s_]+', '', n).lower(), ALIAS.get(n, n))
+
+
 def val(c):
     v = c.value
-    return v.text if hasattr(v, "text") else v
+    return v.text if hasattr(v, 'text') else v
+
 
 def is_formula(v):
-    return isinstance(v, str) and v.startswith("=")
+    return isinstance(v, str) and v.startswith('=')
 
-def load(path):
-    return openpyxl.load_workbook(path), openpyxl.load_workbook(path, data_only=True)
 
-def find_sales(wb):
-    for ws in wb:
+def same(a, b):
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
+        return round(a, 6) == round(b, 6)
+    if a in (None, '') and b in (None, ''):
+        return True
+    return fold(a) == fold(b)
+
+
+def exact(a, b):
+    """Khớp từng chữ (kể cả dấu, hoa/thường, gạch) giữa hai chuỗi."""
+    d = lambda x: str(x).strip().replace('–', '-').replace('—', '-')
+    return d(a) == d(b)
+
+
+def find_sales(ws_book):
+    for ws in ws_book:
         for row in range(1, min(10, ws.max_row) + 1):
             h = [c.value for c in ws[row]]
-            if "Order_ID" in h and "Line_No" in h:
-                ws._grading_header_row = row
-                alias = {"UnitCost": "Unit_Cost", "Gross Margin": "Gross_Margin"}
-                return ws, {alias.get(n, n): i for i, n in enumerate(h) if n}
-    return None, {}
+            if 'Order_ID' in h and 'Line_No' in h:
+                return ws, row, {hname(n): i for i, n in enumerate(h) if n}
+    return None, 0, {}
 
-def ref_rows(ws_v, idx):
-    d = {}
-    for r in ws_v.iter_rows(min_row=getattr(ws_v, '_grading_header_row', 1) + 1, values_only=True):
-        if r[idx["Order_ID"]] is None:
-            continue
-        d[(r[idx["Order_ID"]], r[idx["Line_No"]])] = r
-    return d
 
-def find_kpi(wbv, wbf):
-    """Tìm hai bảng KPI theo nhãn, không theo vị trí."""
-    out = {}
-    for name in wbv.sheetnames:
-        if name.strip().lower() not in ("kpi", "kpi_sumifs", "sheet1"):
-            continue
-        wv, wf = wbv[name], wbf[name]
-        out["sheet"] = name
-        cells = {c.coordinate: c for row in wv.iter_rows() for c in row if c.value is not None}
-        # KPI1: hàng có nhãn Bắc/Trung/Nam, cột nhãn ngành, cột Tổng
-        regrows = {}
-        for c in cells.values():
-            if isinstance(c.value, str) and c.value.strip() in ("Bắc", "Trung", "Nam") and c.column == 1:
-                regrows.setdefault(c.value.strip(), []).append(c.row)
-        out["regrows"] = regrows
-        hdr = {}
-        for c in cells.values():
-            if isinstance(c.value, str):
-                hdr.setdefault(c.value.strip(), []).append(c)
-        out["hdr"] = {k: [x.coordinate for x in v] for k, v in hdr.items()}
-        out["ws_v"], out["ws_f"] = wv, wf
-        return out
-    return out
+def sheet(book, name):
+    for s in book.sheetnames:
+        if s.strip().lower().replace(' ', '_') == name.lower():
+            return book[s]
+    return None
+
+
+def cmp_cells(sv, av, coords):
+    """So giá trị từng ô với đáp án; trả danh sách ô lệch."""
+    bad = []
+    for co in coords:
+        a, v = av[co].value, (sv[co].value if sv is not None else None)
+        if not same(v, a):
+            bad.append({'o': co, 'hoc_vien': v, 'dap_an': a})
+    return bad
+
 
 def grade(nop, ans):
-    """Kiểm toàn cột, nhãn bảng linh hoạt, tách cache/công thức; không quy điểm."""
-    import xml.etree.ElementTree as ET
-    res = {"file": nop, "kiem_tra": {}, "viec": {}, "ghi_chu": []}
+    res = {'file': nop, 'kiem_tra': {}, 'viec': {}, 'ghi_chu': []}
     try:
         if os.path.splitext(nop)[1].lower() != '.xlsx':
             raise ValueError('không phải .xlsx')
-        nf, nv = load(nop); af, av = load(ans)
-        if 'Kiem_tra' not in av: raise ValueError('Answer thiếu Kiem_tra')
+        nf, nv = openpyxl.load_workbook(nop), openpyxl.load_workbook(nop, data_only=True)
+        af, av = openpyxl.load_workbook(ans), openpyxl.load_workbook(ans, data_only=True)
+        if 'Kiem_tra' not in av:
+            raise ValueError('Answer thiếu Kiem_tra')
     except Exception as e:
-        res['loi_mo_file'] = str(e); return res
-    sf, idx = find_sales(nf); sv, _ = find_sales(nv); sa, ai = find_sales(av)
-    if sf is None:
-        res['viec'] = {str(i): ['Chưa đạt', 'Không tìm thấy Order_ID + Line_No'] for i in range(1, 7)}
+        res['loi_mo_file'] = str(e)
         return res
-    nr, ar = ref_rows(sv, idx), ref_rows(sa, ai)
-    hr = getattr(sf, '_grading_header_row', 1)
-    rownums = {(sv.cell(r, idx['Order_ID']+1).value, sv.cell(r,idx['Line_No']+1).value):r for r in range(hr+1,sv.max_row+1) if sv.cell(r,idx['Order_ID']+1).value is not None}
-    total_rows = sum(sv.cell(r,idx['Order_ID']+1).value is not None for r in range(hr+1,sv.max_row+1))
-    res['bang']={'sheet': sf.title, 'header_row': hr, 'tables': [(t.name,t.ref) for t in sf.tables.values()], 'so_dong':total_rows, 'duplicate_keys':total_rows-len(rownums), 'missing_keys':len(ar.keys()-nr.keys()), 'extra_keys':len(nr.keys()-ar.keys())}
-    co={}; errors={}; diffs={}; hands={}; wraps={}; funcs={}; samples={}; label_diffs=0
-    for col in ('Region','Category','Unit_Cost','COGS','Gross_Margin','Phan_khuc','Revenue'):
-        er=[];df=[];hd=[];wr=[];fc=collections.Counter()
-        for key,row in nr.items():
-            c=sf.cell(rownums[key],idx[col]+1) if col in idx else None
-            f=val(c) if c else None;v=row[idx[col]] if col in idx else None
-            if v is None or isinstance(v,str) and v.startswith('#'):er.append(c.coordinate if c else col)
-            if not is_formula(f):hd.append(c.coordinate if c else col)
-            if is_formula(f):
-                fc.update(re.findall(r'XLOOKUP|VLOOKUP|INDEX|MATCH|IFS|IF|SUMIFS',f.upper()))
-                if re.search(r'IFERROR|IFNA',f,re.I):wr.append(c.coordinate)
-            a=ar.get(key)
-            if a and col in ai:
-                ex=a[ai[col]]
-                same=str(v).strip().casefold()==str(ex).strip().casefold() if col=='Phan_khuc' else v==ex
-                if col=='Phan_khuc' and not same and str(v).strip().split(' ')[0].casefold()==str(ex).strip().split(' ')[0].casefold():
-                    label_diffs+=1; same=True
-                if not same:df.append({'o':c.coordinate if c else col,'key':key,'hoc_vien':v,'dap_an':ex,'formula':f})
-        errors[col]=len(er);diffs[col]=len(df);hands[col]={'count':len(hd),'sample':hd[:8]};wraps[col]={'count':len(wr),'sample':wr[:8]};funcs[col]=dict(fc);samples[col]=df[:8]
-    res['cot']={'loi_trong':errors,'so_dong_lech':diffs,'go_tay':hands,'boc_loi':wraps,'ham':funcs,'mau_lech':samples}
-    trailing=[{'o':sf.cell(rownums[k],idx['Product_Code']+1).coordinate,'value':r[idx['Product_Code']]} for k,r in nr.items() if isinstance(r[idx['Product_Code']],str) and r[idx['Product_Code']]!=r[idx['Product_Code']].strip()]
-    fixes=[]
-    for r in (53,230,1311,1520):
-        key=(sa.cell(r,ai['Order_ID']+1).value,sa.cell(r,ai['Line_No']+1).value);n=nr.get(key)
-        fixes.append({'answer_row':r,'key':key,'o':sf.cell(rownums[key],idx['Product_Code']+1).coordinate if key in rownums else None,'got':n[idx['Product_Code']] if n else None,'expected':sa.cell(r,ai['Product_Code']+1).value})
-    res['ma_dau_cach']={'con':trailing,'loi_cai_san':fixes}
-    bad1=bool(trailing) or any(errors[k] or diffs[k] or wraps[k]['count'] for k in ('Region','Category','Unit_Cost')) or res['bang']['missing_keys'] or res['bang']['extra_keys'] or res['bang']['duplicate_keys']
-    partial1=any(hands[k]['count'] for k in ('Region','Category','Unit_Cost')) or sf.title!='Sales' or any(c.value=='UnitCost' for c in sf[hr])
-    res['viec']['1']=['Chưa đạt' if bad1 else 'Một phần' if partial1 else 'Đạt',f'{sf.title}: {total_rows} dòng; còn dấu cách={len(trailing)}, lệch tra cứu={sum(diffs[k] for k in ("Region","Category","Unit_Cost"))}, lỗi/trống={sum(errors[k] for k in ("Region","Category","Unit_Cost"))}']
-    bad2=any(errors[k] or diffs[k] for k in ('COGS','Gross_Margin','Phan_khuc'))
-    partial2=any(hands[k]['count'] for k in ('COGS','Gross_Margin','Phan_khuc')) or any(c.value=='Gross Margin' for c in sf[hr]) or label_diffs>0
-    res['phan_khuc_khac_nhan_dung_nguong']=label_diffs
-    res['viec']['2']=['Chưa đạt' if bad2 else 'Một phần' if partial2 else 'Đạt',f'{sf.title}: lệch COGS={diffs["COGS"]}, Gross_Margin={diffs["Gross_Margin"]}, Phan_khuc={diffs["Phan_khuc"]}; gõ tay={ {k:hands[k]["count"] for k in ("COGS","Gross_Margin","Phan_khuc")} }; nhãn khác nhưng đúng ngưỡng={label_diffs}']
-    if not (nr.keys() & ar.keys()):res['viec']['2']=['Không kiểm được','Cần GV xem: dữ liệu khác kỳ; không có khóa dòng chung để đối chiếu Phan_khuc với bài T4']
-    def suma(col):return sum(r[idx[col]] for r in nr.values() if isinstance(r[idx[col]],(int,float))) if col in idx else None
-    res['du_lieu_tinh_lai']={c:suma(c) for c in ('Revenue','COGS','Gross_Margin')}
-    res['du_lieu_tinh_lai']['so_don']=sum(r[idx['Line_No']]==1 for r in nr.values())
-    res['du_lieu_tinh_lai']['COGS_tu_dau_vao']=sum(r[idx['Quantity']]*r[idx['Unit_Cost']] for r in nr.values() if 'Unit_Cost' in idx and isinstance(r[idx['Quantity']],(int,float)) and isinstance(r[idx['Unit_Cost']],(int,float)))
-    cats=('Đồ uống','Sữa','Thực phẩm khô','Bánh kẹo','Chăm sóc cá nhân','Gia dụng');regs=('Bắc','Trung','Nam')
-    def cs(s):return [c for c in s._cells.values() if c.value is not None]
-    k1={}; ks=None
-    for s in nv:
-        if s.title==sf.title:continue
-        cc=cs(s)
-        for rh in sorted({c.row for c in cc if isinstance(c.value,str) and c.value in cats}):
-            catcol={c.value:c.column for c in cc if c.row==rh and c.value in cats}
-            if len(catcol)!=6:continue
-            regcells=[c for c in cc if c.value in regs and rh<c.row<=rh+5]
-            if not regcells:continue
-            lc=collections.Counter(c.column for c in regcells).most_common(1)[0][0]
-            rs={c.value:c.row for c in regcells if c.column==lc}
-            if len(rs)!=3:continue
-            tc=next((c.column for c in cc if c.row==rh and str(c.value).strip().lower() in ('tổng','total')),None)
-            tr=next((c.row for c in cc if c.column==lc and max(rs.values())<c.row<=max(rs.values())+3 and str(c.value).strip().lower() in ('tổng','total')),None)
-            fs=[nf[s.title].cell(rs[r],catcol[cat]) for r in regs for cat in cats];base=min(fs,key=lambda c:(c.row,c.column));bf=val(base)
-            same=is_formula(bf) and all(is_formula(val(c)) and Translator(bf,origin=base.coordinate).translate_formula(c.coordinate).replace(' ','')==val(c).replace(' ','') for c in fs)
-            mixed=bool(re.search(r'\$[A-Z]+\d+',str(bf))) and bool(re.search(r'(?<!\$)[A-Z]+\$\d+',str(bf)))
-            mismatch=[]
-            for reg in regs:
-                for cat in cats:
-                    c=s.cell(rs[reg],catcol[cat]);ex=sum(r[ai['Revenue']] for r in ar.values() if r[ai['Region']]==reg and r[ai['Category']]==cat)
-                    if c.value!=ex:mismatch.append({'o':c.coordinate,'value':c.value,'expected':ex})
-            tots=[nf[s.title].cell(tr,c) for c in catcol.values()] if tr else []
-            if tc:tots += [nf[s.title].cell(r,tc) for r in rs.values()]
-            if tr and tc:tots += [nf[s.title].cell(tr,tc)]
-            if tc:
-                for reg in regs:
-                    c=s.cell(rs[reg],tc);ex=sum(r[ai['Revenue']] for r in ar.values() if r[ai['Region']]==reg)
-                    if c.value!=ex:mismatch.append({'o':c.coordinate,'value':c.value,'expected':ex})
-            if tr:
-                for cat in cats:
-                    c=s.cell(tr,catcol[cat]);ex=sum(r[ai['Revenue']] for r in ar.values() if r[ai['Category']]==cat)
-                    if c.value!=ex:mismatch.append({'o':c.coordinate,'value':c.value,'expected':ex})
-            k1={'sheet':s.title,'anchor':base.coordinate,'formula':bf,'pull_same':same,'mixed_refs':mixed,'sumifs_all':all('SUMIFS' in str(val(c)).upper() for c in fs),'total_cell':s.cell(tr,tc).coordinate if tr and tc else None,'total':s.cell(tr,tc).value if tr and tc else None,'totals_formula':bool(tc and tr) and all(is_formula(val(c)) for c in tots),'mismatch':mismatch};ks=s;break
-        if ks:break
-    res['kpi1']=k1
-    if not k1:res['viec']['3']=['Chưa đạt','Không có bảng 3 miền x 6 ngành hàng']
-    else:
-        b=bool(k1['mismatch']) or not k1['total_cell'];p=ks.title!='KPI' or not all(k1[k] for k in ('pull_same','mixed_refs','sumifs_all','totals_formula'))
-        res['viec']['3']=['Chưa đạt' if b else 'Một phần' if p else 'Đạt',f'{ks.title}!{k1["anchor"]}: kéo đồng nhất={k1["pull_same"]}; $ hỗn hợp={k1["mixed_refs"]}; ô lệch={len(k1["mismatch"])}; tổng {k1["total_cell"]}={k1["total"]}']
-    metrics={}; ms=ks or next((s for s in nv if 'kpi' in s.title.lower() and 'card' not in s.title.lower()),None)
-    if ms:
-        cc=cs(ms);mf=nf[ms.title]
-        for name,pat in [('so_don',r'^(số đơn|so don)'),('aov',r'AOV'),('gm_pct',r'(gross.?margin.*%|%.*gross.?margin)')]:
-            heads=[c for c in cc if isinstance(c.value,str) and re.search(pat,c.value,re.I)]
-            if not heads:continue
-            if name=='gm_pct' and any(c.column>1 for c in heads):heads=[c for c in heads if c.column>1]
-            hd=min(heads,key=lambda c:c.row)
-            regc=[c for c in cc if c.value in regs and hd.row<c.row<=hd.row+6]
-            labelcol=min((c.column for c in regc),default=1)
-            lr=[c for c in regc if c.column==labelcol]
-            if len(lr)!=3:continue
-            tot=next((c for c in cc if c.column==labelcol and max(c.row for c in lr)<c.row<=max(c.row for c in lr)+3 and str(c.value).strip().lower() in ('tổng','total')),None)
-            col=hd.column if hd.column>labelcol else labelcol+1
-            metrics[name]={'values':{c.value:ms.cell(c.row,col).value for c in lr},'formulas':{c.value:val(mf.cell(c.row,col)) for c in lr},'total':ms.cell(tot.row,col).value if tot else None,'total_cell':ms.cell(tot.row,col).coordinate if tot else None,'total_formula':val(mf.cell(tot.row,col)) if tot else None}
-    res['kpi2']={'sheet':ms.title if ms else None,**metrics};probs=[];sev=False
-    for k,m in metrics.items():
-        m['mismatch']=[]
-        for reg,v in m['values'].items():
-            rr=[r for r in ar.values() if r[ai['Region']]==reg]
-            rev=sum(r[ai['Revenue']] for r in rr);orders=sum(r[ai['Line_No']]==1 for r in rr);gm=sum(r[ai['Gross_Margin']] for r in rr)
-            ex=orders if k=='so_don' else rev/orders if k=='aov' else gm/rev
-            if not isinstance(v,(int,float)) or round(v,6)!=round(ex,6):m['mismatch'].append({'region':reg,'value':v,'expected':ex});sev=True
-        if m['mismatch']:probs.append(k+': giá trị miền không khớp')
-    for k in ('so_don','aov','gm_pct'):
-        if k not in metrics or metrics[k]['total'] is None:probs.append('thiếu '+k+' hoặc dòng Tổng');sev=True
-    if 'so_don' in metrics:
-        cl=openpyxl.utils.get_column_letter(idx['Line_No']+1)
-        for reg,f in metrics['so_don']['formulas'].items():
-            ok='COUNTIFS' in str(f).upper() and (bool(re.search(r'Line_No\]\s*,\s*1\b',str(f))) or bool(re.search(r'\$?'+cl+r':\$?'+cl+r'\s*,\s*1\b',str(f))))
-            if not ok:probs.append(reg+': chưa dùng COUNTIFS với Line_No=1')
-    for k in ('aov','gm_pct'):
-        if k in metrics and metrics[k]['total'] is not None:
-            f=metrics[k]['total_formula']
-            if not is_formula(f) or '/' not in f or 'AVERAGE' in f.upper():probs.append(k+': tổng chưa là tổng chia tổng');sev=True
-    res['viec']['4']=['Chưa đạt' if sev else 'Một phần' if probs or ms and ms.title!='KPI' else 'Đạt','; '.join(probs) or 'Đủ COUNTIFS Line_No=1 và tổng chia tổng']
-    got=[total_rows,sum(errors[k] for k in ('Region','Category','Unit_Cost')),suma('Revenue'),k1.get('total'),metrics.get('so_don',{}).get('total'),suma('COGS'),metrics.get('gm_pct',{}).get('total'),metrics.get('aov',{}).get('total')]
-    for i,r in enumerate(range(5,13)):
-        ex=av['Kiem_tra'].cell(r,4).value;g=got[i]
-        res['kiem_tra'][av['Kiem_tra'].cell(r,1).value]={'hoc_vien':g,'dap_an':ex,'khop':isinstance(g,(int,float)) and round(g,6)==round(ex,6),'answer_cell':f'Kiem_tra!D{r}'}
-    res['card']={};res['insight']=[];res['textbox']=[]
-    for s in nv:
-        norm=s.title.strip().lower().replace(' ','_')
-        if norm=='kpi_card':res['card']={'sheet':s.title,'cells':[[c.coordinate,c.value] for c in cs(s)]}
-        if norm=='insight':res['insight'] += [{'sheet':s.title,'o':c.coordinate,'text':str(c.value)} for c in cs(s) if isinstance(c.value,str) and len(c.value)>25]
-    # XML drawings and legacy VML textboxes are inspected independently of openpyxl.
+
+    sf, hr, idx = find_sales(nf)
+    sv, _, _ = find_sales(nv)
+    sa, ahr, ai = find_sales(av)
+    if sf is None:
+        res['viec'] = {str(i): ['Chưa đạt', 'Không tìm thấy bảng có Order_ID + Line_No'] for i in range(1, 7)}
+        return res
+
+    def rows_of(ws, h, ix):
+        d = {}
+        for r in range(h + 1, ws.max_row + 1):
+            k = (ws.cell(r, ix['Order_ID'] + 1).value, ws.cell(r, ix['Line_No'] + 1).value)
+            if k[0] is not None:
+                d[k] = r
+        return d
+
+    nrow, arow = rows_of(sv, hr, idx), rows_of(sa, ahr, ai)
+    # cột phụ đã làm sạch (vd. "Quantity (final)", "Product_Code (final)"): học viên sửa lỗi bằng cột phụ thì kiểm trên cột đó
+    def helper(base):
+        for n in idx:
+            if n != base and n.lower().startswith(base.lower()) and re.search(r'final|clean|fix|new|moi', n, re.I):
+                return n
+        return base
+    qn, pn = helper('Quantity'), helper('Product_Code')
+    raw_h = [c.value for c in sf[hr] if c.value]
+    ten_sai = [str(n) for n in raw_h if hname(n) in ADDED + ['Unit_Cost'] and str(n) != hname(n) or (str(n) != str(n).strip())]
+    res['bang'] = {'ten_cot_sai': ten_sai, 'sheet': sf.title, 'so_dong': len(nrow), 'thieu_khoa': len(arow.keys() - nrow.keys()),
+                   'thua_khoa': len(nrow.keys() - arow.keys()),
+                   'ten_bang': [t.name for t in sf.tables.values()],
+                   'cot_thieu': [c for c in ADDED if c not in idx]}
+
+    # ---- cột thêm: so từng dòng với đáp án -------------------------------------------------
+    cot = {}
+    for col in ADDED:
+        if col not in idx:
+            cot[col] = {'thieu_cot': True}
+            continue
+        err, diff, hand, wrap, funcs, nhan = 0, [], 0, 0, collections.Counter(), []
+        for k, r in nrow.items():
+            v = sv.cell(r, idx[col] + 1).value
+            f = val(sf.cell(r, idx[col] + 1))
+            if isinstance(v, str) and v.startswith('#'):
+                err += 1
+            if not is_formula(f):
+                hand += 1
+            else:
+                funcs.update(re.findall(r'XLOOKUP|VLOOKUP|INDEX|MATCH|IFS|IF|AND|OR|WEEKDAY|TEXT|TRIM|VALUE', f.upper()))
+                if re.search(r'IFERROR|IFNA', f, re.I):
+                    wrap += 1
+            if k in arow and col in ai:
+                ex = av[sa.title].cell(arow[k], ai[col] + 1).value
+                if not same(v, ex) and not (col == 'Phan_khuc' and str(v).split(' ')[0].casefold() == str(ex).split(' ')[0].casefold()):
+                    diff.append({'o': sf.cell(r, idx[col] + 1).coordinate, 'key': k, 'hoc_vien': v, 'dap_an': ex})
+                elif isinstance(ex, str) and isinstance(v, str) and col != 'Phan_khuc' and not exact(v, ex) and fold(v) == fold(ex):
+                    nhan.append({'o': sf.cell(r, idx[col] + 1).coordinate, 'hoc_vien': v, 'dap_an': ex})
+                elif col == 'Phan_khuc' and isinstance(v, str) and not exact(v, ex):
+                    nhan.append({'o': sf.cell(r, idx[col] + 1).coordinate, 'hoc_vien': v, 'dap_an': ex})
+        cot[col] = {'loi': err, 'lech': len(diff), 'lech_nhan': len(nhan), 'mau_nhan': nhan[:2], 'go_tay': hand, 'boc_loi': wrap, 'ham': dict(funcs), 'mau_lech': diff[:6]}
+    res['cot'] = cot
+
+    def f_any(col, pat):
+        """Công thức của dòng đầu tiên có khớp pat không (tên hàm)."""
+        if col not in idx:
+            return False
+        for r in nrow.values():
+            f = val(sf.cell(r, idx[col] + 1))
+            return bool(is_formula(f) and re.search(pat, f, re.I))
+        return False
+
+    # ---- hai lỗi cài sẵn ---------------------------------------------------------------------
+    pc = idx[pn]
+    con = [sf.cell(r, pc + 1).coordinate for r in nrow.values()
+           if isinstance(sv.cell(r, pc + 1).value, str) and sv.cell(r, pc + 1).value != sv.cell(r, pc + 1).value.strip()]
+    q = idx[qn]
+    text_q = [sf.cell(r, q + 1).coordinate for r in nrow.values() if isinstance(sv.cell(r, q + 1).value, str)]
+    q_goc = []
+    for ar_ in (362, 588, 707):  # số dòng trong đáp án; đổi sang khóa dòng để khỏi lệ thuộc thứ tự
+        k_ = (sa.cell(ar_, ai['Order_ID'] + 1).value, sa.cell(ar_, ai['Line_No'] + 1).value)
+        r = nrow.get(k_)
+        if r is None:
+            continue
+        c = sf.cell(r, q + 1)
+        q_goc.append({'o': c.coordinate, 'value': sv.cell(r, q + 1).value, 'formula': val(c) if is_formula(val(c)) else None})
+    res['loi_cai_san'] = {'cot_phu': {'Product_Code': pn, 'Quantity': qn}, 'ma_con_dau_cach': con, 'quantity_con_chu': text_q, 'quantity_3_o': q_goc,
+                          'quantity_go_de': [x['o'] for x in q_goc if isinstance(x['value'], (int, float)) and not x['formula']]}
+
+    # ---- sheet CuaHang / KPI -----------------------------------------------------------------
+    ch_v, ch_f, ch_a = sheet(nv, 'CuaHang'), sheet(nf, 'CuaHang'), av['CuaHang']
+    kp_v, kp_f, kp_a = sheet(nv, 'KPI'), sheet(nf, 'KPI'), av['KPI']
+    ch_coords = [f'{c}{r}' for r in range(5, 18) for c in 'BCDEFGHIJ'] + [f'B{r}' for r in (21, 22, 23, 24, 25, 28, 29)]
+    ch_coords = [c for c in ch_coords if ch_a[c].value is not None]
+    kp_coords = [c.coordinate for row in kp_a['A4:H23'] for c in row if c.value is not None]
+    res['cuahang'] = {'co_sheet': ch_v is not None, 'lech': cmp_cells(ch_v, ch_a, ch_coords) if ch_v is not None else 'thiếu sheet CuaHang'}
+    res['kpi'] = {'co_sheet': kp_v is not None, 'lech': cmp_cells(kp_v, kp_a, kp_coords) if kp_v is not None else 'thiếu sheet KPI'}
+
+    def fs(ws, coords):
+        return {c: val(ws[c]) for c in coords} if ws is not None else {}
+
+    if ch_f is not None:
+        rk = fs(ch_f, [f'I{r}' for r in range(5, 17)])
+        cb = fs(ch_f, [f'J{r}' for r in range(5, 17)])
+        res['cuahang']['rank'] = {'cong_thuc': all(is_formula(v) and re.search(r'RANK', str(v), re.I) for v in rk.values()),
+                                  'khoa_vung': all(is_formula(v) and re.search(r'\$[A-Z]+\$\d+:\$[A-Z]+\$\d+', str(v)) for v in rk.values())}
+        res['cuahang']['canh_bao'] = {'cong_thuc_IF': all(is_formula(v) and 'IF' in str(v).upper() for v in cb.values()),
+                                      'khoa_o_thong_ke': all(is_formula(v) and re.search(r'\$B\$\d+', str(v)) for v in cb.values())}
+        gh = fs(ch_f, [f'{c}{r}' for r in range(5, 17) for c in 'GH'])
+        res['cuahang']['doi_soat_cong_thuc'] = all(is_formula(v) for v in gh.values())
+        st = fs(ch_f, [f'B{r}' for r in range(21, 26)])
+        res['cuahang']['thong_ke_cong_thuc'] = {c: is_formula(v) for c, v in st.items()}
+    # Bảng 1: một công thức, $ hỗn hợp, tên cột Table không trượt
+    if kp_f is not None:
+        cells = [kp_f.cell(r, c) for r in (5, 6, 7) for c in range(2, 8)]
+        base = kp_f['B5']
+        bf = val(base)
+        uni = is_formula(bf) and all(is_formula(val(c)) and
+                                     Translator(bf, origin='B5').translate_formula(c.coordinate).replace(' ', '') == val(c).replace(' ', '')
+                                     for c in cells)
+        mixed = bool(re.search(r'\$[A-Z]+\d+', str(bf))) and bool(re.search(r'(?<!\$)[A-Z]+\$\d+', str(bf)))
+        drift = [c.coordinate for c in cells if is_formula(val(c)) and
+                 set(re.findall(r'tblSales_T4\[(\w+)\]', val(c))) != {'Revenue', 'Region', 'Category'}]
+        res['kpi']['bang1'] = {'cong_thuc_B5': bf, 'dong_nhat': uni, 'hon_hop': mixed, 'sumifs': 'SUMIFS' in str(bf).upper(),
+                               'ten_cot_truot': drift,
+                               'tong_cong_thuc': all(is_formula(val(kp_f[c])) for c in ['H5', 'H6', 'H7', 'B8', 'C8', 'D8', 'E8', 'F8', 'G8', 'H8'])}
+        so_don = [val(kp_f[f'C{r}']) for r in (13, 14, 15)]
+        res['kpi']['bang2'] = {'so_don_countifs_line1': all(is_formula(v) and 'COUNTIFS' in v.upper() and re.search(r'Line_No\]\s*,\s*1\b', v) for v in so_don),
+                               'tong_chia_tong': is_formula(val(kp_f['D16'])) and '/' in str(val(kp_f['D16'])) and 'AVERAGE' not in str(val(kp_f['D16'])).upper()
+                               and is_formula(val(kp_f['E16'])) and '/' in str(val(kp_f['E16'])) and 'AVERAGE' not in str(val(kp_f['E16'])).upper()}
+        res['kpi']['bang3'] = {'averageifs': all(is_formula(val(kp_f[c])) and 'AVERAGEIFS' in str(val(kp_f[c])).upper() for c in ('C21', 'C22'))}
+
+    # ---- 22 chỉ tiêu Kiem_tra -----------------------------------------------------------------
+    def col_vals(col):
+        return [sv.cell(r, idx[col] + 1).value for r in nrow.values()] if col in idx else []
+
+    def fcount(col, label):
+        return sum(1 for v in col_vals(col) if isinstance(v, str) and fold(v) == fold(label))
+
+    def num(col):
+        return sum(v for v in col_vals(col) if isinstance(v, (int, float)))
+
+    def cv(ws, co):
+        return ws[co].value if ws is not None else None
+
+    na = sum(1 for col in ('Region', 'Store_Name', 'Category', 'Unit_Cost') for v in col_vals(col) if isinstance(v, str) and v.startswith('#N/A'))
+    hang_st08 = None
+    if ch_v is not None:
+        for r in range(5, 17):
+            if ch_v.cell(r, 1).value == 'ST08':
+                hang_st08 = ch_v.cell(r, 9).value
+    absgh = None
+    if ch_v is not None:
+        absgh = sum(abs(ch_v.cell(r, c).value) for r in range(5, 17) for c in (7, 8) if isinstance(ch_v.cell(r, c).value, (int, float)))
+    got = [len(nrow), sum(isinstance(v, (int, float)) for v in col_vals(qn)), na, num(qn), num('Revenue'), num('COGS'),
+           fcount('Loai_ngay', 'Cuối tuần'), fcount('Phan_khuc', 'Cao'), fcount('Dong_lon', 'Có'),
+           fcount('Can_xac_nhan', 'Có'), absgh, cv(ch_v, 'F17'), cv(ch_v, 'B22'), cv(ch_v, 'B25'), hang_st08,
+           sum(1 for r in range(5, 17) if ch_v is not None and fold(ch_v.cell(r, 10).value or '') == fold('Cần chú ý')), cv(ch_v, 'B29'),
+           cv(kp_v, 'H8'), cv(kp_v, 'C16'), cv(kp_v, 'D16'), cv(kp_v, 'E16'), cv(kp_v, 'C22')]
+    kt = av['Kiem_tra']
+    for i, r in enumerate(range(5, 27)):
+        ex, g = kt.cell(r, 4).value, got[i]
+        res['kiem_tra'][kt.cell(r, 1).value] = {'hoc_vien': g, 'dap_an': ex, 'answer_cell': f'Kiem_tra!D{r}',
+                                                'khop': isinstance(g, (int, float)) and round(g, 6) == round(ex, 6)}
+    res['kiem_tra_tong'] = f"{sum(x['khop'] for x in res['kiem_tra'].values())}/{len(res['kiem_tra'])}"
+
+    # ---- xếp loại từng việc ---------------------------------------------------------------------
+    def lech(cols):
+        return sum(cot[c].get('lech', 0) + cot[c].get('loi', 0) for c in cols if 'thieu_cot' not in cot[c]) + sum(1 for c in cols if 'thieu_cot' in cot[c])
+
+    def nhan(cols):
+        # Chỉ tính nhãn giá trị lệch (Có/Không, Cuối tuần…) vì COUNTIFS và đối chiếu dựa vào chữ đó.
+        # Tên cột khác đề (ten_sai: "Gross margin", " Can_xac_nhan"…) KHÔNG trừ điểm (GV chốt 19/11/2026):
+        # chấm theo lỗi đã sửa và hàm dùng đúng; tên cột chỉ ghi nhận trong res['bang']['ten_cot_sai'].
+        # GV chốt 20/11/2026: nhãn giá trị khác đề chỉ ở dấu tiếng Việt, hoa/thường, kiểu gạch ("Cuoi tuan",
+        # "có", "ST01_…") vẫn hiểu được -> KHÔNG trừ điểm; chỉ ghi nhận số ô trong cot[c]['lech_nhan'].
+        # Nhãn sai nghĩa (không khớp cả sau khi chuẩn hóa) đã nằm trong 'lech' nên vẫn bị bắt.
+        return 0
+
+    def hand(cols):
+        return sum(cot[c].get('go_tay', 0) for c in cols if 'thieu_cot' not in cot[c])
+
+    def wrap(cols):
+        return sum(cot[c].get('boc_loi', 0) for c in cols if 'thieu_cot' not in cot[c])
+
+    def rate(bad, partial, msg):
+        return ['Chưa đạt' if bad else 'Một phần' if partial else 'Đạt', msg]
+
+    c1 = ['Region', 'Store_Name', 'Category', 'Unit_Cost']
+    sn_ok = f_any('Store_Name', r'INDEX') and f_any('Store_Name', r'MATCH')
+    res['viec']['1'] = rate(lech(c1) or wrap(c1) or (con and na) or res['bang']['thieu_khoa'] or res['bang']['thua_khoa'],
+                            hand(c1) or nhan(c1) or not sn_ok or con,
+                            f'lệch/lỗi={lech(c1)}; bọc IFERROR={wrap(c1)}; mã còn dấu cách={len(con)} (cột {pn}; còn dấu cách mà không còn #N/A là xử lý bằng TRIM trong công thức); gõ tay={hand(c1)}; nhãn/tên cột sai dạng={nhan(c1)}; Store_Name INDEX+MATCH={sn_ok}')
+    c2 = ['Nhan_CH', 'Thang_nam', 'Thu', 'Loai_ngay']
+    thu2 = f_any('Thu', r'WEEKDAY\([^)]*,\s*2\s*\)')
+    res['viec']['2'] = rate(lech(c2), hand(c2) or nhan(c2) or not thu2,
+                            f'lệch={lech(c2)}; Loai_ngay Cuối tuần={fcount("Loai_ngay", "Cuối tuần")} (đáp án 561); WEEKDAY kiểu 2={thu2}; gõ tay={hand(c2)}; nhãn/tên cột sai dạng={nhan(c2)}')
+    c3 = ['COGS', 'Gross_Margin', 'Phan_khuc', 'Dong_lon', 'Can_xac_nhan']
+    and_ok, or_ok = f_any('Dong_lon', r'\bAND\('), f_any('Can_xac_nhan', r'\bOR\(')
+    res['viec']['3'] = rate(lech(c3), hand(c3) or nhan(c3) or not and_ok or not or_ok,
+                            f'lệch={lech(c3)}; gõ tay={hand(c3)}; nhãn/tên cột sai dạng={nhan(c3)}; Dong_lon dùng AND={and_ok}; Can_xac_nhan dùng OR={or_ok}')
+    k = res['kpi']
+    b1 = k.get('bang1', {})
+    q_msg = f'Quantity còn chữ={len(text_q)} (cột {qn}); đã sửa 3 ô Quantity={len(res["loi_cai_san"]["quantity_go_de"])} (gõ đè giá trị là chấp nhận được)'
+    ch_lech = res['cuahang']['lech'] if isinstance(res['cuahang']['lech'], list) else None
+    kp_lech = k['lech'] if isinstance(k['lech'], list) else None
+    # CuaHang!G17:H17 (dòng Tổng chênh lệch) thiếu/lệch: chỉ ghi nhận trong res['lech_nho'], KHÔNG trừ điểm khi G5:H16 đều khớp
+    # (GV chốt 19/11/2026: chấm theo lỗi đã sửa và đối soát từng cửa hàng; dòng Tổng chỉ là gợi ý). KPI!C23 (dòng Tổng Bảng 3): chỉ ghi nhận giá trị để báo cáo, KHÔNG tính vào kết quả
+    # (GV quyết định không trừ điểm vì De_bai 4.7 ghi chưa rõ; đáp án = AVERAGE(tblSales_T4[Revenue]) = 154.750)
+    MINOR_CH, MINOR_KP = {'G17', 'H17'}, {'C23'}
+    big_ch = [x for x in (ch_lech or []) if x['o'] not in MINOR_CH]
+    big_kp = [x for x in (kp_lech or []) if x['o'] not in MINOR_KP]
+    res['lech_nho'] = {'cuahang': [x for x in (ch_lech or []) if x['o'] in MINOR_CH], 'kpi': [x for x in (kp_lech or []) if x['o'] in MINOR_KP]}
+    bad4 = ch_lech is None or kp_lech is None or bool(big_ch) or bool(big_kp) or bool(text_q)
+    part4 = bool(b1.get('ten_cot_truot')) or not all(
+        [b1.get('dong_nhat'), b1.get('hon_hop'), b1.get('sumifs'), k.get('bang2', {}).get('so_don_countifs_line1'),
+         k.get('bang2', {}).get('tong_chia_tong'), k.get('bang3', {}).get('averageifs'), res['cuahang'].get('doi_soat_cong_thuc')])
+    res['viec']['4'] = rate(bad4, part4,
+                            f'CuaHang lệch={len(ch_lech) if ch_lech is not None else "thiếu"}; KPI lệch={len(kp_lech) if kp_lech is not None else "thiếu"}; {q_msg}; '
+                            f'Bảng 1 một công thức={b1.get("dong_nhat")}, $ hỗn hợp={b1.get("hon_hop")}, tên cột trượt={len(b1.get("ten_cot_truot", []))} ô')
+    st_bad = ch_v is None or any(x['o'] in ('B21', 'B22', 'B23', 'B24', 'B25', 'B28', 'B29') or x['o'][0] in 'IJ' for x in (ch_lech or []))
+    rk, cbw = res['cuahang'].get('rank', {}), res['cuahang'].get('canh_bao', {})
+    # nhãn Canh_bao khác chữ đề ("Cần chú ý") nhưng cùng nghĩa (không dấu, hoa/thường): chỉ ghi nhận, không trừ điểm (GV chốt 20/11/2026)
+    canh_nhan = [ch_v.cell(r, 10).value for r in range(5, 17)
+                 if ch_v is not None and isinstance(ch_v.cell(r, 10).value, str) and ch_v.cell(r, 10).value.strip()
+                 and not exact(ch_v.cell(r, 10).value, 'Cần chú ý')]
+    res['cuahang']['canh_bao_nhan_sai'] = canh_nhan
+    res['viec']['5'] = rate(st_bad, not (rk.get('cong_thuc') and rk.get('khoa_vung') and cbw.get('cong_thuc_IF') and cbw.get('khoa_o_thong_ke')
+                                         and all(res['cuahang'].get('thong_ke_cong_thuc', {}).values())),
+                            f'thống kê/Hang/Canh_bao lệch={sum(1 for x in (ch_lech or []) if x["o"][0] in "IJ" or x["o"] in ("B21","B22","B23","B24","B25","B28","B29"))}; '
+                            f'RANK khóa $={rk.get("khoa_vung")}; Canh_bao khóa $={cbw.get("khoa_o_thong_ke")}')
+
+    # ---- insight (việc 6): ô và text box ---------------------------------------------------------
+    res['insight'], res['textbox'] = [], []
+    ins = sheet(nv, 'Insight')
+    if ins is not None:
+        for row in ins.iter_rows():
+            for c in row:
+                if isinstance(c.value, str) and len(c.value) > 25:
+                    res['insight'].append({'sheet': ins.title, 'o': c.coordinate, 'text': c.value})
     with zipfile.ZipFile(nop) as z:
         for n in z.namelist():
             if n.startswith('xl/drawings/') and (n.endswith('.xml') or n.endswith('.vml')):
                 try:
-                    e=ET.fromstring(z.read(n));ts=[a.text for a in e.iter() if a.tag.split('}')[-1]=='t' and a.text]
-                    if not ts:
-                        ts=[' '.join(a.itertext()) for a in e.iter() if a.tag.split('}')[-1]=='textbox']
-                    if ts:res['textbox'].append({'xml':n,'text':' '.join(ts)})
-                except ET.ParseError:pass
-        try:res['core']={e.tag.split('}')[-1]:e.text for e in ET.fromstring(z.read('docProps/core.xml'))}
-        except Exception:res['core']={}
-    res['viec']['5']=['Không kiểm được','Cần đọc đủ 10 trường và nội dung AOV'] if res['card'] else ['Chưa đạt','Không có KPI_Card']
-    res['viec']['6']=['Không kiểm được','Cần đọc insight và đối chiếu số dẫn'] if res['insight'] or res['textbox'] else ['Chưa đạt','Không có sheet Insight chứa câu insight']
-    res['sheet_dap_an']=sorted(set(nv.sheetnames)&{'Dap_an_loi','Insight_mau'})
-    res['answer_mau']=[[c.coordinate,c.value] for c in cs(av['Insight_mau'])] if 'Insight_mau' in av else []
+                    e = ET.fromstring(z.read(n))
+                    ts = [a.text for a in e.iter() if a.tag.split('}')[-1] == 't' and a.text] or \
+                         [' '.join(a.itertext()) for a in e.iter() if a.tag.split('}')[-1] == 'textbox']
+                    if ts:
+                        res['textbox'].append({'xml': n, 'text': ' '.join(ts)})
+                except ET.ParseError:
+                    pass
+        try:
+            res['core'] = {e.tag.split('}')[-1]: e.text for e in ET.fromstring(z.read('docProps/core.xml'))}
+        except Exception:
+            res['core'] = {}
+    res['viec']['6'] = ['Không kiểm được', 'Cần đọc: 2 lỗi đã sửa (mã dấu cách, Quantity chữ) và 1 câu insight đủ ba phần'] \
+        if res['insight'] or res['textbox'] else ['Không làm (không trừ điểm)', 'Không có nội dung ở sheet Insight']
+    res['sheet_dap_an'] = sorted(set(nv.sheetnames) & {'Dap_an_loi', 'Insight_mau'})
+    res['answer_mau'] = [[c.coordinate, c.value] for row in av['Insight_mau'].iter_rows() for c in row if c.value is not None] if 'Insight_mau' in av.sheetnames else []
     return res
 
-def av_get(av, sheet, coord):
-    return av[sheet][coord].value
 
-def ap_cham_tay(res, v5, tp):
-    """v5: kết quả việc 5 (KPI_Card) do người chấm đọc; tp: số thành phần insight đạt 0-3 (việc 6)."""
-    if "loi_mo_file" in res:
+def ap_cham_tay(res, tp):
+    """tp: số thành phần insight đạt 0-3 (việc 6)."""
+    if 'loi_mo_file' in res:
         return res
-    res["viec"]["5"][0] = v5
-    res["insight_thanh_phan_dat"] = tp
-    res['viec']['6'][0] = 'Đạt' if tp == 3 else 'Một phần' if res.get('insight') or res.get('textbox') else 'Chưa đạt'
-    bad = any(not x['khop'] for x in res['kiem_tra'].values()) or any(x[0]=='Chưa đạt' for x in res['viec'].values())
-    partial = any(x[0] in ('Một phần','Không kiểm được') for x in res['viec'].values()) or tp<3
+    res['insight_thanh_phan_dat'] = tp
+    res['viec']['6'][0] = 'Đạt' if tp == 3 else 'Một phần' if res.get('insight') or res.get('textbox') else 'Không làm (không trừ điểm)'
+    chinh = [x[0] for k, x in res['viec'].items() if k != '6']  # việc 6 (insight) optional
+    bad = any(not x['khop'] for x in res['kiem_tra'].values()) or 'Chưa đạt' in chinh
+    partial = any(x in ('Một phần', 'Không kiểm được') for x in chinh)
     res['ket_qua'] = 'Chưa đạt - nộp lại' if bad else 'Đạt - cần sửa nhỏ' if partial else 'Đạt'
     return res
 
 
 def similarity(results):
-    items = [(r["file"], ' '.join(x['text'] for x in r.get("insight", []))) for r in results if "loi_mo_file" not in r]
+    items = [(r['file'], ' '.join(x['text'] for x in r.get('insight', []))) for r in results if 'loi_mo_file' not in r]
     out = []
     for i in range(len(items)):
         for j in range(i + 1, len(items)):
@@ -251,25 +380,23 @@ def similarity(results):
             if a and b:
                 ratio = difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio()
                 if ratio >= 0.6:
-                    out.append({"a": items[i][0], "b": items[j][0], "ti_le_giong": round(ratio, 2)})
+                    out.append({'a': items[i][0], 'b': items[j][0], 'ti_le_giong': round(ratio, 2)})
     return out
 
 
 def main(argv):
-    sys.stdout.reconfigure(encoding="utf-8")
-    if len(argv) >= 4 and argv[1] == "--folder":
-        files = sorted(f for f in glob.glob(os.path.join(argv[2], "**", "*.xlsx"), recursive=True) if not os.path.basename(f).startswith("~$"))
+    sys.stdout.reconfigure(encoding='utf-8')
+    if len(argv) >= 4 and argv[1] == '--folder':
+        files = sorted(f for f in glob.glob(os.path.join(argv[2], '**', '*.xlsx'), recursive=True) if not os.path.basename(f).startswith('~$'))
         results = [grade(f, argv[3]) for f in files]
-        tay = {}
-        if len(argv) >= 6 and argv[4] == "--cham-tay":
-            tay = json.load(open(argv[5], encoding="utf8"))
+        tay = json.load(open(argv[5], encoding='utf8')) if len(argv) >= 6 and argv[4] == '--cham-tay' else {}
         for r in results:
-            t = tay.get(os.path.basename(r["file"]))
+            t = tay.get(os.path.basename(r['file']))
             if t:
-                ap_cham_tay(r, t["v5"], t["insight"])
+                ap_cham_tay(r, t['insight'])
         for r in results:
-            r["file"] = os.path.basename(r["file"])
-        out = {"bai": results, "giong_nhau_insight": similarity(results)}
+            r['file'] = os.path.basename(r['file'])
+        out = {'bai': results, 'giong_nhau_insight': similarity(results)}
     elif len(argv) >= 3:
         out = grade(argv[1], argv[2])
     else:
@@ -279,5 +406,5 @@ def main(argv):
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main(sys.argv))

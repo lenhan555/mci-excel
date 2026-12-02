@@ -138,6 +138,8 @@ Private Sub Cleanup()
     For Each nm In Array("De_bai", "Brief", "Dashboard_Cu", "Nhat_ky_doi_soat", "Insight", "Insight_mau", "PV_Cu", "PV_New", "Dashboard", "Data_Dash", "Cai_dat", "Kiem_tra")
         DelSheet CStr(nm)
     Next
+    wb.Worksheets("Sales").ListObjects("tblSales").ListColumns("Pct_Share").DataBodyRange.Formula = "=[@Revenue]/SUM(tblSales[Revenue])"
+    Chk "repair Sales Pct_Share"
     L "cleanup ok"
 End Sub
 
@@ -253,31 +255,35 @@ Private Sub MakeDeBai()
     ws.Range("A1").Font.Color = RGB(32, 56, 100)
     ws.Range("A2").Value = U("N\u1ED9p tr\u01B0\u1EDBc Bu\u1ED5i 7. \u0110\u1EB7t t\u00EAn file: B6_BTVN_<HoTen>.xlsx (l\u00E0m ngay tr\u00EAn file n\u00E0y). T\u00ECnh hu\u1ED1ng: Marketing Director xin m\u1ED9t dashboard theo d\u00F5i kh\u00E1ch h\u00E0ng th\u00E1ng 4/2025. \u0110\u1ED3ng nghi\u1EC7p \u0111\u00E3 l\u00E0m m\u1ED9t b\u1EA3n (sheet Dashboard_Cu). B\u1EA1n l\u00E0 BI analyst: ki\u1EC3m tra b\u1EA3n c\u0169 c\u00F3 \u0111\u00E1ng tin kh\u00F4ng, r\u1ED3i l\u00E0m l\u1EA1i. B\u00E0i t\u1EADp d\u01B0\u1EE3t cho b\u00E0i capstone: ti\u00EAu ch\u00ED C1 (Brief), C5 (Dashboard) v\u00E0 C6 (Insight).")
     ws.Range("A3").Value = U("N\u1ED9p b\u00E0i t\u1EA1i c\u1ED5ng h\u1ECDc vi\u00EAn MCI (hocvien.mcivietnam.com). Kh\u00F4ng b\u1EA5m Refresh All trong file n\u00E0y: d\u1EEF li\u1EC7u \u0111\u00E3 n\u1EB1m s\u1EB5n trong Data Model. Ch\u1EC9 d\u00F9ng 6 b\u1EA3ng c\u1EE7a Data Model; m\u1ECDi con s\u1ED1 tr\u00EAn dashboard m\u1EDBi l\u1EA5y t\u1EEB measure c\u00F3 s\u1EB5n (kh\u00F4ng g\u00F5 c\u1EE9ng).")
-    ws.Range("A5:C5").Value = Array("#", U("Vi\u1EC7c c\u1EA7n l\u00E0m"), U("Y\u00EAu c\u1EA7u"))
-    Hdr ws.Range("A5:C5")
-    ws.Range("A6:C6").Value = Array(1, U("\u0110\u1ED1i so\u00E1t"), U("\u0110\u1ED1i so\u00E1t t\u1EEBng con s\u1ED1 v\u00E0 t\u1EEBng bi\u1EC3u \u0111\u1ED3 c\u1EE7a Dashboard_Cu v\u1EDBi measure trong Data Model. Ghi v\u00E0o Nhat_ky_doi_soat m\u1ECDi \u0111i\u1EC3m sai: l\u1ED7i \u00B7 s\u1ED1 tr\u00EAn dashboard c\u0169 \u00B7 s\u1ED1 \u0111\u00FAng \u00B7 c\u00E1ch s\u1EEDa. C\u00F3 5 l\u1ED7i; m\u1ED7i l\u1ED7i m\u1ED9t d\u00F2ng. (D2: s\u1ED1 tr\u00F4ng h\u1EE3p l\u00FD ch\u01B0a ch\u1EAFc \u0111\u00FAng.)"))
-    ws.Range("A7:C7").Value = Array(2, U("Vi\u1EBFt brief"), U("Sheet Brief: vi\u1EBFt brief cho Marketing Director g\u1ED3m ng\u01B0\u1EDDi xem, 3\u20135 c\u00E2u h\u1ECFi \u0111o l\u01B0\u1EDDng \u0111\u01B0\u1EE3c (ch\u1EC9 s\u1ED1 \u00B7 chi\u1EC1u \u00B7 th\u1EDDi gian \u00B7 m\u1ED1c so s\u00E1nh), t\u1EA7n su\u1EA5t refresh, quy\u1EBFt \u0111\u1ECBnh m\u00E0 dashboard h\u1ED7 tr\u1EE3. Kh\u00F4ng d\u00F9ng c\u00E2u h\u1ECFi d\u1EA1ng ch\u1EE7 \u0111\u1EC1 nh\u01B0 ""Xem kh\u00E1ch h\u00E0ng"". (C1 Brief)"))
-    ws.Range("A8:C8").Value = Array(3, U("D\u1EF1ng dashboard 1 trang"), U("Sheet Dashboard (t\u1EA1o m\u1EDBi): t\u1ED1i \u0111a 8 visual; th\u1EBB KPI l\u1EA5y b\u1EB1ng CUBEVALUE, c\u00F3 target v\u00E0 RAG k\u00E8m bi\u1EC3u t\u01B0\u1EE3ng v\u00E0 nh\u00E3n ch\u1EEF; Slicer Th\u00E1ng n\u1ED1i \u0111\u1EE7 m\u1ECDi Pivot; m\u1ECDi chart c\u00F3 alt text; ti\u00EAu \u0111\u1EC1 chart l\u00E0 k\u1EBFt lu\u1EADn. Target kh\u00E1ch ho\u1EA1t \u0111\u1ED9ng: 700 m\u1ED7i th\u00E1ng. (C5 Dashboard)"))
-    ws.Range("A9:C9").Value = Array(4, U("Vi\u1EBFt insight"), U("Sheet Insight: 3 c\u00E2u theo khung SCR (Situation \u00B7 Complication \u00B7 Resolution), k\u00E8m m\u1ED9t h\u00E0nh \u0111\u1ED9ng c\u1EE5 th\u1EC3 cho Marketing Director. Con s\u1ED1 ph\u1EA3i c\u00F3 m\u1ED1c so s\u00E1nh. (C6 Insight)"))
+    ws.Range("A5:E5").Value = Array("#", U("Vi\u1EC7c c\u1EA7n l\u00E0m"), U("Y\u00EAu c\u1EA7u"), U("K\u1EBFt qu\u1EA3 k\u1EF3 v\u1ECDng"), U("T\u1EF1 ki\u1EC3m tra nhanh"))
+    Hdr ws.Range("A5:E5")
+    ws.Range("A6:E6").Value = Array(1, U("\u0110\u1ED1i so\u00E1t"), U("\u0110\u1ED1i so\u00E1t t\u1EEBng con s\u1ED1 v\u00E0 t\u1EEBng bi\u1EC3u \u0111\u1ED3 c\u1EE7a Dashboard_Cu v\u1EDBi measure trong Data Model. Ghi v\u00E0o Nhat_ky_doi_soat m\u1ECDi \u0111i\u1EC3m sai: v\u1ECB tr\u00ED \u00B7 s\u1ED1 ho\u1EB7c tr\u1EA1ng th\u00E1i c\u0169 \u00B7 s\u1ED1 ho\u1EB7c tr\u1EA1ng th\u00E1i \u0111\u00FAng \u00B7 nguy\u00EAn nh\u00E2n \u00B7 c\u00E1ch s\u1EEDa. C\u00F3 5 l\u1ED7i; m\u1ED7i l\u1ED7i m\u1ED9t d\u00F2ng. (D2: s\u1ED1 tr\u00F4ng h\u1EE3p l\u00FD ch\u01B0a ch\u1EAFc \u0111\u00FAng.)"), U("Nhat_ky_doi_soat c\u00F3 5 d\u00F2ng l\u1ED7i, m\u1ED7i d\u00F2ng \u0111\u1EE7 th\u00F4ng tin \u0111\u1EC3 ng\u01B0\u1EDDi kh\u00E1c ki\u1EC3m l\u1EA1i tr\u00EAn Dashboard_Cu v\u00E0 Data Model."), U("\u0110\u1EE7 5 l\u1ED7i; m\u1ED7i l\u1ED7i n\u00EAu r\u00F5 \u1EDF \u0111\u00E2u, c\u0169/\u0111\u00FAng, nguy\u00EAn nh\u00E2n v\u00E0 c\u00E1ch s\u1EEDa."))
+    ws.Range("A7:E7").Value = Array(2, U("Vi\u1EBFt brief"), U("Sheet Brief: vi\u1EBFt brief cho Marketing Director g\u1ED3m ng\u01B0\u1EDDi xem, 3\u20135 c\u00E2u h\u1ECFi \u0111o l\u01B0\u1EDDng \u0111\u01B0\u1EE3c (ch\u1EC9 s\u1ED1 \u00B7 chi\u1EC1u \u00B7 th\u1EDDi gian \u00B7 m\u1ED1c so s\u00E1nh), t\u1EA7n su\u1EA5t refresh, quy\u1EBFt \u0111\u1ECBnh m\u00E0 dashboard h\u1ED7 tr\u1EE3. Kh\u00F4ng d\u00F9ng c\u00E2u h\u1ECFi d\u1EA1ng ch\u1EE7 \u0111\u1EC1 nh\u01B0 ""Xem kh\u00E1ch h\u00E0ng"". (C1 Brief)"), U("Brief x\u00E1c \u0111\u1ECBnh r\u00F5 ng\u01B0\u1EDDi xem, 3\u20135 c\u00E2u h\u1ECFi c\u00F3 th\u1EC3 tr\u1EA3 l\u1EDDi b\u1EB1ng d\u1EEF li\u1EC7u, l\u1ECBch refresh v\u00E0 quy\u1EBFt \u0111\u1ECBnh c\u1EA7n h\u1ED7 tr\u1EE3."), U("M\u1ED7i c\u00E2u h\u1ECFi \u0111\u1EE7 4 th\u00E0nh ph\u1EA7n; quy\u1EBFt \u0111\u1ECBnh ph\u00F9 h\u1EE3p v\u1EDBi vai tr\u00F2 Marketing Director."))
+    ws.Range("A8:E8").Value = Array(3, U("D\u1EF1ng dashboard 1 trang"), U("Sheet Dashboard (t\u1EA1o m\u1EDBi): t\u1ED1i \u0111a 8 visual; th\u1EBB KPI l\u1EA5y b\u1EB1ng CUBEVALUE, c\u00F3 target v\u00E0 RAG k\u00E8m bi\u1EC3u t\u01B0\u1EE3ng v\u00E0 nh\u00E3n ch\u1EEF; Slicer Th\u00E1ng n\u1ED1i c\u00E1c Pivot c\u1EE7a dashboard c\u1EA7n l\u1ECDc; m\u1ECDi chart c\u00F3 alt text; ti\u00EAu \u0111\u1EC1 chart l\u00E0 k\u1EBFt lu\u1EADn. Target kh\u00E1ch ho\u1EA1t \u0111\u1ED9ng: 700 m\u1ED7i th\u00E1ng. (C5 Dashboard)"), _
+        U("Dashboard m\u1ED9t trang tr\u1EA3 l\u1EDDi c\u00E1c c\u00E2u h\u1ECFi trong Brief; c\u00E1c th\u1EBB KPI v\u00E0 bi\u1EC3u \u0111\u1ED3 d\u00F9ng c\u00F9ng b\u1ED9 l\u1ECDc th\u00E1ng c\u1EE7a n\u0103m 2025, c\u00F3 target v\u00E0 t\u00EDn hi\u1EC7u RAG d\u1EC5 \u0111\u1ECDc."), U("Th\u00E1ng 4/2025: 670/700 = 95,7%. \u0110\u1ED5i th\u00E1ng 3 r\u1ED3i 4: th\u1EBB KPI v\u00E0 bi\u1EC3u \u0111\u1ED3 c\u1EA7n l\u1ECDc c\u00F9ng \u0111\u1ED5i; ki\u1EC3m t\u00EAn b\u1ED9 l\u1ECDc trong CUBEVALUE v\u00E0 Report Connections."))
+    ws.Range("A9:E9").Value = Array(4, U("Vi\u1EBFt insight"), U("Sheet Insight: 3 c\u00E2u theo khung SCR (Situation \u00B7 Complication \u00B7 Resolution), k\u00E8m m\u1ED9t h\u00E0nh \u0111\u1ED9ng c\u1EE5 th\u1EC3 cho Marketing Director. Con s\u1ED1 ph\u1EA3i c\u00F3 m\u1ED1c so s\u00E1nh. (C6 Insight)"), U("Insight g\u1ED3m 3 c\u00E2u: t\u00ECnh h\u00ECnh c\u00F3 s\u1ED1 li\u1EC7u, v\u1EA5n \u0111\u1EC1 c\u1EA7n x\u1EED l\u00FD v\u00E0 m\u1ED9t h\u00E0nh \u0111\u1ED9ng c\u1EE5 th\u1EC3 cho Marketing Director."), U("\u0110\u1EE7 S, C, R; s\u1ED1 li\u1EC7u kh\u1EDBp dashboard v\u00E0 c\u00F3 m\u1ED1c so s\u00E1nh; h\u00E0nh \u0111\u1ED9ng tr\u1EA3 l\u1EDDi v\u1EA5n \u0111\u1EC1 \u0111\u00E3 n\u00EAu."))
     ws.Range("A11").Value = U("T\u1EF1 ki\u1EC3m tra tr\u01B0\u1EDBc khi n\u1ED9p")
     ws.Range("A11").Font.Bold = True
     ws.Range("A12").Value = U("\u2610 Th\u00E1ng 4/2025: kh\u00E1ch ho\u1EA1t \u0111\u1ED9ng 670 \u00B7 target 700 \u00B7 m\u1EE9c \u0111\u1EA1t 95,7% (\u25B2 C\u1EA3nh b\u00E1o)")
     ws.Range("A13").Value = U("\u2610 Kh\u00E1ch ho\u1EA1t \u0111\u1ED9ng theo ph\u00E2n kh\u00FAc: Th\u01B0\u1EDDng 360 \u00B7 Th\u00E2n thi\u1EBFt 251 \u00B7 VIP 59 (c\u1ED9ng l\u1EA1i b\u1EB1ng 670)")
     ws.Range("A14").Value = U("\u2610 Doanh thu theo ph\u00E2n kh\u00FAc: Th\u01B0\u1EDDng 138.190.000 \u00B7 Th\u00E2n thi\u1EBFt 119.096.000 \u00B7 VIP 39.679.000 (t\u1ED5ng 296.965.000)")
-    ws.Range("A15").Value = U("\u2610 C\u1ED9ng kh\u00E1ch ho\u1EA1t \u0111\u1ED9ng theo ba mi\u1EC1n cho 713, l\u1EDBn h\u01A1n 670: m\u1ED9t kh\u00E1ch mua \u1EDF nhi\u1EC1u mi\u1EC1n \u0111\u01B0\u1EE3c \u0111\u1EBFm \u1EDF m\u1ED7i mi\u1EC1n; v\u00EC v\u1EADy s\u1ED1 n\u00E0y kh\u00F4ng \u0111\u01B0\u1EE3c c\u1ED9ng tay")
+    ws.Range("A15").Value = U("\u2610 \u0110\u1ED1i chi\u1EBFu s\u1ED1 t\u1ED5ng v\u00E0 s\u1ED1 theo t\u1EEBng nh\u00F3m tr\u00EAn Dashboard_Cu v\u1EDBi measure trong Data Model; ghi m\u1ECDi ch\u00EAnh l\u1EC7ch v\u00E0o Nhat_ky_doi_soat")
     ws.Range("A16").Value = U("\u2610 B\u1EA5m Slicer sang th\u00E1ng 3: m\u1ECDi bi\u1EC3u \u0111\u1ED3 v\u00E0 th\u1EBB KPI tr\u00EAn dashboard m\u1EDBi \u0111\u1EC1u \u0111\u1ED5i")
     ws.Range("A17").Value = U("G\u1EE3i \u00FD: xem handout B6 (CUBEVALUE, Report Connections, RAG) v\u00E0 KPI Definition Card c\u1EE7a Bu\u1ED5i 2.")
-    ws.Columns("A").ColumnWidth = 6
-    ws.Columns("B").ColumnWidth = 28
-    ws.Columns("C").ColumnWidth = 110
-    ws.Range("A2:C2").Merge
-    ws.Range("A3:C3").Merge
-    ws.Range("A2:C3").WrapText = True
-    ws.Range("A2:C3").VerticalAlignment = xlTop
+    ws.Columns("A").ColumnWidth = 5
+    ws.Columns("B").ColumnWidth = 30
+    ws.Columns("C").ColumnWidth = 75
+    ws.Columns("D").ColumnWidth = 55
+    ws.Columns("E").ColumnWidth = 42
+    ws.Range("A2:E2").Merge
+    ws.Range("A3:E3").Merge
+    ws.Range("A2:E3").WrapText = True
+    ws.Range("A2:E3").VerticalAlignment = xlTop
     ws.Rows(2).RowHeight = 48
     ws.Rows(3).RowHeight = 32
-    ws.Range("C6:C9").WrapText = True
-    ws.Range("A6:C9").VerticalAlignment = xlTop
+    ws.Range("A6:E9").WrapText = True
+    ws.Range("A6:E9").VerticalAlignment = xlTop
+    ws.Rows("6:9").RowHeight = 90
     Chk "de_bai"
     L "de_bai ok"
 End Sub
@@ -352,7 +358,7 @@ Private Sub MakeInsight()
         ws.Range("A4:B4").Value = Array(U("Ph\u1EA7n"), U("N\u1ED9i dung"))
         Hdr ws.Range("A4:B4")
         ws.Range("A5:B5").Value = Array(U("S \u2014 Situation"), U("Th\u00E1ng 4/2025 c\u00F3 670 kh\u00E1ch ho\u1EA1t \u0111\u1ED9ng, \u0111\u1EA1t 95,7% target 700 (thi\u1EBFu 30 kh\u00E1ch), \u1EDF m\u1EE9c C\u1EA3nh b\u00E1o."))
-        ws.Range("A6:B6").Value = Array(U("C \u2014 Complication"), U("Doanh thu b\u00ECnh qu\u00E2n m\u1ED7i kh\u00E1ch ho\u1EA1t \u0111\u1ED9ng kh\u00E1c nhau r\u00F5 gi\u1EEFa c\u00E1c ph\u00E2n kh\u00FAc: VIP 672.5 ngh\u00ECn \u0111\u1ED3ng, Th\u00E2n thi\u1EBFt 474.5 ngh\u00ECn, Th\u01B0\u1EDDng 383.9 ngh\u00ECn; nh\u01B0ng VIP ch\u1EC9 c\u00F3 59 kh\u00E1ch (8,8% s\u1ED1 kh\u00E1ch) v\u00E0 nh\u00F3m Th\u01B0\u1EDDng 360 kh\u00E1ch (53,7%)."))
+        ws.Range("A6:B6").Value = Array(U("C \u2014 Complication"), U("Doanh thu b\u00ECnh qu\u00E2n m\u1ED7i kh\u00E1ch ho\u1EA1t \u0111\u1ED9ng kh\u00E1c nhau r\u00F5 gi\u1EEFa c\u00E1c ph\u00E2n kh\u00FAc: VIP 672,5 ngh\u00ECn \u0111\u1ED3ng, Th\u00E2n thi\u1EBFt 474,5 ngh\u00ECn, Th\u01B0\u1EDDng 383,9 ngh\u00ECn; nh\u01B0ng VIP ch\u1EC9 c\u00F3 59 kh\u00E1ch (8,8% s\u1ED1 kh\u00E1ch) v\u00E0 nh\u00F3m Th\u01B0\u1EDDng 360 kh\u00E1ch (53,7%)."))
         ws.Range("A7:B7").Value = Array(U("R \u2014 Resolution"), U("Marketing \u01B0u ti\u00EAn k\u00EDch ho\u1EA1t l\u1EA1i kho\u1EA3ng 30 kh\u00E1ch c\u00F2n thi\u1EBFu, b\u1EAFt \u0111\u1EA7u t\u1EEB nh\u00F3m Th\u00E2n thi\u1EBFt (251 kh\u00E1ch, gi\u00E1 tr\u1ECB b\u00ECnh qu\u00E2n cao h\u01A1n nh\u00F3m Th\u01B0\u1EDDng 24%), v\u00E0 theo d\u00F5i m\u1EE9c \u0111\u1EA1t h\u1EB1ng th\u00E1ng tr\u00EAn dashboard."))
         ws.Columns("A").ColumnWidth = 22
         ws.Columns("B").ColumnWidth = 130
@@ -394,7 +400,7 @@ Private Sub MakeCaiDat()
     ws.Range("A9:C9").Value = Array(U("Tr\u1EA1ng th\u00E1i"), U("Bi\u1EC3u t\u01B0\u1EE3ng"), U("Ng\u01B0\u1EE1ng t\u1EEB"))
     Hdr ws.Range("A9:C9")
     ws.Range("A10:C10").Value = Array(U("\u0110\u1EA1t"), ChrW(10004), 1)
-    ws.Range("A11:C11").Value = Array(U("C\u1EA3nh b\u00E1o"), ChrW(9650), 0.8)
+    ws.Range("A11:C11").Value = Array(U("C\u1EA3nh b\u00E1o"), ChrW(9650), 0.9)
     ws.Range("A12:C12").Value = Array(U("Kh\u00F4ng \u0111\u1EA1t"), ChrW(10008), "")
     ws.Range("C10:C11").NumberFormat = "0%"
     ws.Range("C10:C11").Interior.Color = RGB(255, 242, 204)
@@ -621,7 +627,7 @@ Private Sub MakeDashboardNew()
     ch.SeriesCollection(1).HasDataLabels = True
     shp.AlternativeText = U("Bi\u1EC3u \u0111\u1ED3 c\u1ED9t: s\u1ED1 kh\u00E1ch ho\u1EA1t \u0111\u1ED9ng \u1EDF t\u1EEBng mi\u1EC1n trong th\u00E1ng \u0111ang ch\u1ECDn. M\u1ED9t kh\u00E1ch mua \u1EDF nhi\u1EC1u mi\u1EC1n \u0111\u01B0\u1EE3c \u0111\u1EBFm \u1EDF m\u1ED7i mi\u1EC1n n\u00EAn kh\u00F4ng c\u1ED9ng th\u00E0nh t\u1ED5ng.")
     Chk "chart C fmt"
-    ws.Range("B28").Value = U("Quy t\u1EAFc RAG: \u2714 \u0110\u1EA1t khi m\u1EE9c \u0111\u1EA1t \u2265 100% \u00B7 \u25B2 C\u1EA3nh b\u00E1o t\u1EEB 80% \u0111\u1EBFn d\u01B0\u1EDBi 100% \u00B7 \u2718 Kh\u00F4ng \u0111\u1EA1t khi d\u01B0\u1EDBi 80%. Ng\u01B0\u1EE1ng n\u1EB1m \u1EDF sheet Cai_dat. Slicer Th\u00E1ng \u0111i\u1EC1u khi\u1EC3n th\u1EBB KPI v\u00E0 c\u1EA3 ba bi\u1EC3u \u0111\u1ED3.")
+    ws.Range("B28").Value = U("Quy t\u1EAFc RAG: \u2714 \u0110\u1EA1t khi m\u1EE9c \u0111\u1EA1t \u2265 100% \u00B7 \u25B2 C\u1EA3nh b\u00E1o t\u1EEB 90% \u0111\u1EBFn d\u01B0\u1EDBi 100% \u00B7 \u2718 Kh\u00F4ng \u0111\u1EA1t khi d\u01B0\u1EDBi 90%. Ng\u01B0\u1EE1ng n\u1EB1m \u1EDF sheet Cai_dat. Slicer Th\u00E1ng \u0111i\u1EC1u khi\u1EC3n th\u1EBB KPI v\u00E0 c\u1EA3 ba bi\u1EC3u \u0111\u1ED3.")
     ws.Range("B28").Font.Size = 8
     ws.Range("B28").Font.Color = RGB(88, 88, 88)
     L "dashboard new ok"

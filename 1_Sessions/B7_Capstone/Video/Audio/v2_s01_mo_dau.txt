@@ -1,0 +1,1 @@
+Chào các bạn. Video này làm từng bước bài capstone buổi bảy, từ file khởi đầu đã có mô hình đến bản mẫu hoàn chỉnh. Mình làm trên Excel thật, các bạn làm theo được từng thao tác. Khách hàng là Lan Phương, Giám đốc Vận hành của Hạt Việt Coffee, cần một dashboard cho Ban điều hành và mỗi tháng chỉ bấm Refresh All.

@@ -1,0 +1,33 @@
+{
+ "marks": [
+  {
+   "id": "q3_brief",
+   "start": 1.0007531642913818,
+   "caps": [
+    {
+     "t": 1.0008244514465332,
+     "dur": 5,
+     "text": "Tạo sheet mới: bấm dấu +, rồi Home → Format → Rename Sheet"
+    },
+    {
+     "t": 6.489528179168701,
+     "dur": 5,
+     "text": "Brief gồm người xem, tần suất refresh, quyết định dashboard hỗ trợ"
+    },
+    {
+     "t": 11.948376893997192,
+     "dur": 5,
+     "text": "Mỗi câu hỏi đủ chỉ số · chiều · thời gian · mốc so sánh"
+    },
+    {
+     "t": 14.95081615447998,
+     "dur": 4,
+     "text": "Thêm mục \"Dữ liệu chưa trả lời được\" (C1 Level 4)"
+    }
+   ],
+   "fast": [],
+   "end": 22.44841766357422
+  }
+ ],
+ "total": 22.90999698638916
+}

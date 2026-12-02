@@ -18,6 +18,10 @@ import subprocess
 import sys
 
 import markdown
+from PIL import Image
+
+# Console Windows mặc định cp1252, không in được tiếng Việt
+sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SESSIONS = ROOT / "1_Sessions"
@@ -32,6 +36,8 @@ table{border-collapse:collapse;width:100%;margin:8px 0;page-break-inside:avoid}
 th,td{border:1px solid #999;padding:4px 8px;text-align:left;vertical-align:top}
 th{background:#DCE6F1}
 code{background:#f1f1f1;padding:0 3px;border-radius:2px;font-family:Consolas,monospace;font-size:9.5pt}
+pre{background:#F4F6F9;border:1px solid #C9D6E5;border-left:3px solid #1F4E79;padding:6px 10px;margin:6px 0 10px;white-space:pre-wrap;word-break:break-all;page-break-inside:avoid}
+pre code{background:none;padding:0;font-size:10pt;color:#C00000}
 li{margin-bottom:4px}
 blockquote{border-left:3px solid #C9D6E5;margin:8px 0;padding:2px 10px;color:#444}
 .pair{display:flex;gap:8px;align-items:flex-start;margin:10px 0;page-break-inside:avoid}
@@ -55,7 +61,11 @@ def figure_html(alt, src, note, md_dir):
     exists = (md_dir / src).exists()
     cap = f'<div class="cap">{inline(alt)}</div>'
     if exists:
-        return f'<div class="fig"><img src="{src}">{cap}</div>', None
+        # ảnh rộng (vùng dữ liệu nhiều cột) đặt cạnh nhau thì chữ quá nhỏ: đánh dấu để xếp chồng
+        with Image.open(md_dir / src) as im:
+            wide = im.width / im.height > 2.5
+        cls = "fig wide" if wide else "fig"
+        return f'<div class="{cls}"><img src="{src}">{cap}</div>', None
     detail = inline(note["rest"].lstrip("· ").strip()) if note else ""
     html = (f'<div class="fig"><div class="frame"><span class="tag">CHỜ ẢNH · {note["name"] if note else src}</span>'
             f'<br>{detail}</div>{cap}</div>')
@@ -72,7 +82,10 @@ def convert(md_path):
     def flush():
         if pending:
             out.append("")
-            out.append('<div class="pair">' + "".join(pending) + "</div>" if len(pending) > 1 else pending[0])
+            if len(pending) > 1 and not any('class="fig wide"' in p for p in pending):
+                out.append('<div class="pair">' + "".join(pending) + "</div>")
+            else:
+                out.append("".join(pending))
             out.append("")
             pending.clear()
 
@@ -108,7 +121,8 @@ def convert(md_path):
     txt = "\n".join(out)
     # markdown cần dòng trống trước danh sách; file .md viết liền
     txt = re.sub(r"(?m)^([^\s\-\d|#<>].*)\n(?=(?:- |\d+\. ))", r"\1\n\n", txt)
-    body = markdown.markdown(txt, extensions=["tables", "md_in_html", "nl2br"])
+    # fenced_code: công thức Excel đặt trong khối ```excel ... ``` hiện thành khối mã riêng
+    body = markdown.markdown(txt, extensions=["tables", "md_in_html", "nl2br", "fenced_code"])
     return body, missing
 
 
@@ -117,8 +131,19 @@ def to_pdf(md_path, body):
     h.write_text(f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{body}</body></html>",
                  encoding="utf-8")
     pdf = md_path.with_suffix(".pdf")
-    subprocess.run([EDGE, "--headless", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--print-to-pdf={pdf}", h.as_uri()], check=True, capture_output=True)
+    # Edge headless im lặng không ghi khi file đích đang mở/khóa, hoặc khi dùng chung profile với Edge đang chạy.
+    # In ra file tạm với profile riêng, kiểm tra có file mới, rồi chép đè; ghi đè lỗi thì báo rõ.
+    import tempfile, shutil
+    with tempfile.TemporaryDirectory() as td:
+        tmp = pathlib.Path(td) / pdf.name
+        subprocess.run([EDGE, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={td}\\edge",
+                        f"--print-to-pdf={tmp}", h.as_uri()], check=True, capture_output=True, timeout=120)
+        if not tmp.exists() or tmp.stat().st_size == 0:
+            raise RuntimeError(f"Edge không tạo được PDF cho {md_path.name}")
+        try:
+            shutil.copyfile(tmp, pdf)
+        except PermissionError:
+            raise RuntimeError(f"Không ghi được {pdf} (file đang mở?). Đóng file PDF rồi chạy lại.")
     h.unlink()
     return pdf
 

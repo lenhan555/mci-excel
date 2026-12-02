@@ -8,7 +8,6 @@ Sau khi thêm ảnh, chạy trong `2_Dataset/`:
 
 ```bash
 python3 _generator/build_slides_b6.py           # in ra các khung còn thiếu ảnh (hiện: đủ ảnh)
-python3 _generator/build_student_slides.py B6
 ```
 
 ## Deck `Slide_B6.pptx` (S = số slide)
@@ -23,7 +22,7 @@ Bảng này trùng với bảng "Danh sách ảnh cần chụp" trong `Slide_Scr
 | S13_waterfall.png | Waterfall từ Target 285.000.000 qua 12 cửa hàng đến Actual 269.608.000, hai cột Total | `Demo/B6_Demo_Chart.xlsx` · Demo_Waterfall · A3:B17 | 13 |
 | S14a_histogram.png | Histogram giá trị đơn Q1, bin 100.000, đuôi phải | `Demo/B6_Demo_Chart.xlsx` · Demo_Phan_phoi | 14 |
 | S14b_scatter.png | Scatter 12 cửa hàng (tuổi × doanh thu) + trendline + R², ô CORREL = 0,78 | `Demo/B6_Demo_Chart.xlsx` · Demo_Scatter | 14 |
-| S18a_cubevalue.png | Ô CUBEVALUE trên thanh công thức, gợi ý autocomplete đang hiện | `B6_<HoTen>.xlsx` · Data_Dash · B3 | 18 |
+| S18a_cubevalue.png | Ô CUBEVALUE trên thanh công thức, gợi ý autocomplete đang hiện | `Practice/B6_MCI_Mart_Dashboard_Answer.xlsx` · Data_Dash · ô F9 (ô trống, gõ thử) | 18 |
 | S18b_data_dash.png | Vùng `Data_Dash` 6 KPI: giá trị · target · mức đạt (tháng 4) | Như trên · A3:E9 | 18 |
 | S19_rag.png | 6 thẻ KPI tháng 4/2025 với biểu tượng ✔ ▲ ✘ và nhãn chữ | `Practice/B6_MCI_Mart_Dashboard_Answer.xlsx` · Dashboard | 19 |
 | S20_report_connections.png | Hộp Report Connections của Slicer Tháng: tick các Pivot, bỏ Pivot combo | `Practice/…` · chuột phải Slicer | 20 |
@@ -40,9 +39,9 @@ Bảng này trùng với bảng "Danh sách ảnh cần chụp" trong `Slide_Scr
 
 | Tên file | Nội dung cần chụp | File · sheet · vùng | Mục |
 |---|---|---|---|
-| H01_chart_it_dung.png | Insert → All Charts liệt kê Histogram, Box & Whisker, Treemap, Sunburst, Waterfall, Funnel; cạnh đó histogram giá trị đơn Q1 với bin 100.000 | `Demo/B6_Demo_Chart_HocVien.xlsx` · Demo_Phan_phoi · Insert → All Charts | 1 |
+| H01_chart_it_dung.png | Insert → All Charts liệt kê Histogram, Box & Whisker, Treemap, Sunburst, Waterfall, Funnel; cạnh đó histogram giá trị đơn Q1 với bin 100.000 | `Demo/B6_Demo_Chart_HocVien.xlsx` · Vi_du_Phan_phoi · Insert → All Charts | 1 |
 | H02_convert_to_formulas.png | Menu PivotTable Analyze → OLAP Tools đang mở, dòng Convert to Formulas được chọn | Bản sao `../B5_Data_Model_DAX/Practice/B5_MCI_Mart_Answer.xlsx` · một sheet Pivot từ Data Model | 3 |
-| H03_cube_na.png | Ô CUBEVALUE báo #N/A vì gõ sai tên measure; thanh công thức và gợi ý autocomplete | Bản sao file khởi đầu · sheet mới, ô B3 | 3 |
+| H03_cube_na.png | Ô CUBEVALUE báo #N/A vì gõ sai tên measure; thanh công thức hiện công thức gõ sai [Total Revenu] | Bản sao `Practice/B6_MCI_Mart_Dashboard_Answer.xlsx` · Data_Dash · ô F9 | 3 |
 | H04_rules_manager.png | Hộp Rules Manager (This Worksheet) liệt kê quy tắc Icon Set của 6 thẻ KPI; hộp Edit Rule mở với Type = Formula | `Practice/B6_MCI_Mart_Dashboard_Answer.xlsx` · Dashboard · Home → Conditional Formatting → Manage Rules | 4 |
 | H05_theme.png | Page Layout → Themes mở; hộp Customize Theme Colors với sáu màu nhấn | `Practice/B6_MCI_Mart_Dashboard_Answer.xlsx` · Page Layout → Themes | 4 |
 | H06_form_control.png | Hộp Format Control của Combo Box (Input range, Cell link, Drop down lines) cạnh chart đổi theo cửa hàng | Bản sao `Demo/B6_Demo_Chart_HocVien.xlsx`, tự dựng theo handout mục 5 | 5 |

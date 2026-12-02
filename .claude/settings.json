@@ -3,7 +3,59 @@
     "allow": [
       "PowerShell(Get-ChildItem \"2_Dataset\\\\_generator\" -File | Select-Object Name, Length; \"---\"; Get-ChildItem \"1_Sessions\" -Recurse -File | Where-Object { $_.FullName -notmatch '_capture' } | ForEach-Object { $_.FullName.Replace\\(\\(Get-Location\\).Path + '\\\\1_Sessions\\\\',''\\) }; \"---\"; Get-ChildItem \".claude\" -Recurse -File | Select-Object -ExpandProperty Name; Get-ChildItem \"3_Design_Reviews\",\"4_Reference\",\"Materials\\\\Design\" -File | Select-Object -ExpandProperty Name)",
       "PowerShell(python -c \"import importlib.util as u; [print\\(m, 'OK' if u.find_spec\\(m\\) else 'MISSING'\\) for m in ['openpyxl','pandas','numpy','docx','pptx','win32com','PIL']]\")",
-      "PowerShell(python \"C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\d--Onedrive-MCI-Excel\\\\58bcb5ab-bba5-40fc-9013-180fef4f2828\\\\scratchpad\\\\fix_root.py\")"
+      "PowerShell(python \"C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\d--Onedrive-MCI-Excel\\\\58bcb5ab-bba5-40fc-9013-180fef4f2828\\\\scratchpad\\\\fix_root.py\")",
+      "Bash(claude plugin *)",
+      "PowerShell(Get-Process POWERPNT -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-Process excel -ErrorAction SilentlyContinue)",
+      "Bash(cp \"D:/Onedrive/MCI Excel/1_Sessions/B7_Capstone/B7_KhoiDau_HatViet.xlsx\" /d/B7_Demo/B7_HoTen.xlsx)",
+      "Bash(python pp_explore.py)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre_quay.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/post_edit_map.py\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/post_loi_doc.py\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/kiem_audio.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent_stop_qa.py\"",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   }
 }

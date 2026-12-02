@@ -1,0 +1,58 @@
+{
+ "marks": [
+  {
+   "id": "am_mot_quan_he",
+   "start": 1.0004749298095703,
+   "caps": [
+    {
+     "t": 1.0005476474761963,
+     "dur": 4,
+     "text": "Diagram View: kéo cột khóa từ bảng nhiều (Sales) sang bảng một (lookup)"
+    },
+    {
+     "t": 4.0016188621521,
+     "dur": 3,
+     "text": "Quan hệ 1/7: Sales[SKU] -> tblProduct[SKU]"
+    },
+    {
+     "t": 9.953376054763794,
+     "dur": 3,
+     "text": "Quan hệ 2/7: Sales[Branch_Code] -> tblBranch[Branch_Code]"
+    },
+    {
+     "t": 15.781792163848877,
+     "dur": 3,
+     "text": "Quan hệ 3/7: Sales[Channel_Code] -> tblChannel[Channel_Code]"
+    },
+    {
+     "t": 21.641830921173096,
+     "dur": 3,
+     "text": "Quan hệ 4/7: Sales[Customer_ID] -> tblCustomer[Customer_ID]"
+    },
+    {
+     "t": 27.47200584411621,
+     "dur": 3,
+     "text": "Quan hệ 5/7: Sales[Order_Date] -> Calendar[Date]"
+    },
+    {
+     "t": 33.331470251083374,
+     "dur": 3,
+     "text": "Quan hệ 6/7: Target_2025[Branch_Code] -> tblBranch[Branch_Code]"
+    },
+    {
+     "t": 39.207159757614136,
+     "dur": 3,
+     "text": "Quan hệ 7/7: Target_2025[Ngay_Dau_Thang] -> Calendar[Date]"
+    },
+    {
+     "t": 48.0441210269928,
+     "dur": 3,
+     "text": "Đủ 7 quan hệ một-nhiều"
+    }
+   ],
+   "fast": [],
+   "end": 52.04468274116516
+  }
+ ],
+ "total": 52.32711696624756
+}

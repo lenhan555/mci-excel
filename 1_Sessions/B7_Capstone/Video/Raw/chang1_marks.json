@@ -1,0 +1,28 @@
+{
+ "marks": [
+  {
+   "id": "chang1",
+   "start": 1.0003859996795654,
+   "caps": [
+    {
+     "t": 4.063289165496826,
+     "dur": 4,
+     "text": "Sheet Brief: người xem · tần suất refresh · quyết định hỗ trợ"
+    },
+    {
+     "t": 12.730643272399902,
+     "dur": 5,
+     "text": "4-5 câu hỏi, mỗi câu đủ chỉ số · chiều · thời gian · mốc so sánh"
+    },
+    {
+     "t": 23.195038557052612,
+     "dur": 4,
+     "text": "Mục \"Dữ liệu chưa trả lời được\""
+    }
+   ],
+   "fast": [],
+   "end": 31.478571891784668
+  }
+ ],
+ "total": 31.761101961135864
+}

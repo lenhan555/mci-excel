@@ -70,7 +70,7 @@
    | Bài về nhà | Phần việc của capstone | Tiêu chí rubric B7 |
    |---|---|---|
    | B1 | Làm sạch, tidy, Excel Table, Validation | C2 |
-   | B2 | KPI bằng SUMIFS, KPI card | C4 |
+   | B2 | Luyện hàm, đối soát với số hệ thống, KPI bằng SUMIFS | C2, C4 |
    | B3 | Pivot, PivotChart, Slicer; đối soát với số hệ thống | C4, C5 |
    | B4 | Pipeline Power Query, đối soát, % target | C2 |
    | B5 | Kiểm toán và sửa một báo cáo cũ: mô hình ngôi sao, measure, KPI dictionary, câu hỏi đo lường được | C3, C4 (tập trước C1) |
@@ -101,7 +101,7 @@ Cùng một khái niệm, học ba lần ở ba mức.
 ```
 B1 Dữ liệu gốc tidy (Excel Table) ─▶ B2 Bảng làm giàu + bảng KPI bằng SUMIFS ─▶ B3 Báo cáo Pivot
    ─▶ B4 Pipeline Power Query tự refresh ─▶ B5 Star schema + KPI dictionary (đã đối soát với B2)
-   ─▶ B6 Dashboard có target/RAG ─▶ B7 Dự án BI end-to-end + thuyết trình
+   ─▶ B6 Dashboard có target/RAG ─▶ B7 Dự án BI end-to-end (làm và sửa bài tại lớp)
 ```
 
 Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giới hạn đó là lý do cần buổi sau:
@@ -140,7 +140,7 @@ Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giớ
 
 - **Handout:** 8 tab Ribbon, Mac shortcuts, Bonus (GETPIVOTDATA, QAT), Top 10 hàm, **Flash Fill, Fill Series nâng cao, tham chiếu sang workbook khác** *(R4: MO-09, MO-10, MO-02)*.
 - **Brick output:** File case dạng Excel Table, tidy, có Data Validation, không có lỗi công thức.
-- **Bài tập về nhà (bắt buộc), nộp trước B2:** làm sạch báo cáo tháng 4/2025 xuất theo cửa hàng (`Homework/B1_BTVN_MCI_Mart_T4_2025.xlsx`), lặp lại đủ quy trình B1: tidy → Table → Revenue, Pct_Share (`$`) → Validation + Circle Invalid Data → 1 câu insight. Đáp án và sheet Kiem_tra để chấm ở file `_Answer`.
+- **Bài tập về nhà (bắt buộc), nộp trước B2, tập dượt C2 của capstone (Nguyên tắc 11):** làm sạch báo cáo tháng 4/2025 xuất theo cửa hàng (`Homework/B1_BTVN_MCI_Mart_T4_2025.xlsx`), lặp lại đủ quy trình B1: tidy → Table → Revenue, Pct_Share (`$`) → Validation + Circle Invalid Data → 1 câu insight. Đáp án và sheet Kiem_tra để chấm ở file `_Answer`.
 
 ### Hướng dẫn giảng dạy B1
 
@@ -244,7 +244,7 @@ Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giớ
 - File khởi đầu (đáp án B1).
 - Bảng `Product` có 1 khóa trùng cài sẵn: `1_Sessions/B2_Ham_va_KPI/Practice/B2_Product_DuplicateKey.xlsx` (P021 xuất hiện 2 lần, bản ghi cũ đứng trước).
 - Mẫu KPI Definition Card (1 trang): `1_Sessions/B2_Ham_va_KPI/Handout/B2_KPI_Definition_Card.pdf`.
-- Bài tập về nhà (bắt buộc), nộp trước B3: `Homework/B2_BTVN_MCI_Mart_T4_2025.xlsx` (làm giàu dữ liệu T4/2025, KPI Miền × Ngành hàng, card AOV, 1 câu insight); đáp án và sheet Kiem_tra ở file `_Answer`.
+- Bài tập về nhà (bắt buộc), nộp trước B3, tập dượt C4 và C2 (đối soát) của capstone (Nguyên tắc 11): `Homework/B2_BTVN_MCI_Mart_T4_2025.xlsx` (luyện hàm trên dữ liệu T4/2025 qua 6 việc: tra cứu XLOOKUP và INDEX MATCH, text/date, logic, SUMIFS/COUNTIFS/AVERAGEIFS kèm đối soát với số hệ thống, thống kê + RANK.EQ 12 cửa hàng, 1 câu insight; cài sẵn 2 lỗi: mã dính dấu cách, Quantity dạng chữ); đáp án và sheet Kiem_tra ở file `_Answer`.
 
 ---
 
@@ -312,7 +312,7 @@ Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giớ
 **Chuẩn bị:**
 - File khởi đầu (đáp án B2): `1_Sessions/B2_Ham_va_KPI/Practice/B2_MCI_Mart_Q1_2025_Answer.xlsx`.
 - File demo: `1_Sessions/B3_PivotTable/Demo/` (Pivot, Refresh, Loi_Du_lieu).
-- Bài tập về nhà (bắt buộc), nộp trước B4: `Homework/B3_BTVN_MCI_Mart_T1_T4_2025.xlsx` (Pivot 4 tháng đầu năm 2025: đối soát với số liệu hệ thống, cài sẵn 6 ô Quantity dạng chữ; Miền × Tháng MoM, tỷ trọng ngành, ST07 hồi phục, AOV bằng Calculated Field, PivotChart + Slicer, 1 câu insight); đáp án và sheet Kiem_tra ở file `_Answer`.
+- Bài tập về nhà (bắt buộc), nộp trước B4, tập dượt C4 của capstone (Nguyên tắc 11): `Homework/B3_BTVN_MCI_Mart_T1_T4_2025.xlsx` (Pivot 4 tháng đầu năm 2025: đối soát với số liệu hệ thống, cài sẵn 6 ô Quantity dạng chữ; Miền × Tháng MoM, tỷ trọng ngành, ST07 hồi phục, AOV bằng Calculated Field, PivotChart + Slicer, 1 câu insight); đáp án và sheet Kiem_tra ở file `_Answer`.
 
 ---
 
@@ -336,13 +336,13 @@ Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giớ
 | 25 | **Data profiling** (Column quality / distribution / profile); Transform: data type, header, text/date tools, conditional column; **Remove Duplicates** (khóa trùng sẽ làm hỏng relationship ở B5); **Keep/Remove Errors** | PQ PDF p24–27, 31 *(R4: PL-04, PL-06, MO-16)* |
 | 10 | *Nghỉ* | |
 | 15 | **Unpivot `Target`**; Group By | PQ PDF p32–33 |
-| 20 | Append từ Folder; Merge (các kiểu join). **Merge chỉ để minh họa, các bảng lookup load riêng** *(R1 §4.5)* | PQ PDF p34–36 |
+| 20 | **Tham số đường dẫn thư mục** (`DataFolder`, Manage Parameters); Append từ Folder; Merge (các kiểu join). **Merge chỉ để minh họa, các bảng lookup load riêng** *(R1 §4.5)* | PQ PDF p34–36 |
 | 10 | Calendar table | PQ PDF p28 |
 | 10 | Load options (**Connection only / Add to Data Model**) + **đối soát số dòng và tổng** | PQ PDF p23, 37 |
-| 20 | **Thực hành:** thả tháng thứ 4 vào folder, bấm Refresh, Pivot B3 tự cập nhật. Ghi lại số dòng đối soát | |
+| 20 | **Thực hành:** thả tháng thứ 4 vào folder, bấm Refresh, Pivot `PV_Refresh` (dựng trên bảng Sales do Power Query nạp ra) tự cập nhật. Ghi lại số dòng đối soát | |
 | 10 | Quiz + insight + preview B5 | |
 
-- **Nâng cao (PRO TIP):** Rolling calendar (p29); tham số hóa đường dẫn folder; **Reference vs Duplicate query** *(R4: PL-13)*.
+- **Nâng cao (PRO TIP):** Rolling calendar (p29); **Reference vs Duplicate query** *(R4: PL-13)*. Tham số hóa đường dẫn folder (`DataFolder`) đã chuyển vào bài chính (dòng 20 phút ở trên): file đáp án B4, cũng là file khởi đầu B5, dùng tham số này ở mọi nguồn, học viên phải biết sửa nó khi mở file trên máy mình.
 - **Handout:** Index column (p30), number-specific tools (p26), modify workbook queries (p34), **xử lý sự cố privacy levels / lỗi Formula.Firewall khi Merge nhiều nguồn** (lỗi gần như chắc chắn gặp ở capstone), Pivot column và Transpose *(R4: PL-02, PL-10)*.
 - **Brick output:** Các bảng sạch `Sales`, `Product`, `Store`, `Customer`, `Calendar`, `Target`, load riêng từng bảng vào Data Model và refresh được.
 - **Câu chuyện mở khóa (Phụ lục F):** Sau khi Append 2024 + 2025, bảng đối soát số dòng theo Cửa hàng × Tháng cho thấy **#3 ST12** không có dữ liệu trước 06/2024 (cửa hàng mới, không phải lỗi mất dữ liệu). Calendar hai năm cho thấy Tết rơi vào tháng 2 năm 2024 nhưng tháng 1 năm 2025, là tiền đề của #4.
@@ -385,10 +385,11 @@ Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giớ
 - `1_Sessions/B4_Power_Query/Practice/B4_Lookups.xlsx`: Product (P015 bị trùng một dòng để luyện Remove Duplicates), Store, Customer.
 - `1_Sessions/B4_Power_Query/Practice/B4_Target_2025.xlsx`: target dạng cột "Tháng 1…Tháng 12", tiêu đề ở dòng 3.
 - `1_Sessions/B4_Power_Query/Practice/New_Month/Sales_2025-04.csv`: file tháng 4 để thả vào folder khi demo Refresh.
-- File khởi đầu (đáp án B3): `1_Sessions/B3_PivotTable/Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx`. Không có file `Demo/`: mọi demo chạy trên các file `Practice/` ở trên.
+- File khởi đầu (đáp án B3): `1_Sessions/B3_PivotTable/Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx`. Hầu hết demo chạy trên các file `Practice/` ở trên. Một file demo: `Demo/B4_Demo_Refresh.xlsx` (+ `_HocVien`, sheet `Huong_dan`), đủ query như đáp án nhưng ở trạng thái **chưa có tháng 4** (`PV_Refresh` 28.328 dòng), để giảng viên thả file tháng 4 và Refresh All trên màn hình; Pivot trong file đáp án đã có tháng 4 nên không dùng được cho việc này.
 - Đáp án (file khởi đầu B5): `Practice/B4_MCI_Mart_Answer.xlsx` — tham số `DataFolder`, 6 bảng load riêng, Calendar 01/01/2024–31/12/2025 (731 ngày, phủ trọn hai năm vì Target có đủ 12 tháng 2025), Pivot `PV_Refresh` (Nam × Thang), `Kiem_tra_B4`.
-- File mốc: `Practice/B4_MCI_Mart_Moc_ThucHanh.xlsx` — như đáp án nhưng ở trạng thái cuối slide 27 (trước Thực hành 1, Sales 28.328 dòng), sheet `Huong_dan_Moc` hướng dẫn sửa `DataFolder` và tự kiểm. Phát cho học viên có file lỗi hoặc chưa làm kịp, để ai cũng vào được Thực hành 1.
-- Bài tập về nhà (bắt buộc), nộp trước B5: `Homework/B4_BTVN_MCI_Mart_T4_2025.xlsx` + thư mục `Homework/B4_BTVN_Du_lieu/` (tháng 4/2025, mỗi cửa hàng một file CSV, Store_Code nằm trong tên file; cài sẵn dòng "Tổng cộng", mã sản phẩm sai dạng, dòng trùng, và file ST07 thiếu nửa tháng — phát hiện nhờ đối soát với số liệu hệ thống; % đạt target theo cửa hàng); đáp án và sheet Kiem_tra ở file `_Answer`.
+- File mốc: `Demo/B4_Demo_Refresh_HocVien.xlsx`, bản học viên của file demo, ở trạng thái cuối slide 30 (trước Thực hành 1, Sales 28.328 dòng); sheet `Huong_dan` hướng dẫn sửa `DataFolder` và có bảng tự kiểm. Phát cho học viên có file lỗi hoặc chưa làm kịp, để ai cũng vào được Thực hành 1.
+- Checklist Thực hành 1: `Practice/B4_Checklist_ThucHanh1.pdf`, 25 bước có ảnh từ file khởi đầu tới đối soát sau Refresh, để học viên dò ngược khi số lệch.
+- Bài tập về nhà (bắt buộc), nộp trước B5, tập dượt C2 của capstone (Nguyên tắc 11): `Homework/B4_BTVN_MCI_Mart_T4_2025.xlsx` + thư mục `Homework/B4_BTVN_Du_lieu/` (tháng 4/2025, mỗi cửa hàng một file CSV, Store_Code nằm trong tên file; cài sẵn dòng "Tổng cộng", mã sản phẩm sai dạng, dòng trùng, và file ST07 thiếu nửa tháng — phát hiện nhờ đối soát với số liệu hệ thống; % đạt target theo cửa hàng); đáp án và sheet Kiem_tra ở file `_Answer`.
 
 ---
 
@@ -462,7 +463,7 @@ Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giớ
 **Chuẩn bị:**
 - File khởi đầu (đáp án B4): `1_Sessions/B4_Power_Query/Practice/B4_MCI_Mart_Answer.xlsx`, Data Model 6 bảng chưa có relationship. Demo theo mẫu B3: `Demo/B5_Demo_Model.xlsx` (Data Model 6 bảng chưa nối; slide 5–12) và `Demo/B5_Demo_DAX.xlsx` (đã nối 6 relationship, chưa có measure; slide 15–30), mỗi file có bản `_HocVien` và sheet `Huong_dan`; dựng trên Windows (`build_b5_demos.py`). Thực hành Slide 31–32 làm trên file của học viên.
 - Đáp án (file khởi đầu B6): `Practice/B5_MCI_Mart_Answer.xlsx` — 6 relationship (hai fact Sales, Target nối qua Store và Calendar), 14 explicit measure (Total COGS bằng SUMX vì Excel không cho script tạo calculated column), `KPI_Dictionary`, `DoiSoat_B2` (đối soát 64 ô CUBEVALUE với `KPI_SUMIFS`), `Kiem_tra_B5` (24 dòng chấm điểm, trong đó một dòng "64 ô khớp"). Dựng bằng Excel trên Windows.
-- Bài tập về nhà (bắt buộc), nộp trước B6, tập dượt C3 và C4 của capstone (Nguyên tắc 11): `Homework/B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx`. Tình huống: phòng Kinh doanh gửi báo cáo tháng 1–4/2025, số lệch với Tài chính. File có Data Model và sheet báo cáo dựng sẵn với 4 lỗi cài sẵn: Target chưa nối Calendar và báo cáo lấy tháng từ `Sales[Thang]` (% đạt target chỉ còn 6,7–11,6% thay vì 82,5–120,6%); GM% là trung bình biên từng dòng (measure AVERAGEX; Excel không cho script tạo calculated column; lệch 0,1–0,5 điểm); số đơn đếm bằng số dòng (AOV chỉ còn khoảng một nửa). Học viên đối soát với sheet số liệu Tài chính, ghi nhật ký lỗi và nguyên nhân, sửa thành mô hình ngôi sao, viết lại measure (thêm tăng trưởng like-for-like), điền KPI dictionary, viết 3 câu hỏi đo lường được cho Sales Director và 1 câu insight. Đáp án và sheet `Kiem_tra` ở file `_Answer`.
+- Bài tập về nhà (bắt buộc), nộp trước B6, tập dượt C3 và C4 của capstone (việc 6 dượt thêm C1 và C6) (Nguyên tắc 11): `Homework/B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx`. Tình huống: phòng Kinh doanh gửi báo cáo tháng 1–4/2025, số lệch với Tài chính. File có Data Model và sheet báo cáo dựng sẵn với 4 lỗi cài sẵn: Target chưa nối Calendar và báo cáo lấy tháng từ `Sales[Thang]` (% đạt target chỉ còn 6,7–11,6% thay vì 82,5–120,6%); GM% là trung bình biên từng dòng (measure AVERAGEX; Excel không cho script tạo calculated column; lệch 0,1–0,5 điểm); số đơn đếm bằng số dòng (AOV chỉ còn khoảng một nửa). Học viên đối soát với sheet số liệu Tài chính, ghi nhật ký lỗi và nguyên nhân, sửa thành mô hình ngôi sao, viết lại measure (thêm tăng trưởng like-for-like), điền KPI dictionary, viết 3 câu hỏi đo lường được cho Sales Director và 1 câu insight. Đáp án và sheet `Kiem_tra` ở file `_Answer`.
 
 ---
 
@@ -495,7 +496,7 @@ Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giớ
 - **Nâng cao (PRO TIP):** Form Controls, dynamic ranges, custom number formats (Pro Tips – Visualization/Formatting); **Theme cho dashboard; Conditional Formatting Rules Manager** *(R4: PL-31, MO-19)*; `FORECAST.ETS.SEASONALITY`, `FORECAST.ETS.STAT`, tùy chọn *Data Completion* và *Aggregate Duplicates* của Forecast Sheet; sneak peek Power BI (PQ PDF p111–112).
 - **Handout:** Area, Pie, Bubble, Radar, Surface/Contour, Stock, Funnel, Sunburst, Histogram/Pareto nâng cao (DataViz PDF p7, 9, 12, 16–19).
 - **Brick output:** Dashboard bán hàng 1 trang, refresh được từ nguồn (B4 → B5 → B6), cùng một sheet dự báo 30 ngày tới có dải tin cậy.
-- Bài tập về nhà (bắt buộc), nộp trước B7, tập dượt C5 và C6 của capstone (Nguyên tắc 11): `Homework/B6_BTVN_MCI_Mart_Dashboard_Marketing.xlsx`. Tình huống: Marketing Director gửi một dashboard khách hàng cũ (`Dashboard_Cu`) có 5 lỗi cài sẵn: thẻ Active Customers gõ cứng 713 (cộng tay ba miền, đúng là 670); thẻ KPI không có target và RAG; pie 3D và trục cột miền cắt khúc; Slicer Tháng chỉ nối một Pivot; câu hỏi dạng chủ đề ("Xem khách hàng"). Học viên đối soát và ghi `Nhat_ky_doi_soat`, viết `Brief`, dựng sheet `Dashboard` mới (tối đa 8 visual, thẻ CUBEVALUE có target và RAG, Slicer nối mọi Pivot) và 3 câu `Insight` theo SCR. Đáp án (`Dashboard` đã khóa bằng Protect Sheet, vẫn dùng được Slicer), `Insight_mau` và sheet `Kiem_tra` (10/10) ở file `_Answer`.
+- Bài tập về nhà (bắt buộc), nộp trước B7, tập dượt C1 · C5 · C6 của capstone (Nguyên tắc 11): `Homework/B6_BTVN_MCI_Mart_Dashboard_Marketing.xlsx`. Tình huống: Marketing Director gửi một dashboard khách hàng cũ (`Dashboard_Cu`) có 5 lỗi cài sẵn: thẻ Active Customers gõ cứng 713 (cộng tay ba miền, đúng là 670); thẻ KPI không có target và RAG; pie 3D và trục cột miền cắt khúc; Slicer Tháng chỉ nối một Pivot; câu hỏi dạng chủ đề ("Xem khách hàng"). Học viên đối soát và ghi `Nhat_ky_doi_soat`, viết `Brief`, dựng sheet `Dashboard` mới (tối đa 8 visual, thẻ CUBEVALUE có target và RAG, Slicer nối mọi Pivot) và 3 câu `Insight` theo SCR. Đáp án (`Dashboard` đã khóa bằng Protect Sheet, vẫn dùng được Slicer), `Insight_mau` và sheet `Kiem_tra` (10/10) ở file `_Answer`.
 - **Câu chuyện mở khóa (Phụ lục F):** #4 và #2 phải *nhìn thấy được* trên combo Actual vs Target, có chú thích; #6 là lý do ETS chọn seasonality 7; #1 là lý do không tin dự báo tháng Tết.
 
 ### Hướng dẫn giảng dạy B6
@@ -550,33 +551,35 @@ Quy tắc chi tiết: **Phụ lục D**.
 - Thể hiện D1–D4 và đạt tối thiểu Level 3 (Builder).
 
 **Hình thức** *(R2 §3)*:
-- Brief và dataset được **giao cuối B6**; học viên làm ở nhà, **cá nhân** (không làm nhóm).
+- Brief, dataset và file khởi đầu được **giao cuối B6** để học viên đọc brief và dựng mô hình ở nhà trước B7. Dự án làm **cá nhân** (không làm nhóm), **tại lớp B7** trong 70 phút, từ file khởi đầu `B7_KhoiDau_HatViet.xlsx` (Power Query và Calendar đã nạp vào Data Model; chưa có quan hệ và measure). Ở nhà, học viên tạo 7 quan hệ, Mark as Date Table và 6 measure cơ sở, tự kiểm bằng `Kiem_tra_KhoiDau`. Giảng viên sửa bài chung tại lớp; nhận xét chi tiết gửi riêng từng học viên sau buổi (chấm bằng Cowork).
 - Brief theo mẫu "PROJECT BRIEF" của Statistics PDF (p41, 64, 99, 125, 155).
 
 | Phút | Nội dung |
 |---|---|
 | 20 | Ôn tập: 3 chuỗi xương sống + mỗi buổi "3 điều cần nhớ"; **xếp 6 câu chuyện MCI Mart vào thang 5 tầng**; quiz tổng hợp |
-| 40 | Hoàn thiện dự án, hỏi đáp, kiểm tra refresh và đối soát |
-| 70 | Thuyết trình 5–7 phút mỗi học viên, kèm nhận xét theo rubric |
-| 20 | Tổng kết khóa học, lộ trình tiếp theo (Power BI, thống kê suy luận) |
+| 70 | **Làm bài tại lớp:** Brief → Measure và KPI Card → Dashboard → Insight, rồi bài kiểm tra Refresh; nộp file cuối khối |
+| 40 | **Sửa bài chung** theo C1–C6, mở 4 câu chuyện ẩn của dataset capstone |
+| 20 | Tổng kết khóa học, cách nhận feedback cá nhân và nộp lại, lộ trình tiếp theo (Power BI, thống kê suy luận) |
 
 - **Rubric:** `1_Sessions/B7_Capstone/Rubric_B7_Capstone.md`.
   - **6 tiêu chí × 4 level:** C1 Brief, C2 Dữ liệu, C3 Mô hình, C4 KPI, C5 Dashboard, C6 Insight. D1–D4 được gắn vào các tiêu chí này.
   - **Level 3 – Builder:** không có tiêu chí nào ở Level 1, và C2 ≥ 3, C5 ≥ 3.
   - **Level 4 – Modeler:** đạt Builder, và C3 = 4, C4 = 4.
   - Phát bản Student-Friendly cùng brief ở cuối B6.
-  - **Trong 40 phút hoàn thiện ở B7:** giảng viên đưa một file dữ liệu mới để học viên thử Refresh; kết quả dùng để chấm C2.
+  - **Cuối khối làm bài ở B7:** giảng viên đưa một file dữ liệu mới để học viên thử Refresh trên file của mình; kết quả dùng để chấm C2.
 
 ### Hướng dẫn giảng dạy B7
 
 **Chuẩn bị:**
 - File dữ liệu mới của dataset capstone, dùng cho bài kiểm tra Refresh (C2).
+- File khởi đầu `B7_KhoiDau_HatViet.xlsx` (Power Query và Calendar; học viên dựng 7 quan hệ và 6 measure cơ sở ở nhà) và bản mẫu giảng viên `GiangVien/B7_Mau_GiangVien.xlsx` để sửa bài.
+- Phiếu đi vòng ghi lỗi trong khối làm bài, dùng ở khối sửa bài (`Slide_Script_B7.md`, phụ lục).
 - 2 bài mẫu để hiệu chuẩn nếu có từ hai người chấm trở lên.
 - Phiếu chấm theo 6 tiêu chí.
 
 **Điểm quyết định khi chấm** (chi tiết: `Rubric_B7_Capstone.md`, mục Calibration Notes):
 - **C2:** chấm bằng Refresh thật, không chấm bằng lời kể.
-- **C4:** lọc một danh mục và tính tay AOV/Margin % để so.
+- **C4:** đối chiếu các measure tháng 1/2025 với cột số nguồn trong `Kiem_tra_KhoiDau`; tự tính AOV = Revenue ÷ Orders và GM % = (Revenue − COGS) ÷ Revenue từ các số đó. Có thể lọc danh mục trong Pivot rồi tính tay từ Total Revenue, Orders, Total COGS để kiểm logic tỷ lệ; phép thử này không phải đối soát nguồn độc lập.
 - **C3 và C4 chấm độc lập:** không trừ hai lần cho cùng một lỗi gốc.
 - **C6:** hỏi "vậy thì sao?". Nguyên nhân chưa kiểm chứng trên dashboard vẫn chỉ đạt Level 2.
 
@@ -770,7 +773,7 @@ Target đã được chỉnh theo quy mô dataset MCI Mart (2025: doanh thu kho�
 - [ ] Mọi KPI có mốc so sánh (target hoặc kỳ trước) và trạng thái RAG, **kèm biểu tượng hoặc nhãn**.
 - [ ] Mọi con số lấy từ measure (CUBEVALUE/Pivot); không có công thức KPI ở tầng hiển thị.
 - [ ] Trục bar/column bắt đầu từ 0; không 3D; không pie quá 5 phần.
-- [ ] Slicer/Timeline điều khiển mọi visual (Report Connections).
+- [ ] Slicer/Timeline điều khiển các visual cần lọc theo chiều đó (Pivot qua Report Connections; CUBEVALUE qua tên Slicer trong công thức).
 - [ ] Có chú thích trên chart chỉ vào điểm bất thường.
 - [ ] Bài kiểm tra 5 giây: người lạ thấy ngay KPI chính và biết đạt hay chưa đạt target.
 - [ ] Nếu có dự báo: hiển thị dải tin cậy và ghi rõ giả định (dữ liệu dùng, mùa vụ, sự kiện không được tính).
@@ -803,8 +806,8 @@ MCI Excel/
 | `1_Sessions/B1_Nen_tang_Excel_Du_lieu/Slide_Script_B1.md` | Kịch bản từng slide của B1 (41 slide): nội dung, ảnh cần chụp, lời giảng, quiz, tài nguyên. Là khuôn mẫu cho B2–B7. |
 | `1_Sessions/B2_Ham_va_KPI/Slide_Script_B2.md` | Kịch bản B2 (41 slide, 150 phút); deck, demo, practice, homework, handout B2 dựng bằng `build_b2.py`, `build_slides_b2.py`, `build_docs_b2.py`. |
 | `1_Sessions/B3_PivotTable/Slide_Script_B3.md` | Kịch bản B3 (42 slide, 150 phút); demo, practice, homework dựng bằng `build_b3.py` (PivotTable, Slicer, Timeline, PivotChart ghi bằng `pivot_xml.py`, rồi mở và lưu bằng Excel); deck, handout bằng `build_slides_b3.py`, `build_docs_b3.py`. |
-| `1_Sessions/B4_Power_Query/Slide_Script_B4.md` | Kịch bản B4 (39 slide, 150 phút), dạy trên file `Practice/` (không có Demo); số liệu, bài về nhà bằng `build_b4_homework.py`; đáp án có Power Query thật bằng `build_b4.py`, file mốc trước Thực hành 1 bằng `build_b4.py --moc` (chỉ Windows, Excel qua COM); deck, handout bằng `build_slides_b4.py`, `build_docs_b4.py`. |
-| `1_Sessions/B5_Data_Model_DAX/Slide_Script_B5.md` | Kịch bản B5 (39 slide, 150 phút), **bản nháp chờ duyệt**; dạy trên file Demo (2 file, theo mẫu B3, dựng 02/10/2026) và file khởi đầu (đáp án B4); số liệu bằng `build_b5_meta.py`. Đáp án có Data Model và measure thật dựng bằng `build_b5.py` (chỉ Windows; đã dựng 02/10/2026). Deck 39 slide không còn khung [CHỤP]; handout docx + pdf dựng 03/10/2026. |
+| `1_Sessions/B4_Power_Query/Slide_Script_B4.md` | Kịch bản B4 (42 slide, 150 phút, bản 1.5), dạy trên file `Practice/` và một file demo `Demo/B4_Demo_Refresh.xlsx` (bản `_HocVien` là file mốc trước Thực hành 1); số liệu, bài về nhà bằng `build_b4_homework.py`; đáp án và file demo có Power Query thật bằng `build_b4.py` / `build_b4.py --demo` (chỉ Windows, Excel qua COM); deck, handout, checklist Thực hành 1 bằng `build_slides_b4.py`, `build_docs_b4.py`, `build_checklist_b4.py`. |
+| `1_Sessions/B5_Data_Model_DAX/Slide_Script_B5.md` | Kịch bản B5 (39 slide, 150 phút), **bản nháp chờ duyệt**; dạy trên file Demo (2 file, theo mẫu B3, dựng 02/10/2026) và file khởi đầu (đáp án B4); số liệu bằng `build_b5_meta.py`. Đáp án có Data Model và measure thật dựng bằng `build_b5.py` (chỉ Windows; đã dựng 02/10/2026). Deck 39 slide không còn khung [CHỤP]; kịch bản sửa 13/10/2026 sau hai lượt rà soát; deck, `_HocVien`, handout docx + pdf, infographic dựng lại 13/10/2026 (demo dựng lại trên Windows vì `Huong_dan` đổi). |
 | `1_Sessions/B6_Dashboard/Slide_Script_B6.md` | Kịch bản B6 (41 slide, 150 phút), **bản nháp chờ duyệt** (03/10/2026); dạy trên file khởi đầu (đáp án B5) và 3 file demo (dựng 03/10/2026 bằng `build_b6_demos.py`); số liệu bằng `build_b6_meta.py`; deck bằng `build_slides_b6.py`. Đã có handout, infographic, brief và dataset capstone, đáp án `Practice/` và bài tập về nhà `Homework/` (đề + `_Answer`, dựng 04/10/2026 bằng macro VBA trong Excel Windows). Đã chụp đủ 23 ảnh (deck và handout) ngày 04/10/2026. |
 | `1_Sessions/B7_Capstone/Rubric_B7_Capstone.md` | Rubric đầy đủ 6 tiêu chí × 4 level, bản học viên, calibration notes. |
 | `2_Dataset/` | Dataset MCI Mart (`MCI_Mart_Master.xlsx`), từ điển dữ liệu và câu chuyện cài sẵn (`README.md`), mã sinh dữ liệu và tài liệu (`_generator/`). |
@@ -844,7 +847,7 @@ Nguồn: mục "Câu chuyện cài sẵn trong dữ liệu" của `2_Dataset/REA
 - [x] Dựng lại deck B1 từ đầu (deck S1 cũ đã xóa), theo mục "Style spec": `Slide_B1.pptx` + bản học viên `Slide_B1_HocVien.pptx`.
 - [ ] Dựng lại `Curriculum_Guide.html` theo plan v3.1 (case MCI Mart, đúng thứ tự buổi), hoặc bỏ file này.
 - [ ] Kiểm tra Forecast Sheet trên bảng Ngày–Doanh thu MCI Mart: **đã đo bằng hàm trên Excel for Mac (03/10/2026)** — seasonality tự phát hiện ra **121**, không phải 7 (phải đặt tay 7); dải 95% rộng hơn cả giá trị dự báo. Còn lặp lại bằng hộp thoại Forecast Sheet trên Windows.
-- [ ] Mỗi buổi xuất infographic tóm tắt `Handout/B<n>_Infographic_TomTat.png` (nguồn `_generator/infographic_b<n>.html`, dựng bằng `build_infographic.py`). Đã có: B1, B2, B3, B4, B5 (02/10/2026, rà lại khi chốt kịch bản). Còn: B6–B7 (B6: kịch bản và deck đã có 03/10/2026, infographic chưa).
+- [ ] Mỗi buổi xuất infographic tóm tắt `Handout/B<n>_Infographic_TomTat.png` (nguồn `_generator/infographic_b<n>.html`, dựng bằng `build_infographic.py`). Đã có: B1, B2, B3, B4, B5 (02/10/2026, rà lại khi chốt kịch bản). B6 và B7 cũng đã có; rà lại cùng nguồn khi chốt tài liệu.
 - [ ] Soạn handout cho mọi mục "Handout" đã liệt kê. Coverage của R4 chỉ được tính khi handout thực sự tồn tại, kèm ảnh minh họa.
 
 ## Changelog v2 (2026-09-23)
@@ -863,7 +866,7 @@ Nguồn: mục "Câu chuyện cài sẵn trong dữ liệu" của `2_Dataset/REA
 | B3: preview 3 câu hỏi chọn chart | R1 §4.6 |
 | Câu hỏi mở và insight đóng mỗi buổi; 2 câu tình huống trong quiz | R1 §4.9, §5 |
 | Phân bổ 150 phút cho mọi buổi; tách Lõi / Nâng cao / Handout | R2 §3 |
-| B7: capstone giao từ cuối B6, làm ở nhà; B7 dành cho hoàn thiện và thuyết trình | R2 §3 |
+| ~~B7: capstone giao từ cuối B6, làm ở nhà; B7 dành cho hoàn thiện và thuyết trình~~ (đổi 13/10/2026: làm và sửa bài tại lớp, xem bảng quyết định cuối file) | R2 §3 |
 
 ## Changelog v2.1 (2026-09-23)
 
@@ -922,10 +925,13 @@ Nguồn: mục "Câu chuyện cài sẵn trong dữ liệu" của `2_Dataset/REA
 | (2026-09-28) Bỏ phiếu ghi nhận kiểm tra máy và danh sách gửi sau B1. Học viên tự chuẩn bị máy; trung tâm không cung cấp phòng lab. Tài liệu không dùng chữ "ban tổ chức" | Đây là lớp học, không phải sự kiện; máy móc là trách nhiệm của học viên |
 | (2026-09-28) B3: soạn đủ tài liệu (kịch bản, deck, demo, đáp án có Pivot/Slicer/Timeline/PivotChart, bài tập về nhà bắt buộc, handout, infographic). Sửa câu chuyện #1: dữ liệu cho thấy Bánh kẹo tăng tỷ trọng quanh Tết, Đồ uống tăng doanh thu nhưng tỷ trọng gần như không đổi | Kiểm tra lại trên dataset khi soạn B3 |
 | (2026-10-01) Nguyên tắc 11: bài tập về nhà là bước tập dượt cho capstone, mỗi bài gắn với tiêu chí rubric B7 | Bài về nhà các buổi phải dẫn tới bài capstone |
+| (2026-10-13) B7: **bỏ thuyết trình**; học viên **làm bài 70 phút tại lớp** từ file khởi đầu (đã có Query và Data Model), giảng viên **sửa bài chung 40 phút**, nhận xét cá nhân gửi riêng sau buổi, nộp lại một lần; mở cả 4 câu chuyện ẩn khi sửa bài. Khung 150 phút giữ 20 + 70 + 40 + 20. **Cập nhật 18/10/2026:** file khởi đầu chỉ có Power Query và Calendar; học viên dựng 7 quan hệ, Mark as Date Table và 6 measure cơ sở ở nhà trước B7. C2 chấm qua Refresh thật; C3 chấm mô hình trong file nộp. **Chờ chốt:** cách chấm C3 cho bạn dùng file đã có mô hình (xem `Rubric_B7_Capstone.md`, cuối file) | Giảng viên chọn cách chữa trực tiếp thay cho thuyết trình; 70 phút không đủ dựng lại Query và Data Model |
 | (2026-10-01) B5: bài tập về nhà bắt buộc — kiểm toán báo cáo cũ của phòng Kinh doanh (4 lỗi cài sẵn), sửa mô hình, viết lại measure, KPI dictionary; tập dượt C3, C4 | Câu hỏi mở B5 "vì sao mỗi báo cáo cũ lại ra một con số khác nhau"; Nguyên tắc 11 |
 | (2026-10-02) B5: có file `Demo/` theo mẫu B3 (2 file: Model, DAX; mỗi file có `_HocVien` và `Huong_dan`) thay cho "dạy trên file khởi đầu, không có Demo" | Giảng viên demo trên file gọn; học viên có hướng dẫn từng slide; thống nhất với B3 |
 | (2026-10-02) B5: dựng xong `Demo/` (Model, DAX + `_HocVien`) và bài tập về nhà (đề + đáp án, `Kiem_tra` 24/24); cột `GM_Dong` của đề thay bằng measure AVERAGEX | Excel không tạo được calculated column bằng script; kết quả giống nhau |
 | (2026-10-03) B5: chụp đủ 19 ảnh deck + 5 ảnh handout, dựng handout (docx + pdf 8 trang), rà soát nhất quán và sửa lỗi: wording hộp Measure (Category Number, Format Percentage), Slide 20 (Pivot bên phải chỉ giữ Sum of Target), Slide 24 (ghi chú dòng Grand Total), Slide 32 (sheet `DoiSoat_B2`), ô Target AOV ở `KPI_Dictionary` (chữ thay vì số) | Đồng bộ kịch bản, deck, demo, đáp án; kịch bản vẫn chờ duyệt |
+| (2026-10-13) B5: sửa kịch bản theo hai lượt rà soát: giới thiệu hai file demo ở Slide 3 và 15; demo GM_Dong (Slide 16) bắt buộc, Pivot đặt ở ô A3 sheet `PV_Loc` có sẵn trong `Demo/B5_Demo_DAX.xlsx`; ALL(Store) chỉ bỏ lọc Store, theo ngành dùng ALL(Product) (Slide 23); lọc ST12 bằng nút lọc Row Labels và PRO TIP like-for-like `Store[Open_Date] < DATE(2024,1,1)` (Slide 28); Revenue YoY % trong KPI dictionary có IF(ISBLANK…) (Slide 30); Slide 32 làm mẫu GETPIVOTDATA trên `Practice/B5_MCI_Mart_Answer.xlsx`, sheet `PV_DoiSoat_B2`; định dạng số cho measure; chân slide ghi đúng nguồn ảnh; `Huong_dan` demo và handout sửa theo | Lời giảng khớp file demo và thao tác Excel thật; không còn đối tượng chưa giới thiệu |
+| (2026-10-10) B4 (kịch bản 1.5, 42 slide): tham số `DataFolder` chuyển từ PRO TIP vào bài chính; thêm file demo `Demo/B4_Demo_Refresh.xlsx`, bản `_HocVien` thay file mốc riêng `Practice/B4_MCI_Mart_Moc_ThucHanh.xlsx` (bỏ); checklist Thực hành 1 viết lại theo kịch bản, dựng bằng script | File đáp án B4 (file khởi đầu B5) dùng `DataFolder` ở mọi nguồn; Refresh tháng 4 cần file ở trạng thái chưa có tháng 4; một file cho cả demo lẫn cứu học viên tụt lại |
 
 ## Style spec (trích từ deck S1 trước khi bị xóa)
 

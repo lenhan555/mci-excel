@@ -38,6 +38,7 @@ Văn phong chỉ áp lên chữ thường của tác giả. Kịch bản là tà
 3. **Quét hình thức** theo `references/quy-tac-chung.md`: gạch dài, ba chấm, ngoặc cong, emoji, số kiểu Việt.
 4. **Quét dùng từ** theo `references/loi-dung-tu.md`: thiếu bổ ngữ kết quả, cặp liên từ thiếu vế, thừa "của", câu trợ lý còn sót.
 5. **Soát từ vựng khóa** theo `references/tu-vung-khoa.md`.
+5b. **Tra glossary** `references/glossary.md` (cách nói tự nhiên do người phụ trách khóa duyệt). Glossary thắng khi mâu thuẫn với file khác.
 6. **Đọc to.** Chỗ nào nghe như đọc biểu mẫu thì sửa. Chỉ ghi file khi nghe ra một người thật đang nói.
 
 Liều lượng: hư từ tình thái, nhiệt độ, chi tiết lẻ là gia vị. Mỗi bài một hai chỗ. Rắc nhiều thành giả giọng.
@@ -46,6 +47,7 @@ Liều lượng: hư từ tình thái, nhiệt độ, chi tiết lẻ là gia v�
 
 1. Xác định thể loại và vùng không đụng của đoạn đang đọc.
 2. Quét hình thức bằng regex ở `references/quy-tac-chung.md` (đọc-only).
+2b. Quét cột "Không dùng" của `references/glossary.md`; mỗi chỗ trúng báo kèm câu thay ở cột "Nên dùng".
 3. Đọc lượt hai: luật ma sát, lỗi dùng từ, từ vựng khóa.
 4. Chỉ báo chỗ **có lỗi thật**; câu đã tự nhiên thì để yên. Không đề xuất viết lại cả đoạn chỉ vì "chưa hay".
 5. Mỗi lỗi: vị trí, trích nguyên văn ngắn, luật vi phạm (tên hoặc mã `V…`/`T…`), câu thay đề xuất. Gộp theo luật, tối đa 3 ví dụ mỗi luật.
@@ -58,3 +60,4 @@ Liều lượng: hư từ tình thái, nhiệt độ, chi tiết lẻ là gia v�
 - `references/loi-dung-tu.md`: lỗi dùng từ và cấu trúc (từ V1-V25, T1-T6).
 - `references/sac-thai-mci.md`: hai sắc thái và mẫu.
 - `references/tu-vung-khoa.md`: thuật ngữ giữ nguyên, từ nên tránh.
+- `references/glossary.md`: bảng "không dùng → nên dùng", người phụ trách khóa cập nhật; đọc đầu tiên.

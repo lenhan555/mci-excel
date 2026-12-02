@@ -1,0 +1,1 @@
+Bước hai, sheet Brief. Tạo sheet mới bằng Shift F11, đổi tên bằng Alt H O R. Dán người xem, tần suất refresh và quyết định mà dashboard hỗ trợ, rồi bốn câu hỏi, mỗi câu đủ chỉ số, chiều, thời gian và mốc so sánh, và mục dữ liệu chưa trả lời được.

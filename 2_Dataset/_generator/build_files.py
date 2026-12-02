@@ -200,7 +200,11 @@ for reg in ["Bắc", "Trung", "Nam"]:
 ws.cell(row=r, column=2, value="TỔNG CỘNG").font = Font(name=F, bold=True, color="C00000")
 ws.cell(row=r, column=9, value=int(clean.Quantity.sum())).font = Font(name=F, bold=True, color="C00000")
 set_widths(ws, [12, 15, 7, 12, 10, 11, 11, 40, 8, 11])
-dirty_path = f"{B1_DIR}/B1_MCI_Mart_Q1_2025_Dirty.xlsx"
+# slide 27/30: Validation List lấy nguồn từ sheet Store
+ws_st = wb.create_sheet("Store")
+write_table(ws_st, stores, "tblStore", formats={"Open_Date": DATE_FMT})
+set_widths(ws_st, [11, 24, 13, 9, 11, 12])
+dirty_path =f"{B1_DIR}/B1_MCI_Mart_Q1_2025_Dirty.xlsx"
 wb.save(dirty_path)
 
 # =====================================================================

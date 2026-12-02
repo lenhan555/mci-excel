@@ -24,6 +24,7 @@ from openpyxl.worksheet.table import Table, TableStyleInfo
 
 for s_ in (sys.stdout, sys.stderr):
     if hasattr(s_, "reconfigure"): s_.reconfigure(encoding="utf-8", errors="replace")
+from guide_table import guide_table
 from b6_data import ROOT, s, store, daily
 
 DEMO = f"{ROOT}/1_Sessions/B6_Dashboard/Demo"
@@ -38,6 +39,7 @@ BOLD = Font(name=F, size=10, bold=True)
 INPUT = Font(name=F, size=10, color="0000FF")
 NOTE = Font(name=F, size=10, italic=True, color="585858")
 NUM, PCT, DATE = "#,##0", "0.0%", "dd/mm/yyyy"
+TODO_FILL = PatternFill("solid", fgColor="E2EFDA")   # ô để trống cho học viên tự viết công thức trong buổi (CLAUDE.md)
 RAINBOW = ["FF0000", "FF8000", "FFFF00", "80FF00", "00FFFF", "0000FF", "8000FF", "FF00FF", "00FF80", "FF0080", "808000", "008080"]
 
 
@@ -56,28 +58,38 @@ def put(ws, ref, v, font=BODY, fmt=None):
     if fmt: ws[ref].number_format = fmt
 
 
-def guide(ws, title, steps):
-    ws["A1"] = title; ws["A1"].font = TITLE
-    header(ws, 3, ["Slide", "Thao tác", "Kết quả mong đợi"])
-    for i, st in enumerate(steps, start=4):
-        for j, v in enumerate(st, start=1):
-            c = ws.cell(row=i, column=j, value=v); c.font = BODY
-            c.alignment = Alignment(wrap_text=True, vertical="top")
-    widths(ws, [8, 80, 55])
-
-
 # Câu chỉ dành cho giảng viên → viết lại thành bước làm của người học (bản _HocVien)
-HV_REPLACE = []
+HV_REPLACE = [
+    ("Chiếu 5 giây rồi che màn hình; mỗi người ghi:", "Nhìn 5 giây rồi che màn hình, ghi lại:"),
+    ("Sau đó chiếu lại và liệt kê vấn đề.", "Sau đó nhìn lại và liệt kê vấn đề."),
+    ("giảng viên tạo trước lớp", "bạn tự tạo"),
+]
 
 
-def save_both(wb, name, work_sheet):
-    """Bản giảng viên: mở ra ở sheet làm việc, Huong_dan để cuối. Bản _HocVien: Huong_dan đứng đầu, tiêu đề VÍ DỤ,
-    sheet Demo_* đổi thành Vi_du_*, không còn chữ dành cho giảng viên (kiểm bằng assert)."""
+def _rename(f, old):
+    for t in old: f = f.replace(f"'{t}'!", f"'Vi_du_{t[5:]}'!").replace(f"{t}!", f"Vi_du_{t[5:]}!")
+    return f
+
+
+def save_both(wb, name, work_sheet, blank=()):
+    """Bản giảng viên: đủ công thức, mở ra ở sheet làm việc, Huong_dan để cuối. Bản _HocVien: Huong_dan đứng đầu, tiêu đề VÍ DỤ,
+    sheet Demo_* đổi thành Vi_du_*, không còn chữ dành cho giảng viên (kiểm bằng assert).
+    blank = [(sheet Demo_*, "G3:G5"), ...]: vùng công thức để trống (nền xanh nhạt) ở bản _HocVien, học viên tự viết trong lớp."""
     g = wb["Huong_dan"]
     wb.move_sheet(g, offset=len(wb.sheetnames) - 1 - wb.sheetnames.index("Huong_dan"))
     wb.active = wb.sheetnames.index(work_sheet)
     for w in wb.worksheets: w.sheet_view.tabSelected = w.title == work_sheet
+    if blank:
+        g["A2"] = "Bản giảng viên: công thức đã có sẵn để chiếu kết quả. Khi làm mẫu, xóa vùng ô cần viết rồi gõ lại theo cột Yêu cầu."
+        g["A2"].font = NOTE
     wb.save(f"{DEMO}/{name}.xlsx")
+    for sh, rng in blank:
+        for row in wb[sh][rng]:
+            for c in row:
+                assert isinstance(c.value, str) and c.value.startswith("="), (name, sh, c.coordinate, c.value)
+                c.value = None; c.fill = TODO_FILL
+    if blank:
+        g["A2"] = "Các ô nền xanh nhạt đang để trống: bạn tự viết công thức vào đó trong buổi học, theo các bước bên dưới."
     g["A1"] = g["A1"].value.replace("DEMO B6", "VÍ DỤ B6")
     for row in g.iter_rows(min_row=4):
         for c in row:
@@ -85,6 +97,17 @@ def save_both(wb, name, work_sheet):
                 for a, b in HV_REPLACE: c.value = c.value.replace(a, b)
                 for w in wb.worksheets:
                     if w.title.startswith("Demo_"): c.value = c.value.replace(w.title, "Vi_du_" + w.title[5:])
+    old = [w.title for w in wb.worksheets if w.title.startswith("Demo_")]
+    fix = lambda s: s if not isinstance(s, str) else _rename(s, old)
+    for w in wb.worksheets:      # công thức và chart trỏ sheet cũ phải đổi theo, nếu không ra #REF!
+        for row in w.iter_rows():
+            for c in row:
+                if isinstance(c.value, str) and c.value.startswith("="): c.value = fix(c.value)
+        for ch in w._charts:
+            for s in ch.series:
+                for o in (s.tx and s.tx.strRef, s.cat and (s.cat.numRef or s.cat.strRef), s.val and s.val.numRef,
+                          s.xVal and (s.xVal.numRef or s.xVal.strRef), s.yVal and s.yVal.numRef):
+                    if o is not None and o.f: o.f = fix(o.f)
     for w in wb.worksheets:
         if w.title.startswith("Demo_"): w.title = "Vi_du_" + w.title[5:]
     wb.move_sheet(g, offset=-wb.sheetnames.index("Huong_dan"))
@@ -154,7 +177,7 @@ def place(chart, anchor, title, w=11, h=6.5):
 
 
 ws["A1"] = "DASHBOARD BÁN HÀNG MCI MART"; ws["A1"].font = Font(name=F, size=20, bold=True, color="FF0000")
-ws["A2"] = "(ví dụ xấu — đừng làm theo)"; ws["A2"].font = NOTE
+ws["A2"] = "(ví dụ xấu, đừng làm theo)"; ws["A2"].font = NOTE
 # 1 Pie 3D ngành (6 phần)
 c = PieChart3D(); c.add_data(Reference(dl, min_col=2, min_row=3, max_row=9), titles_from_data=True); c.set_categories(ref(dl, 1, 4, 9))
 place(c, "A4", "Ngành")
@@ -217,13 +240,20 @@ for k, (mn, ttl, anc) in enumerate([(236_000_000, "Trục bắt đầu từ 236.
     ty.add_chart(c, anc)
 
 g = wb.create_sheet("Huong_dan")
-guide(g, "DEMO B6 — DASHBOARD XẤU (slide 2, 8, 9)", [
-    (8, "Mở sheet Dashboard_Xau. Chiếu 5 giây rồi che màn hình; mỗi người ghi: KPI chính là gì · đạt hay chưa đạt target · nên nhìn đâu tiếp. Sau đó chiếu lại và liệt kê vấn đề.",
-     "Không ai nói được đạt hay chưa (không có target). Đếm được ≥ 6 vấn đề: 12 chart; pie 3D; pie 6 phần (Sữa 1,8%); trục Y cắt khúc ở hai chart cột; màu cầu vồng; không có KPI, thứ bậc, slicer; tiêu đề chart là nhãn chung chung."),
-    (8, "Mở sheet Du_lieu, đối chiếu số trên pie ngành với dữ liệu.",
-     f"Tỷ trọng ngành T1–T4/2025 trong pie: " + " · ".join(f"{c} {cat[c][0] / ytd * 100:.1f}%".replace(".", ",") for c in CATS) + "; tổng " + f"{ytd:,}".replace(",", ".") + "."),
-    (9, "Mở sheet Demo_TrucY, xem hai biểu đồ cột cạnh nhau (cùng dữ liệu T3 và T4/2024).",
-     f"Chênh lệch thật {(rev24[4] / rev24[3] - 1) * 100:.2f}%".replace(".", ",") + f" (ô E4). Trục từ 236.000.000: cột T4 cao gấp {(rev24[4] - 236_000_000) / (rev24[3] - 236_000_000):.2f} lần cột T3 (ô E5)".replace(".", ",") + "; trục từ 0: gấp 1,01 lần (ô E6)."),
+guide_table(g, "DEMO B6: DASHBOARD XẤU (slide 2, 8, 9)", [
+    ("Đọc dashboard xấu (slide 8)", [
+        ("Nhìn 5 giây", "Mở sheet Dashboard_Xau. Chiếu 5 giây rồi che màn hình; mỗi người ghi: KPI chính là gì · đạt hay chưa đạt target · nên nhìn đâu tiếp. Sau đó chiếu lại và liệt kê vấn đề.",
+         "Không ai nói được đạt hay chưa (không có target). Đếm được ≥ 6 vấn đề: 12 chart; pie 3D; pie 6 phần (Sữa 1,8%); trục Y cắt khúc ở hai chart cột; màu cầu vồng; không có KPI, thứ bậc, slicer; tiêu đề chart là nhãn chung chung.",
+         "Danh sách của bạn có ít nhất 6 vấn đề; thử xem bạn đã ghi được KPI chính và trạng thái đạt/chưa đạt chưa."),
+        ("Đối chiếu pie với dữ liệu", "Mở sheet Du_lieu, đối chiếu số trên pie ngành với dữ liệu.",
+         f"Tỷ trọng ngành T1–T4/2025 trong pie: " + " · ".join(f"{c} {cat[c][0] / ytd * 100:.1f}%".replace(".", ",") for c in CATS) + "; tổng " + f"{ytd:,}".replace(",", ".") + ".",
+         f"Cộng các ngành trong Du_lieu ra {ytd:,}".replace(",", ".") + ", các tỷ trọng cộng lại 100%."),
+    ]),
+    ("Trục Y cắt khúc (slide 9)", [
+        ("So hai trục Y", "Mở sheet Demo_TrucY, xem hai biểu đồ cột cạnh nhau (cùng dữ liệu T3 và T4/2024).",
+         f"Chênh lệch thật {(rev24[4] / rev24[3] - 1) * 100:.2f}%".replace(".", ",") + f" (ô E4). Trục từ 236.000.000: cột T4 cao gấp " + f"{(rev24[4] - 236_000_000) / (rev24[3] - 236_000_000):.2f}".replace(".", ",") + " lần cột T3 (ô E5); trục từ 0: gấp 1,01 lần (ô E6).",
+         "Hai biểu đồ cùng số liệu nhưng nhìn khác hẳn; đọc E4:E6 để thấy chênh lệch thật rất nhỏ."),
+    ]),
 ])
 save_both(wb, "B6_Demo_DashboardXau", "Dashboard_Xau")
 
@@ -304,19 +334,32 @@ put(mp, "D3", "Nếu Filled Map không nhận tên (cần Internet): vẽ Bar th
 widths(mp, [16, 18, 3, 60])
 
 g = wb.create_sheet("Huong_dan")
-guide(g, "DEMO B6 — CHART LÕI (slide 11–14)", [
-    (12, "Sheet Demo_Combo: chọn A3:C9 → Insert → Recommended Charts → All Charts → Combo. Doanh thu: Clustered Column; Gross Margin %: Line, tích Secondary Axis → OK. Cho trục phụ bắt đầu từ 0%.",
-     "Cột doanh thu (trục trái) + đường GM% (trục phải). Thực phẩm khô: cột lớn thứ ba (222.348.000) nhưng GM thấp nhất 21,6%; Bánh kẹo 426.916.000 và GM 39,4%. Ô C12 (GM toàn chuỗi T1–T4) kiểm bằng SUMPRODUCT."),
-    (13, "Sheet Demo_Waterfall: chọn A3:B17 → Insert → Waterfall. Chuột phải cột Target → Set as Total; cột Actual T3 → Set as Total.",
-     "Target 285.000.000 → 12 bước cửa hàng → Actual 269.608.000 (ô B17). Tổng chênh lệch −15.392.000 (E4); B17 − E5 = 0 (E6). ST12 −11.749.000, ST07 −10.461.000, ST08 +10.733.000; ST07 chiếm 68% khoản hụt (E7)."),
-    (14, "Sheet Demo_Phan_phoi: chọn cột B (từ B2) → Insert → Histogram. Chuột phải trục ngang → Format Axis → Bin width 100000. Đọc khối D1:E9.",
-     "3.144 đơn; trung bình 299.445; trung vị 198.000; Q1 89.000; Q3 412.000; ngưỡng 896.500; 138 đơn vượt; SKEW ≈ 1,77. Cột cao nhất ở nhóm 0–100.000 (905 đơn), đuôi phải kéo dài tới hơn 2 triệu."),
-    (14, "Sheet Demo_Scatter: chọn B3:C15 → Insert → Scatter. Add Trendline → Display R-squared. Đọc ô G3:G5 và B18:C19.",
-     "r = 0,78 (G3), R² = 0,61 (G4); bỏ ST12 thì r = 0,90 (G5). Hà Nội + TP.HCM: tuổi TB 4,3 năm, doanh thu TB 137.519.200; các thành phố còn lại: 2,7 năm, 78.689.000 → thành phố lớn là yếu tố thứ ba."),
-    (13, "Sheet Demo_Map: chọn A3:B12 → Insert → Maps → Filled Map (cần Internet).",
-     "TP.HCM 108.885.000 đứng đầu, tiếp theo Hà Nội 62.411.000; tổng B13 = 296.965.000 (= doanh thu tháng 4). Không nhận được tên thì vẽ Bar theo thành phố."),
+guide_table(g, "DEMO B6: CHART LÕI (slide 11–14)", [
+    ("Combo 2 trục (slide 12)", [
+        ("Vẽ combo doanh thu và GM%", "Sheet Demo_Combo: chọn A3:C9 → Insert → Recommended Charts → All Charts → Combo. Doanh thu: Clustered Column; Gross Margin %: Line, tích Secondary Axis → OK. Cho trục phụ bắt đầu từ 0%.",
+         "Cột doanh thu (trục trái) + đường GM% (trục phải). Thực phẩm khô: cột lớn thứ ba (222.348.000) nhưng GM thấp nhất 21,6%; Bánh kẹo 426.916.000 và GM 39,4%. Ô C12 (GM toàn chuỗi T1–T4) kiểm bằng SUMPRODUCT.",
+         "Ô C12 nằm giữa giá trị nhỏ nhất và lớn nhất của cột GM%; đường GM% dùng trục bên phải."),
+    ]),
+    ("Waterfall (slide 13)", [
+        ("Vẽ Waterfall Target → Actual", "Sheet Demo_Waterfall: chọn A3:B17 → Insert → Waterfall. Chuột phải cột Target → Set as Total; cột Actual T3 → Set as Total.",
+         "Target 285.000.000 → 12 bước cửa hàng → Actual 269.608.000 (ô B17). Tổng chênh lệch −15.392.000 (E4); B17 − E5 = 0 (E6). ST12 −11.749.000, ST07 −10.461.000, ST08 +10.733.000; ST07 chiếm 68% khoản hụt (E7).",
+         "Ô E6 = 0; hai cột Target và Actual chạm trục dưới, các bước giữa lơ lửng."),
+    ]),
+    ("Filled Map (slide 13)", [
+        ("Bản đồ doanh thu theo thành phố", "Sheet Demo_Map: chọn A3:B12 → Insert → Maps → Filled Map (cần Internet).",
+         "TP.HCM 108.885.000 đứng đầu, tiếp theo Hà Nội 62.411.000; tổng B13 = 296.965.000 (= doanh thu tháng 4). Không nhận được tên thì vẽ Bar theo thành phố.",
+         "Ô B13 = 296.965.000; thành phố lớn nhất trên bản đồ là TP.HCM."),
+    ]),
+    ("Phân phối và Scatter (slide 14)", [
+        ("Histogram giá trị đơn", "Sheet Demo_Phan_phoi: chọn cột B (từ B2) → Insert → Histogram. Chuột phải trục ngang → Format Axis → Bin width 100000. Đọc khối D1:E9.",
+         "3.144 đơn; trung bình 299.445; trung vị 198.000; Q1 89.000; Q3 412.000; ngưỡng 896.500; 138 đơn vượt; SKEW ≈ 1,77. Nhóm đầu bắt đầu ở giá trị nhỏ nhất (10.000): [10.000; 110.000] cao nhất, 967 đơn, đuôi phải kéo dài tới hơn 2 triệu.",
+         "Trung bình (299.445) lớn hơn trung vị (198.000): đúng dạng lệch phải; cột đầu tiên cao nhất."),
+        ("Scatter và CORREL", "Sheet Demo_Scatter: chọn B3:C15 → Insert → Scatter. Add Trendline → Display R-squared. Gõ G3: =CORREL(B4:B15,C4:C15); G4: =G3^2; G5: =CORREL(B4:B14,C4:C14). Đọc B18:C19.",
+         "r = 0,78 (G3), R² = 0,61 (G4); bỏ ST12 thì r = 0,90 (G5). Hà Nội + TP.HCM: tuổi TB 4,3 năm, doanh thu TB 137.519.200; các thành phố còn lại: 2,7 năm, 78.689.000 → thành phố lớn là yếu tố thứ ba.",
+         "R² trên biểu đồ bằng G4 (0,61); G5 lớn hơn G3 vì bỏ điểm ST12."),
+    ]),
 ])
-save_both(wb, "B6_Demo_Chart", "Demo_Combo")
+save_both(wb, "B6_Demo_Chart", "Demo_Combo", blank=[("Demo_Scatter", "G3:G5")])
 
 # =====================================================================
 # 3. B6_Demo_DuBao.xlsx
@@ -366,17 +409,27 @@ put(es, "A8", "Cận trên 95%", BOLD); put(es, "B8", "=B4+B5", BODY, NUM)
 widths(es, [42, 18])
 
 g = wb.create_sheet("Huong_dan")
-guide(g, "DEMO B6 — DỰ BÁO NHẬP MÔN (slide 23–24)", [
-    (23, "Sheet Demo_Trendline: bảng tblNgay (Ngay, Doanh thu). Chọn bảng → Insert → Line chart. Chart Elements → Trendline → Linear; Format Trendline → Forecast Forward 30 periods; tích Display R-squared.",
-     "486 dòng, liên tục 01/01/2024–30/04/2025 (đủ 486 ngày). R² = 0,045; độ dốc ≈ +4.742 VNĐ/ngày (sheet Thong_ke, E18:E19). Dự báo ngày 487 (01/05/2025) ≈ 10,28 triệu (E20)."),
-    (23, "Sheet Thong_ke: đọc doanh thu trung bình theo thứ (D4:E10).",
-     "Thứ Hai 8.434.264 · Ba 8.643.886 · Tư 8.696.329 · Năm 8.816.072 · Sáu 8.722.935 · Bảy 10.067.797 · Chủ nhật 10.547.341. Chủ nhật hơn thứ Hai 25,1%; cuối tuần hơn ngày thường 19,0%."),
-    (24, "Chọn một ô trong tblNgay → Data → Forecast → Forecast Sheet → Options: Forecast End 30/05/2025; Confidence Interval 95%; Seasonality → Set Manually 7 → Create.",
-     "Sheet mới có cột Forecast, Lower Confidence Bound, Upper Confidence Bound và biểu đồ có răng cưa cuối tuần. Thử thêm lần Detect Automatically để so với Set Manually 7."),
-    (24, "Sheet Demo_ETS: đọc B3:B8 (hàm FORECAST.ETS, FORECAST.ETS.CONFINT, FORECAST.ETS.SEASONALITY).",
-     "B4 là điểm dự báo ngày 01/05/2025; B5 là nửa chiều rộng dải 95%; B6 là chu kỳ Excel tự phát hiện. Ghi lại các số này để so với thực tế."),
-    (24, "Kiểm chứng ngược: trong hộp Forecast Sheet, đặt Forecast Start = 01/04/2025 (trước ngày cuối dữ liệu), so đường Forecast với thực tế.",
-     "Thực tế tháng 4/2025 = 296.965.000 (trung bình 9.898.833 mỗi ngày). Ghi tổng 30 ngày dự báo để so sánh."),
+guide_table(g, "DEMO B6: DỰ BÁO NHẬP MÔN (slide 23–24)", [
+    ("Trendline (slide 23)", [
+        ("Line chart và Trendline", "Sheet Demo_Trendline: bảng tblNgay (Ngay, Doanh thu). Chọn bảng → Insert → Line chart. Chart Elements → Trendline → Linear; Format Trendline → Forecast Forward 30 periods; tích Display R-squared.",
+         "486 dòng, liên tục 01/01/2024–30/04/2025 (đủ 486 ngày). R² = 0,045; độ dốc ≈ +4.742 VNĐ/ngày (sheet Thong_ke, E18:E19). Dự báo ngày 487 (01/05/2025) ≈ 10,28 triệu (E20).",
+         "R² trên biểu đồ ≈ 0,045, trùng ô E19 của sheet Thong_ke: xu hướng tuyến tính giải thích rất ít."),
+        ("Doanh thu trung bình theo thứ", "Sheet Thong_ke: đọc doanh thu trung bình theo thứ (D4:E10).",
+         "Thứ Hai 8.434.264 · Ba 8.643.886 · Tư 8.696.329 · Năm 8.816.072 · Sáu 8.722.935 · Bảy 10.067.797 · Chủ nhật 10.547.341. Chủ nhật hơn thứ Hai 25,1%; cuối tuần hơn ngày thường 19,0%.",
+         "Thứ Bảy và Chủ nhật là hai số lớn nhất trong D4:E10; ô E13 và E14 ra 25,1% và 19,0%."),
+    ]),
+    ("Forecast Sheet và hàm ETS (slide 24)", [
+        ("Forecast Sheet", "Chọn một ô trong tblNgay → Data → Forecast → Forecast Sheet → Options: Forecast End 30/05/2025; Confidence Interval 95%; Seasonality → Set Manually 7 → Create.",
+         "Sheet mới có cột Forecast, Lower Confidence Bound, Upper Confidence Bound và biểu đồ có răng cưa cuối tuần. Thử thêm lần Detect Automatically để so với Set Manually 7.",
+         "Trong sheet mới, cột Lower luôn nhỏ hơn Forecast, cột Upper luôn lớn hơn."),
+        ("Hàm FORECAST.ETS", "Sheet Demo_ETS, ngày dự báo ở B3. Gõ B4: =FORECAST.ETS(B3,tblNgay[Doanh thu],tblNgay[Ngay],7); B5: =FORECAST.ETS.CONFINT(B3,tblNgay[Doanh thu],tblNgay[Ngay],0.95,7); "
+         "B6: =FORECAST.ETS.SEASONALITY(tblNgay[Doanh thu],tblNgay[Ngay]); B7: =B4-B5; B8: =B4+B5.",
+         "B4 là điểm dự báo ngày 01/05/2025; B5 là nửa chiều rộng dải 95%; B6 là chu kỳ Excel tự phát hiện. Ghi lại các số này để so với thực tế.",
+         "B7 < B4 < B8; B6 ra 7 nếu Excel nhận ra chu kỳ tuần."),
+        ("Kiểm chứng ngược", "Trong hộp Forecast Sheet, đặt Forecast Start = 01/04/2025 (trước ngày cuối dữ liệu), so đường Forecast với thực tế.",
+         "Thực tế tháng 4/2025 = 296.965.000 (trung bình 9.898.833 mỗi ngày). Ghi tổng 30 ngày dự báo để so sánh.",
+         "Tổng 30 ngày dự báo của bạn so với 296.965.000: chênh bao nhiêu phần trăm?"),
+    ]),
 ])
-save_both(wb, "B6_Demo_DuBao", "Demo_Trendline")
+save_both(wb, "B6_Demo_DuBao", "Demo_Trendline", blank=[("Demo_ETS", "B4:B8")])
 print("ok:", sorted(os.listdir(DEMO)))

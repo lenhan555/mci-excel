@@ -1,0 +1,1 @@
+Trong Power Query, mình chọn cột Order_Date, rồi mở Change Type và Using Locale. Bạn chọn kiểu Date và Vietnamese, Vietnam. Ngày hai tháng một năm hai nghìn không trăm hai mươi lăm phải được hiểu đúng là ngày hai tháng một. Với cột Unit_Price, chọn Whole Number và cùng locale Việt Nam. Giá trị đúng là mười chín nghìn đồng. Bạn dừng video, kiểm tra hai cột trước khi làm tiếp.

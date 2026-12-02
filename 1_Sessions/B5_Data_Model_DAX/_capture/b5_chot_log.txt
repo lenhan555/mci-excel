@@ -1,0 +1,6 @@
+START Wed 14/10/2026  0:06:09.94 
+PDF ok, so trang: 8
+EXIT_PDF=0 
+Đã dựng 1_Sessions\B5_Data_Model_DAX\Handout\B5_Infographic_TomTat.png
+EXIT_INFO=0 
+DONE 

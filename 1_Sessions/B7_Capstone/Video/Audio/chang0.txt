@@ -1,0 +1,1 @@
+Chặng không, kiểm nhanh mô hình. Mở sheet Kiem_tra_KhoiDau, cột Khớp phải là dấu tích ở cả mười lăm dòng. Số dòng Sales là một trăm mười nghìn không trăm hai mươi tám, tổng doanh thu năm tỷ bảy trăm ba mươi ba triệu năm trăm linh tám nghìn đồng. Dòng nào còn dấu x là chỉ thẳng vào quan hệ còn thiếu.

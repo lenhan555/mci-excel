@@ -1,0 +1,82 @@
+{
+ "marks": [
+  {
+   "id": "chang5_truoc",
+   "start": 1.0020384788513184,
+   "caps": [
+    {
+     "t": 1.0021693706512451,
+     "dur": 4,
+     "text": "Sheet Doi_soat: cột C đọc thẳng Data Model, sẽ đổi sau Refresh"
+    },
+    {
+     "t": 7.2856104373931885,
+     "dur": 4,
+     "text": "Bước 1: ghi số TRƯỚC Refresh vào cột D"
+    }
+   ],
+   "fast": [],
+   "end": 13.071725845336914
+  },
+  {
+   "id": "chang5_file",
+   "start": 13.071752548217773,
+   "caps": [
+    {
+     "t": 13.07187533378601,
+     "dur": 5,
+     "text": "Bước 2-3: thả Sales_2025-12.csv vào Du_lieu_Capstone/Sales (12 file thành 13)"
+    },
+    {
+     "t": 21.702582359313965,
+     "dur": 3,
+     "text": "Thư mục giờ có 13 file"
+    }
+   ],
+   "fast": [],
+   "end": 26.624746561050415
+  },
+  {
+   "id": "chang5_refresh",
+   "start": 26.624764680862427,
+   "caps": [
+    {
+     "t": 26.62487292289734,
+     "dur": 5,
+     "text": "Bước 4: Data → Refresh All. Không mở Power Query Editor, không sửa bước nào"
+    }
+   ],
+   "fast": [
+    [
+     30.757744550704956,
+     42.19852328300476
+    ]
+   ],
+   "end": 45.39449453353882
+  },
+  {
+   "id": "chang5_sau",
+   "start": 45.39449977874756,
+   "caps": [
+    {
+     "t": 45.39455604553223,
+     "dur": 5,
+     "text": "Sau Refresh: 116.127 dòng · 6.071.589.500 VNĐ"
+    },
+    {
+     "t": 51.98786401748657,
+     "dur": 4,
+     "text": "Bước 5: ghi số SAU Refresh vào cột E"
+    },
+    {
+     "t": 57.72117853164673,
+     "dur": 6,
+     "text": "Kiem_tra_KhoiDau: các dòng tổng không lọc tháng chuyển ✘, đúng như vậy vì đáp án là số trước tháng 12"
+    }
+   ],
+   "fast": [],
+   "end": 67.84424352645874
+  }
+ ],
+ "total": 68.31304788589478
+}

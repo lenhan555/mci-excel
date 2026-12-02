@@ -318,8 +318,8 @@ rich(d, [("File đề: ", {"bold": True}), (f"B4_BTVN_MCI_Mart_T4_2025.xlsx và 
                                          "Bo_sung: 1 file). Làm ngay trên file đề, nộp trước Buổi 5, tên file B4_BTVN_<HoTen>.xlsx. Sheet De_bai ghi đủ yêu cầu.", {})])
 rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/. Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678", {})])
 for s in ["From Folder thư mục Cua_hang → Combine & Transform; query Sales_T4. Store_Code tách từ tên file (mục 7).",
-          "Làm sạch: Using Locale cho ngày và giá, bỏ dòng \"Tổng cộng\", cột Revenue.",
-          "Kiểm tra mã sản phẩm bằng Merge Left Anti với sheet Product: ghi số dòng trước khi sửa, sau Trim, sau UPPERCASE Product_Code; rồi Remove Duplicates.",
+          "Làm sạch: Using Locale cho ngày và giá, bỏ dòng \"Tổng cộng\" (ghi số dòng trước và sau), cột Revenue.",
+          "Kiểm tra mã sản phẩm bằng Merge Left Anti với sheet Product: ghi số dòng trước khi sửa, sau Trim, sau UPPERCASE Product_Code; rồi Remove Duplicates (ghi số dòng trước và sau).",
           "Group By Store_Code (Reference của Sales_T4), so từng cửa hàng với sheet So_lieu_he_thong. Lệch ở đâu? Xử lý bằng thư mục Bo_sung, Refresh All đến khi khớp.",
           "Unpivot Target_2025, lọc tháng 4, Merge với bảng Group By → Pct_Dat = Doanh_thu / Target (query KetQua_T4).",
           "Load Sales_T4, KetQua_T4 ra sheet; các query khác Only Create Connection. Sheet Insight: lỗi đã sửa + 1 câu insight."]:

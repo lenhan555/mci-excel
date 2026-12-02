@@ -4,12 +4,11 @@
 - Chữ trên slide khai báo trong script này, khớp phần "Trên slide" của kịch bản.
 - Speaker notes lấy NGUYÊN VĂN từ kịch bản (Lời giảng, Ghi chú giảng viên), bỏ định dạng markdown,
   nên sửa lời giảng thì sửa Slide_Script_B5.md rồi chạy lại script này.
-- Quiz: shape đáp án tên "Answer …", lớp mờ "Dim …", hiện khi bấm (build_student_slides.py sẽ xóa ở bản _HocVien).
+- Quiz: shape đáp án tên "Answer …", lớp mờ "Dim …", hiện khi bấm.
 - Ảnh chụp thật lấy từ Materials/B5/Images (tên S<số slide>_…png, danh sách: _DANH_SACH_ANH.md); chưa có thì để khung [CHỤP].
 - Số liệu khớp build_b5_meta.json (build_b5_meta.py).
 
     python3 _generator/build_slides_b5.py     # cần python-pptx
-    python3 _generator/build_student_slides.py B5
 """
 import copy, os, re, sys
 for s_ in (sys.stdout, sys.stderr):
@@ -53,7 +52,7 @@ def _runs(p, parts, size, color, bold):
         text, f = part
         r = p.add_run(); r.text = text
         r.font.size = Pt(f.get("size", size)); r.font.bold = f.get("b", bold)
-        r.font.color.rgb = rgb(f.get("color", color)); r.font.name = "Arial"
+        r.font.color.rgb = rgb(f.get("color", color)); r.font.name = f.get("font", "Arial")
         if f.get("i"): r.font.italic = True
 
 def tb(s, x, y, w, h, paras, size=18, color=INK, bold=False, anchor="t", align=None, name="TextBox", bullet=False, space=6):
@@ -66,11 +65,23 @@ def tb(s, x, y, w, h, paras, size=18, color=INK, bold=False, anchor="t", align=N
     for i, para in enumerate(paras):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         if align: p.alignment = {"l": PP_ALIGN.LEFT, "ctr": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align]
-        if i: p.space_before = Pt(space)
+        opt = {}
+        if isinstance(para, tuple) and isinstance(para[1], dict) and isinstance(para[0], list): para, opt = para
+        if i: p.space_before = Pt(opt.get("space", space))
+        if opt.get("indent"): p._p.get_or_add_pPr().set("marL", str(int(Inches(opt["indent"]))))  # lùi dòng công thức
         if isinstance(para, str): para = [para]
         if bullet: para = [("•  ", {"color": NAVY, "b": True})] + list(para)
         _runs(p, para, size, color, bold)
     return sh
+
+def step(n, text):          # dòng bước: số thứ tự + câu hướng dẫn (CLAUDE.md, "Công thức trên slide")
+    return [(f"{n}. ", {"b": True, "color": NAVY}), text]
+
+def fxl(col=None, formula=None, text=None, size=13):  # dòng lùi vào: tên cột/measure (đậm) + công thức Consolas hoặc lời mô tả
+    runs = [(col + "  ", {"b": True, "color": NAVY})] if col else []
+    if formula: runs.append((formula, {"font": "Consolas", "color": RED, "size": size}))
+    if text: runs.append(text)
+    return (runs, {"space": 2, "indent": 0.3})
 
 def box(s, x, y, w, h, fill=None, line=None, lw=1, shape=MSO_SHAPE.RECTANGLE, radius=None, name="Box", alpha=None):
     sh = s.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h)); sh.name = name
@@ -325,8 +336,36 @@ def tbl_box(s, x, y, w, h, title, sub, fill=WHITE, line=NAVY, tcolor=NAVY, name=
        anchor="ctr", align="ctr", space=2)
 
 def numbered(s, x, y, w, h, items, size=16, space=12):
-    tb(s, x, y, w, h, [[(f"{k}. ", {"b": True, "color": NAVY}), t] if isinstance(t, str) else [(f"{k}. ", {"b": True, "color": NAVY})] + t
-                       for k, t in enumerate(items, 1)], size=size, space=space)
+    paras, k = [], 0
+    for t in items:
+        if isinstance(t, tuple): paras.append(t); continue      # dòng fxl(): không đánh số
+        k += 1
+        paras.append([(f"{k}. ", {"b": True, "color": NAVY}), t] if isinstance(t, str) else [(f"{k}. ", {"b": True, "color": NAVY})] + t)
+    tb(s, x, y, w, h, paras, size=size, space=space)
+
+
+# Dải dòng chảy [VẼ] ở chân slide (như build_slides_b4.py): chuỗi đối tượng của buổi, đậm vị trí đang học,
+# ô đã qua tô nhạt, ô sắp tới chỉ có viền.
+FLOW = ["6 bảng", "Nối Sales", "Nối Target", "Cột COGS", "Measure", "Filter context", "CALCULATE", "Target %", "YTD · YoY", "KPI dictionary", "Đối soát B2"]
+
+def flow(s, *active):
+    n, gap, y, h = len(FLOW), 0.06, 7.17, 0.26
+    w = (W - gap * (n - 1)) / n
+    last = max(active)
+    for k, label in enumerate(FLOW):
+        x = L + k * (w + gap)
+        if k in active:   fill, line, color, bold = NAVY, None, WHITE, True
+        elif k < last:    fill, line, color, bold = "E3ECF7", None, NAVY, False
+        else:             fill, line, color, bold = WHITE, HAIR, MUTED, False
+        sh = box(s, x, y, w, h, fill=fill, line=line, lw=0.75, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.3, name=f"Flow {k + 1} {label}")
+        tf = sh.text_frame; tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER; _runs(p, [label], 9, color, bold)
+
+F_TBL, F_REL, F_TGT, F_COGS, F_MEAS, F_CTX, F_CALC, F_TPCT, F_TIME, F_DICT, F_DOI = range(11)
+FLOW_AT = {5: [F_TBL], 6: [F_TBL], 7: [F_TBL], 8: [F_TBL], 10: [F_REL], 11: [F_REL], 12: [F_TGT],
+           15: [F_COGS], 16: [F_MEAS], 17: [F_MEAS], 19: [F_CTX], 20: [F_CTX], 22: [F_CALC], 23: [F_CALC],
+           24: [F_TPCT], 25: [F_TPCT], 27: [F_TIME], 28: [F_TIME], 30: [F_DICT], 31: [F_MEAS, F_DICT], 32: [F_DOI]}
 
 # 1 · Bìa
 s1 = prs.slides[0]
@@ -388,6 +427,7 @@ shot(s, 7.31, 3.65, 5.43, 2.05, "Diagram View: 6 hộp bảng, CHƯA có đườ
 tip(s, L, 5.8, 6.9, 0.95, "Không thấy Manage Data Model: bật add-in Power Pivot (File → Options → COM Add-ins).")
 tip(s, 8.75, 5.8, 3.99, 0.95, "Diagram View: kéo lookup bao quanh fact.", pro=True)
 footnote(s, "Ảnh: Demo/B5_Demo_Model.xlsx, Data → Manage Data Model (Data View, Diagram View)")
+flow(s, *FLOW_AT[5])
 notes(s, 5)
 
 # 6 · Normalization · Fact vs Lookup
@@ -403,6 +443,7 @@ for k, (t, n_, d_) in enumerate([("Product", "40", "sản phẩm"), ("Store", "1
     tbl_box(s, 6.97 + (k % 2) * 2.95, 2.7 + (k // 2) * 1.3, 2.82, 1.15, f"{t} · {n_}", d_, name=f"Lookup {t}")
 tip(s, L, 5.55, W, 1.0, "Bảng fact dài, có cột số (Quantity, Revenue). Bảng lookup ngắn, chủ yếu là chữ. Target là fact: nó ghi một con số kế hoạch, nhưng không có cột sản phẩm.")
 footnote(s, "Số dòng: Data Model của file khởi đầu (Power Pivot → Data View)")
+flow(s, *FLOW_AT[6])
 notes(s, 6)
 
 # 7 · Primary key · Foreign key
@@ -417,6 +458,7 @@ table(s, L, 1.55, [2.2, 3.4, 5.47], [
 stat(s, L, 4.55, 5.43, 1.35, "Khóa chính phải DUY NHẤT", "P021 (B2) · P015 (B4)", "trùng thì không tạo được quan hệ", vsize=22, vcolor=BAD_TXT)
 stat(s, 7.31, 4.55, 5.43, 1.35, "Khóa ngoại không có trong lookup", "0 dòng", "đã kiểm bằng Left Anti ở B4", vsize=26, vcolor=GOOD)
 tip(s, L, 6.0, W, 0.75, "Ngay_Dau_Thang (B4 thêm vào Target) là cái móc để Target nối vào Calendar.")
+flow(s, *FLOW_AT[7])
 notes(s, 7)
 
 # 8 · Relationships vs Merged tables
@@ -429,6 +471,7 @@ stat(s, L, 4.1, 5.43, 1.6, "Merge Product, Store, Customer vào Sales", "453.705
 stat(s, 7.31, 4.1, 5.43, 1.6, "Giữ lookup riêng + relationship", "9.220 ô", "Product 40×4 · Store 12×5 · Customer 1.500×6", vsize=30, vcolor=GOOD)
 tip(s, L, 5.9, W, 0.8, "Star schema: fact ở giữa, lookup xung quanh, mình dựng nó ở Phần 2.")
 footnote(s, "Số ô tính từ Data Model của file khởi đầu (build_b5_meta.json)")
+flow(s, *FLOW_AT[8])
 notes(s, 8)
 
 # 9 · Chia phần 2
@@ -446,6 +489,7 @@ shot(s, L, 3.6, 4.6, 2.15, "Create Relationship: Sales / Order_Date ↔ Calendar
 shot(s, 6.47, 3.6, 6.27, 2.15, "Diagram View: Sales ở giữa, 4 đường nối có ký hiệu 1 (lookup) và * (Sales)", "Sau khi tạo 4 relationship của Sales", "S10b_diagram_sales.png")
 tip(s, L, 5.85, W, 0.9, "Hai cột phải CÙNG KIỂU dữ liệu (Order_Date và Date đều là Date nhờ Using Locale ở B4). Báo trùng giá trị = khóa lookup bị trùng → Remove Duplicates trong Power Query.")
 footnote(s, "Ảnh: Demo/B5_Demo_Model.xlsx, Power Pivot → Diagram View; Design → Create Relationship")
+flow(s, *FLOW_AT[10])
 notes(s, 10)
 
 # 11 · Cardinality · Filter direction
@@ -458,11 +502,13 @@ tb(s, L + 2.3, 2.85, 0.5, 0.4, [[("1", {"b": True, "color": NAVY, "size": 20})]]
 tb(s, L + 2.3, 3.85, 0.5, 0.4, [[("*", {"b": True, "color": NAVY, "size": 24})]], name="Card many")
 tb(s, 6.0, 1.7, 6.74, 4.2, [
     [("Cardinality: ", {"b": True, "color": RED}), "mức độ duy nhất của khóa ở hai đầu, 1 (lookup, duy nhất) – * (fact, lặp lại). Data Model chỉ nhận 1-1 và 1-*; khóa trùng ở cả hai đầu (nhiều–nhiều) không tạo được."],
+    "(1 dòng bảng này khớp bao nhiêu dòng ở bảng kia)",
     [("Filter direction: ", {"b": True, "color": RED}), "bộ lọc chảy TỪ LOOKUP XUỐNG FACT. Chọn Region = Nam ở Store → Sales chỉ còn dòng của cửa hàng miền Nam. Chiều ngược lại không có."],
     [("Quy tắc vàng: ", {"b": True, "color": NAVY}), "không bao giờ nối thẳng hai bảng fact. Sales và Target gặp nhau qua lookup chung."],
 ], size=16, space=14)
 tip(s, L, 5.9, W, 0.8, "Bộ lọc chảy như nước, từ trên xuống: lookup ở trên, fact ở dưới.")
 footnote(s, "Sơ đồ khái niệm: bộ lọc từ Store chảy xuống Sales qua relationship Store_Code")
+flow(s, *FLOW_AT[11])
 notes(s, 11)
 
 # 12 · Fact thứ hai: Target
@@ -474,6 +520,7 @@ stat(s, 10.32, 2.8, 2.42, 1.35, "Chưa nối · mọi ngành", "3.665 tr", "= ta
 stat(s, 10.32, 4.3, 2.42, 1.35, "Đã nối · theo miền", "1.227 · 1.685 · 753", "triệu (Bắc · Nam · Trung)", vsize=16, vcolor=GOOD)
 tip(s, L, 5.8, W, 0.95, "Cùng một con số ở MỌI dòng = trường ở Rows không lọc được bảng của trường ở Values. Kiểm tra Diagram View. Target không có cột sản phẩm: ngành hàng lặp lại là ĐÚNG.")
 footnote(s, "Ảnh: Demo/B5_Demo_Model.xlsx, sheet PV_Grain (Insert → PivotTable → From Data Model); Power Pivot → Diagram View")
+flow(s, *FLOW_AT[12])
 notes(s, 12)
 
 # 13 · Nghỉ
@@ -494,6 +541,7 @@ shot(s, L, 3.95, 6.9, 1.85, "Data View bảng Sales: cột COGS ở cuối, than
 tip(s, 8.75, 3.95, 3.99, 1.85, "Không có địa chỉ ô kiểu A1: công thức viết theo tên cột, áp cho cả cột. Đổi tên: double-click tiêu đề.")
 tip(s, L, 5.9, W, 0.8, "RELATED chỉ chạy khi ĐÃ CÓ relationship, và đi từ fact sang lookup (phía \"nhiều\" sang phía \"một\").", pro=True)
 footnote(s, "Ảnh: Demo/B5_Demo_DAX.xlsx, Power Pivot → Data View, bảng Sales, cột COGS")
+flow(s, *FLOW_AT[15])
 notes(s, 15)
 
 # 16 · Vì sao KPI tỷ lệ phải là measure
@@ -512,25 +560,30 @@ stat(s, L + 4.7, 4.6, 2.2, 1.4, "Đúng (B2, ô E30)", "34,18%", "tổng LN ÷ t
 shot(s, 8.75, 2.15, 3.99, 3.85, "Pivot PV_Loc lọc Nam = 2025, Quy = 1: Average of GM_Dong 33,77% và Sum of GM_Dong", "Sheet PV_Loc", "S16_gm_dong.png")
 tip(s, L, 6.03, W, 0.74, "Pivot đặt ở sheet PV_Loc, ô A3 (Existing Worksheet). File demo có sẵn sheet này; file B5_<HoTen>.xlsx: bấm dấu + cạnh tab sheet, đặt tên PV_Loc.")
 footnote(s, "Ảnh: Demo/B5_Demo_DAX.xlsx, sheet PV_Loc (cột GM_Dong thêm tạm, xóa sau demo). Đối chiếu: sheet KPI_SUMIFS, ô E30")
+flow(s, *FLOW_AT[16])
 notes(s, 16)
 
 # 17 · Implicit vs Explicit measure
 s = content("Implicit vs Explicit measure", R3)
-table(s, L, 1.55, [4.6, 6.47], [
-    ["Tên", "Mục đích"],
-    [[("Implicit measure", {"b": True, "color": RED})], "Tick cột số vào Values → \"Sum of …\" tự tạo: không tên, không định dạng, KHÔNG dùng lại được"],
-    [[("Power Pivot → Measures → New Measure…", {"b": True, "color": RED})], "Explicit measure: tự đặt tên, viết DAX, chọn định dạng; dùng lại trong measure khác và CUBEVALUE (B6)"],
-    [[("DIVIDE(tử, mẫu)", {"b": True, "color": RED})], "Phép chia an toàn: mẫu bằng 0 hoặc trống → ô trống thay vì lỗi"],
-], size=13, rowh=0.5)
-table(s, L, 3.65, [2.3, 4.6], [
+tb(s, L, 1.5, W, 0.35, [["Cả hai đều là measure. Khác nhau ở chỗ ", ("ai viết công thức", {"b": True}), ": Excel viết ngầm, hay mình viết ra và đặt tên."]], size=15)
+table(s, L, 1.9, [3.25, 4.05, 3.77], [
+    ["", "Implicit (ngầm)", "Explicit (tự viết)"],
+    ["Cách tạo", ["Tick cột số, kéo vào ", ("Values", {"b": True})], [("Power Pivot → Measures → New Measure…", {"b": True, "color": RED})]],
+    ["Tên", "Excel đặt, ví dụ \"Sum of Revenue\"", ["Mình đặt, ví dụ ", ("Total Revenue", {"font": "Consolas"})]],
+    ["Định dạng", "Phải chỉnh riêng, không gắn với một công thức có tên", "Chọn một lần ngay trong measure"],
+    ["Dùng lại trong công thức khác", "Không", "Có: trong measure khác, CUBEVALUE (B6)"],
+], size=13, rowh=0.38, bold_first=True, name="Compare")
+table(s, L, 4.12, [2.3, 4.6], [
     ["Measure (bảng Sales)", "DAX"],
     ["Total Revenue", "SUM(Sales[Revenue])"],
     ["Total COGS", "SUM(Sales[COGS])"],
     ["Gross Margin %", "DIVIDE([Total Revenue] - [Total COGS], [Total Revenue])"],
-], size=12, rowh=0.42, bold_first=True, name="Measures")
-shot(s, 8.75, 3.65, 3.99, 2.1, "Hộp Measure: Gross Margin %, Formula, Check formula, Category Number, Format Percentage", "Power Pivot → Measures → New Measure", "S17_measure_dialog.png")
+], size=12, rowh=0.36, bold_first=True, name="Measures")
+tb(s, L, 5.6, 6.9, 0.28, [[("DIVIDE(tử, mẫu)", {"b": True, "color": RED}), ": mẫu bằng 0 hoặc trống → ô trống thay vì lỗi"]], size=13)
+shot(s, 8.75, 4.12, 3.99, 1.72, "Hộp Measure: Gross Margin %, Formula, Check formula, Category Number, Format Percentage", "Power Pivot → Measures → New Measure", "S17_measure_dialog.png")
 tip(s, L, 5.9, W, 0.8, "Cột luôn kèm tên bảng: Sales[Revenue]. Measure ghi trần: [Total Revenue]. Quý 1/2025: 941.454.000 · 619.663.000 · 34,2%.")
 footnote(s, "Ảnh: Demo/B5_Demo_DAX.xlsx, Power Pivot → Measures → New Measure (Gross Margin %)")
+flow(s, *FLOW_AT[17])
 notes(s, 17)
 
 # 18 · Chia phần 4
@@ -550,6 +603,7 @@ table(s, L, 3.2, [1.3, 3.8], [["Buổi", "Cùng một ý"], ["B2", "tiêu chí S
 numbered(s, L, 5.05, 5.1, 1.6, ["Đọc tọa độ ô: hàng, cột, Filters, Slicer", "Bộ lọc chảy theo relationship, lookup → Sales", "Tính công thức trên các dòng còn lại"], size=14, space=4)
 shot(s, 6.97, 3.2, 5.77, 3.45, "Pivot Rows Region · Columns Thang · Filters Nam = 2025, Quy = 1 · Values Total Revenue; ô Bắc × 3 = 90.210.000 đang chọn", "Sheet PV_Loc", "S19_pivot_mien_thang.png")
 footnote(s, "Ảnh: bản sao Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_Loc (trên lớp: Demo/B5_Demo_DAX.xlsx). Đối chiếu: sheet KPI_SUMIFS, ô D6 và E9")
+flow(s, *FLOW_AT[19])
 notes(s, 19)
 
 # 20 · Lookup vs fact · Hide from Client Tools
@@ -560,6 +614,7 @@ card(s, 8.75, 2.7, 3.99, 2.85, "Quy tắc", ["Rows, Columns, Filters, Slicer: l�
                                           [("Sales[Thang] ", {"b": True}), "chỉ lọc được Sales, không chảy sang Target."]], size=14, name="Rule card")
 tip(s, L, 5.7, W, 1.0, "Ẩn: Sales[Nam], [Thang], [Order_Date], [Store_Code], [Product_Code], [Customer_ID] · Target[Store_Code], [Thang], [Ngay_Dau_Thang]. Cột ẩn chuyển màu xám trong Data View.")
 footnote(s, "Ảnh: bản sao Demo/B5_Demo_DAX.xlsx, sheet PV_Lookup_vs_Fact (tạo trong demo)")
+flow(s, *FLOW_AT[20])
 notes(s, 20)
 
 # 21 · Chia phần 5
@@ -573,6 +628,7 @@ shot(s, L, 3.45, 6.9, 2.3, "PV_Loc (Q1/2025): Rows Region; Total Revenue và Rev
 stat(s, 8.75, 3.45, 3.99, 2.3, "Revenue Mien Nam ở dòng Bắc, Trung, Nam", "427.663.000", "Region bị thay bằng Nam; bộ lọc Quý 1 vẫn giữ", vsize=26)
 tip(s, L, 5.9, W, 0.8, "Demo xong, xóa measure này: Power Pivot → Measures → Manage Measures → Delete.")
 footnote(s, "Ảnh: bản sao Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_Loc (trên lớp: Demo/B5_Demo_DAX.xlsx)")
+flow(s, *FLOW_AT[22])
 notes(s, 22)
 
 # 23 · ALL → % of Total
@@ -588,6 +644,7 @@ for k, (r_, v_) in enumerate([("Bắc", "34,4%"), ("Nam", "45,4%"), ("Trung", "2
     stat(s, 8.75 + k * 1.36, 4.1, 1.28, 1.65, r_, v_, vsize=18, name=f"Share {r_}")
 tip(s, L, 5.9, W, 0.8, "Đúng Pct_Share của Buổi 1. B1 khóa mẫu số bằng $B$5; DAX khóa bằng ALL. ALL(Store) bỏ lọc miền, cửa hàng, loại cửa hàng; bộ lọc Calendar vẫn giữ. Tỷ trọng theo ngành: ALL(Product).")
 footnote(s, "Ảnh: bản sao Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_Loc (trên lớp: Demo/B5_Demo_DAX.xlsx)")
+flow(s, *FLOW_AT[23])
 notes(s, 23)
 
 # 24 · Target measures
@@ -603,6 +660,7 @@ for k, (m_, v_, c_) in enumerate([("T1", "120,6%", GOOD), ("T2", "82,5%", BAD_TX
     stat(s, 8.75 + (k % 2) * 2.03, 3.5 + (k // 2) * 1.15, 1.96, 1.1, m_ + "/2025", v_, vsize=20, vcolor=c_, name=f"Month {m_}")
 tip(s, L, 5.9, W, 0.8, "Không có IF(ISBLANK…): Variance tháng 5 = −288.000.000, \"hụt 288 triệu\" chỉ vì chưa có dữ liệu. T1 + T2 gộp: 103,2% (lệch mùa Tết). Dòng Grand Total 33,8% = 4 tháng ÷ target cả năm: không đọc.")
 footnote(s, "Ảnh: bản sao Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_Target (trên lớp: Demo/B5_Demo_DAX.xlsx)")
+flow(s, *FLOW_AT[24])
 notes(s, 24)
 
 # 25 · Revenue vs Target % chỉ theo chiều Target có
@@ -616,6 +674,7 @@ stat(s, 10.57, 1.6, 2.17, 2.0, "ST07 · T3/2025", "44,9%", "8.539.000 / 19.000.0
 stat(s, 10.57, 3.75, 2.17, 2.0, "ST07 · T4/2025", "97,4%", "hồi phục sau cải tạo", vsize=24, vcolor=GOOD)
 tip(s, L, 5.9, W, 0.8, "KPI dictionary ghi rõ: Revenue vs Target % lọc theo store, region, month, KHÔNG theo product/category.")
 footnote(s, "Ảnh: bản sao Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_Target_CuaHang (trên lớp: sheet PV_Target, Demo/B5_Demo_DAX.xlsx)")
+flow(s, *FLOW_AT[25])
 notes(s, 25)
 
 # 26 · Chia phần 6
@@ -640,6 +699,7 @@ shot(s, 8.75, 3.6, 3.99, 2.0, "PV_YoY T1–T4/2025: Revenue, LY, YTD, YoY %; YTD
 tip(s, L, 5.75, 5.6, 1.0, "YoY T1 +42,8% · T2 −0,9% · T3 +13,7% · T4 +24,0%; YTD T4 +21,0%. Không chặn ô trống: T5 = −100%.")
 tip(s, 7.42, 5.75, 5.32, 1.0, "SAMEPERIODLASTYEAR cho cùng kết quả với DATEADD lùi 1 năm.", pro=True)
 footnote(s, "Ảnh: Demo/B5_Demo_DAX.xlsx (Design → Mark as Date Table); bản sao Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_YoY")
+flow(s, *FLOW_AT[27])
 notes(s, 27)
 
 # 28 · Like-for-like
@@ -649,8 +709,10 @@ stat(s, 8.75, 1.6, 3.99, 1.15, "ST12 khai trương 01/06/2024", "79.399.000", "T
 stat(s, 8.75, 2.8, 3.99, 1.15, "YTD T4 · cả chuỗi 12 cửa hàng", "+21,0%", "gồm cả ST12", vsize=24, vcolor=BAD_TXT)
 stat(s, 8.75, 4.0, 3.99, 1.15, "YTD T4 · like-for-like 11 cửa hàng", "+13,3%", "chỉ cửa hàng có đủ hai kỳ", vsize=24, vcolor=GOOD)
 tip(s, L, 5.25, W, 0.72, "D2: thấy ô trống, hỏi vì sao; thấy tổng đẹp, hỏi tổng gồm những gì. ST10 +37,9% · ST07 −3,2% · ST04 −1,5%.")
-tip(s, L, 6.02, W, 0.72, "Bài về nhà: like-for-like thành measure, không cần lọc tay: Revenue LFL := CALCULATE([Total Revenue], Store[Open_Date] < DATE(2024,1,1))", pro=True)
+tip(s, L, 6.02, W, 0.72, ["Bài về nhà: like-for-like thành measure, không cần lọc tay:",
+                          [("Revenue LFL  ", {"b": True, "color": NAVY}), ("=CALCULATE([Total Revenue],Store[Open_Date]<DATE(2024,1,1))", {"font": "Consolas", "color": RED, "size": 14})]], pro=True)
 footnote(s, "Ảnh: bản sao Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_YoY (trên lớp: Demo/B5_Demo_DAX.xlsx)")
+flow(s, *FLOW_AT[28])
 notes(s, 28)
 
 # 29 · Chia phần 7
@@ -676,13 +738,17 @@ shot(s, L, 5.15, 3.3, 1.55, "Rows Calendar[Nam]: Gross Margin % 31,2% · 34,1%",
 card(s, 5.12, 5.15, 7.62, 1.55, "D2: kiểm giả định (câu chuyện #5)", [
     "GM% 2024: 31,2% → 2025: 34,1%. Giá vốn chỉ có MỘT bảng (Product[Unit_Cost]) cho cả hai năm, giá bán 2025 cao hơn 2024 khoảng 3,9% → ghi vào cột \"Giới hạn\"."], size=13, name="Card D2")
 footnote(s, "Course Plan, Phụ lục C · Ảnh: bản sao Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_GM_Nam (trên lớp: sheet PV_YoY, Demo/B5_Demo_DAX.xlsx)")
+flow(s, *FLOW_AT[30])
 notes(s, 30)
 
 # 31 · Thực hành 1
 s = content("Thực hành 1: Hoàn thành bộ 6 KPI", R8)
 chip(s, L, 1.55, 1.53, "10 phút", name="Time chip")
-numbered(s, L, 2.1, 5.3, 3.0, [
-    "Viết 3 measure (bảng Sales): Total Orders = DISTINCTCOUNT(Sales[Order_ID]) · Avg Order Value = DIVIDE([Total Revenue], [Total Orders]) · Active Customers = DISTINCTCOUNT(Sales[Customer_ID]).",
+numbered(s, L, 2.1, 5.3, 4.5, [
+    "Viết 3 measure (bảng Sales), định dạng số có dấu ngăn nghìn:",
+    fxl("Total Orders", "=DISTINCTCOUNT(Sales[Order_ID])", size=11),
+    fxl("Avg Order Value", "=DIVIDE([Total Revenue],[Total Orders])", size=11),
+    fxl("Active Customers", "=DISTINCTCOUNT(Sales[Customer_ID])", size=11),
     "Sheet mới PV_KPI_Thang (From Data Model): Filters Calendar[Nam] = 2025 · Rows Calendar[Thang] (lọc 1–4) · Values: 6 KPI.",
     "Kiểm tay AOV: lọc Product[Category] = Bánh kẹo, Calendar[Quy] = 1 → đọc dòng Grand Total: Total Revenue ÷ Total Orders = AOV?",
 ], size=14, space=10)
@@ -698,6 +764,7 @@ tb(s, 7.37, 4.1, 5.17, 1.55, [[("Kiểm tay: Bánh kẹo, Quý 1", {"b": True, "
                               [("338.733.000 ÷ 1.739 đơn = ", {}), ("194.786", {"b": True, "color": GOOD})],
                               [("AVERAGE(Sales[Revenue]) = 153.830: trung bình một DÒNG, không phải một ĐƠN", {"size": 13, "color": INK2})]], size=15, space=4)
 footnote(s, "Kiểm tra: Filters Calendar[Nam] = 2025, Rows Calendar[Thang] 1–4 · KH = Active Customers")
+flow(s, *FLOW_AT[31])
 notes(s, 31)
 
 # 32 · Thực hành 2
@@ -719,6 +786,7 @@ tb(s, 9.07, 1.7, 3.47, 4.8, [[("Kiểm tra: Quý 1/2025", {"b": True, "color": N
                              "3.144 đơn · AOV 299.445", "Gross Margin 34,18%", "Bắc × 3: 90.210.000",
                              [("Khớp = B2 và B5 cùng nói một sự thật", {"b": True, "color": GOOD})]], size=15, space=8)
 footnote(s, "Làm mẫu: Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_DoiSoat_B2 (ô J11, N14) · đủ 64 ô Miền × Tháng × 4 KPI: sheet DoiSoat_B2 cùng file")
+flow(s, *FLOW_AT[32])
 notes(s, 32)
 
 # 33 · Quiz cover

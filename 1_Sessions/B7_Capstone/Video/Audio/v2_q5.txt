@@ -1,0 +1,1 @@
+Bước bốn, PivotTable từ Data Model. Tạo sheet Pivot_Nguon, Insert, PivotTable, From Data Model. Trong danh sách field, gõ tên vào ô Search rồi tick: Thang, Total Revenue, Total Target. Thang đang nằm ở Columns, bấm mũi tên cạnh Thang và chọn Move to Row Labels.

@@ -1,0 +1,48 @@
+{
+ "marks": [
+  {
+   "id": "chang3",
+   "start": 1.000220775604248,
+   "caps": [
+    {
+     "t": 1.000300645828247,
+     "dur": 4,
+     "text": "Bố cục KPI → Trend → Detail"
+    },
+    {
+     "t": 6.577916622161865,
+     "dur": 4,
+     "text": "Slicer Chi nhánh: bấm biểu tượng xóa bộ lọc để xem toàn chuỗi"
+    },
+    {
+     "t": 16.999512434005737,
+     "dur": 4,
+     "text": "Tháng 1: Doanh thu 236.751.800 · 86,6% target ✘"
+    },
+    {
+     "t": 28.122960329055786,
+     "dur": 4,
+     "text": "Tháng 2: 105,4% ✔"
+    },
+    {
+     "t": 39.731204986572266,
+     "dur": 4,
+     "text": "Tháng 3: 97,9% ▲"
+    },
+    {
+     "t": 51.33863115310669,
+     "dur": 4,
+     "text": "Về tháng 1"
+    },
+    {
+     "t": 54.83872056007385,
+     "dur": 4,
+     "text": "Slicer lọc mọi visual: thẻ KPI và biểu đồ cùng đổi"
+    }
+   ],
+   "fast": [],
+   "end": 57.838916063308716
+  }
+ ],
+ "total": 57.96871900558472
+}

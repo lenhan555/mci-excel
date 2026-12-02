@@ -1,0 +1,1 @@
+Cuối phần mô hình, đánh dấu Calendar là bảng ngày. Chọn bảng Calendar, một ô trong cột Date, vào Design, Mark as Date Table, chọn cột Date và bấm OK. Nhờ vậy các hàm thời gian như SAMEPERIODLASTYEAR chạy đúng.

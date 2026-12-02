@@ -22,13 +22,13 @@ os.makedirs(OUT, exist_ok=True)
 M = json.load(open(f"{GEN}/build_b6_meta.json", encoding="utf-8"))
 C = M["card"]; T = M["targets"]; F = M["forecast"]; S = M["scr"]; HW = M["hw"]
 RED, NAVY, GOLD, GREY = RGBColor(0xC0, 0, 0), RGBColor(0x20, 0x38, 0x64), RGBColor(0x8A, 0x65, 0x00), RGBColor(0x58, 0x58, 0x58)
-vn = lambda x: f"{round(x):,}".replace(",", ".")
+vn = lambda x: f"{round(x):,}".replace(",", ".").replace("-", "−")   # số âm dùng dấu trừ "−"
 pct = lambda x: f"{x * 100:.1f}%".replace(".", ",")
 pct0 = lambda x: f"{x * 100:.0f}%"
 SIGN = {"ok": "✔ Đạt", "warn": "▲ Cảnh báo", "bad": "✘ Không đạt"}
 
 
-def base_doc(footer="MCI – Magic Code Institute · Excel for Business Intelligence Analyst · Buổi 6"):
+def base_doc(footer="MCI · Magic Code Institute · Excel for Business Intelligence Analyst · Buổi 6"):
     d = Document()
     sec = d.sections[0]
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
@@ -143,11 +143,11 @@ dow = F["dow_mean"]
 
 # =====================================================================
 d = base_doc()
-para(d, "MCI – MAGIC CODE INSTITUTE", bold=True, color=GREY, size=9)
-d.add_heading("Handout Buổi 6 — Thiết kế và xây dựng dashboard", level=1)
+para(d, "MCI · MAGIC CODE INSTITUTE", bold=True, color=GREY, size=9)
+d.add_heading("Handout Buổi 6: Thiết kế và xây dựng dashboard", level=1)
 para(d, "Tài liệu tự học đi kèm Buổi 6. Phần Tóm tắt nhắc lại những gì đã làm trên lớp (brief, chart lõi, thẻ KPI, dự báo); mục 1–7 là công cụ KHÔNG giảng chi tiết "
         "trên lớp hoặc chỉ nói lướt, đọc sau buổi học; mục 8 là checklist chấm chéo, bài tập về nhà (bắt buộc) và checklist trước Buổi 7. "
-        "Ví dụ viết trên file khởi đầu B5_MCI_Mart_Answer.xlsx và các file trong thư mục Demo/ của Buổi 6. Tên lệnh giữ tiếng Anh như trên Ribbon. "
+        "Ví dụ viết trên file khởi đầu B5_MCI_Mart_Answer.xlsx (đáp án B5) và file B6_MCI_Mart_Dashboard_Answer.xlsx và các file trong thư mục Demo/ của Buổi 6. Tên lệnh giữ tiếng Anh như trên Ribbon. "
         "Số trong ảnh chụp theo định dạng en-US: dấu phẩy ngăn nghìn, dấu chấm thập phân (296,965,000 trong ảnh là 296.965.000 trong bảng).",
      italic=True, color=GREY)
 
@@ -175,7 +175,7 @@ table(d, [["Câu hỏi dữ liệu", "Chart lõi", "Thay thế"],
           ["Phân phối, outlier", "Histogram", "Box & Whisker"],
           ["Quan hệ giữa hai biến", "Scatter (+ trendline)", "Bubble"],
           ["Địa lý", "Map (Filled Map)", "Bar theo vùng"],
-          ["Chênh lệch cộng dồn (target → actual)", "Waterfall", "—"]],
+          ["Chênh lệch cộng dồn (target → actual)", "Waterfall", "không có"]],
       [7.0, 4.5, 4.5], first_bold=True, size=9)
 para(d, "Quy tắc RAG của buổi: ✔ Đạt khi mức đạt ≥ 100%, ▲ Cảnh báo từ 90% đến dưới 100%, ✘ Không đạt dưới 90% (theo Warning 90% của KPI Dictionary). Mức đạt = giá trị ÷ target (riêng YoY: YoY ÷ 10%). "
         "Không bao giờ chỉ dùng màu để truyền nghĩa: luôn kèm biểu tượng và chữ. Ngưỡng nằm ở sheet Cai_dat để đổi một nơi.")
@@ -204,7 +204,7 @@ table(d, [["Chart", "Dùng cho", "Ví dụ trên MCI Mart", "Lưu ý"],
            "Giữ dưới 6 nhóm. Dùng Data Validation và định dạng tùy chỉnh để làm nổi bật một nhóm"],
           ["Pie / Donut", "Tỷ trọng của một tổng, ít phần",
            f"Doanh thu tháng 4 theo miền: Nam {pct(reg['Nam']/reg_tot)} · Bắc {pct(reg['Bắc']/reg_tot)} · Trung {pct(reg['Trung']/reg_tot)}",
-           "Tối đa 5 phần, không 3D. Sáu ngành T1–T4 (34,5% … 1,8%) thì dùng bar"],
+           "Tối đa 5 phần, không 3D. Sáu ngành T1–T4 (từ 34,5% xuống 1,8%) thì dùng bar"],
           ["Bubble", "Scatter có thêm chiều thứ ba (kích thước)",
            "12 cửa hàng: tuổi cửa hàng (X), doanh thu (Y), số đơn (kích thước)",
            "Dùng màu làm chiều thứ tư (ví dụ miền). Kết hợp ô công thức và Form Control để làm bubble chạy theo tháng"],
@@ -232,7 +232,7 @@ tool(d, "Histogram: chỉnh bin và đọc đuôi", "Cùng một dữ liệu, bi
           "Chuột phải trục ngang → Format Axis → Axis Options → Bin width = 100000 (bin 100.000); thử thêm Overflow bin để gom đuôi phải vào một cột.",
           f"Đọc: trung vị {vn(dist['median'])} thấp hơn trung bình {vn(dist['mean'])} vì đuôi phải kéo trung bình lên; {vn(dist['n_outlier'])} đơn vượt ngưỡng outlier {vn(dist['fence'])} (Q3 + 1,5 × IQR)."],
      shot=("Menu Insert → All Charts liệt kê Histogram, Box & Whisker, Treemap, Sunburst, Waterfall, Funnel; bên cạnh là histogram giá trị đơn Q1 với bin 100.000",
-           "Demo/B6_Demo_Chart_HocVien.xlsx · Demo_Phan_phoi · Insert → All Charts", "H01_chart_it_dung.png"),
+           "Demo/B6_Demo_Chart_HocVien.xlsx · Vi_du_Phan_phoi · Insert → All Charts", "H01_chart_it_dung.png"),
      tip="Muốn Pareto thật sự theo sản phẩm: Pivot doanh thu theo sản phẩm, sắp giảm dần, thêm cột % lũy kế rồi dùng combo cột + đường (trục phụ 0–100%).")
 
 # ---------------------------------------------------------------- 2 Brief
@@ -264,7 +264,7 @@ table(d, [["Mục", "Điền vào đây"],
           ["Câu hỏi 5 (tùy chọn)", "\n"],
           ["Tần suất refresh", "\n"],
           ["Quyết định dashboard hỗ trợ", "\n"]], [7.0, 9.0], first_bold=True)
-para(d, "Tự kiểm tra: mỗi câu hỏi có đủ bốn thành phần; không câu nào bắt đầu bằng \"Xem…\" hoặc \"Phân tích…\"; mỗi câu đã gán cho một visual.", italic=True, color=GREY)
+para(d, "Tự kiểm tra: mỗi câu hỏi có đủ bốn thành phần; không câu nào bắt đầu bằng chữ \"Xem\" hoặc \"Phân tích\"; mỗi câu đã gán cho một visual.", italic=True, color=GREY)
 
 # ---------------------------------------------------------------- 3 CUBE
 d.add_heading("3. CUBEVALUE, CUBEMEMBER và các hàm CUBE khác", level=2)
@@ -278,41 +278,50 @@ tool(d, "CUBEVALUE", "Trả về một giá trị tổng hợp (measure) từ Da
           "Các đối số sau: bộ lọc. Có thể là chuỗi thành viên (\"[Calendar].[Nam].&[2025]\"), kết quả của CUBEMEMBER (tham chiếu ô), hoặc chính một Slicer (tên Slicer_Thang, Slicer_Region; xem tên đúng trong Slicer → Slicer Settings → Name to use in formulas).",
           f"Bấm Slicer sang tháng 3, ô trả {vn(c3['rev'])}; trở lại tháng 4, ô trả {vn(c4['rev'])}."],
      tip="Slicer làm đối số của CUBEVALUE là cách thẻ KPI nghe theo Slicer. Report Connections chỉ áp dụng cho Pivot, không áp dụng cho ô CUBEVALUE.")
-tool(d, "CUBEMEMBER", "Trả về một thành viên (một cửa hàng, một sản phẩm, một tháng…) để dùng làm bộ lọc hoặc nhãn.",
+tool(d, "CUBEMEMBER", "Trả về một thành viên (ví dụ một cửa hàng, một sản phẩm, một tháng) để dùng làm bộ lọc hoặc nhãn.",
      m=('=CUBEMEMBER("ThisWorkbookDataModel",\n   "[Store].[Store_Code].&[ST07]")'),
      how=["Ô chứa CUBEMEMBER hiển thị tên thành viên (ví dụ ST07); truyền ô đó vào CUBEVALUE như một bộ lọc.",
-          "Waterfall: cột A là CUBEMEMBER của từng cửa hàng, cột B là CUBEVALUE đo measure Variance cho cửa hàng ở cột A cùng Slicer tháng."],
-     example=([["Cột A (CUBEMEMBER)", "Cột B (CUBEVALUE, measure Variance, tháng 3/2025)"],
+          "Waterfall trên sheet Data_Dash (A20:C33): cột A là mã cửa hàng (=Store!A2), cột C là CUBEVALUE đo measure Variance cho cửa hàng đó theo Slicer tháng; dòng cuối là Tổng (SUM cột C)."],
+     example=([["Cột A (mã cửa hàng)", "Cột C (CUBEVALUE, measure Variance, tháng 3/2025)"],
                ["ST07", f"{vn(M['store_month']['ST07']['3']['var'])}  ({pct(M['store_month']['ST07']['3']['pct'])} target)"],
                ["ST12", f"{vn(M['store_month']['ST12']['3']['var'])}  ({pct(M['store_month']['ST12']['3']['pct'])} target)"],
-               ["Cả chuỗi (Target → Actual)", f"{vn(-c3['variance'])} hụt: {vn(c3['target'])} → {vn(c3['rev'])}"]], [6.0, 10.0]))
+               ["Dòng Tổng (ô C33)", f"{vn(c3['variance'])} (hụt so với target: {vn(c3['target'])} → {vn(c3['rev'])})"]], [6.0, 10.0]))
+d.add_heading("Sheet Data_Dash: vùng nào nuôi visual nào", level=3).paragraph_format.keep_with_next = True
+para(d, "Data_Dash là sheet nháp lấy số cho dashboard (người xem không thấy, ẩn khi phát hành). Mỗi vùng là CUBEVALUE gọi measure của Data Model; "
+        "khi một visual ra số lạ, mở đúng vùng nuôi nó để kiểm.").paragraph_format.keep_with_next = True
+table(d, [["Vùng", "Làm ở slide", "Nội dung", "Nuôi visual"],
+          ["A3:E9", "27 (thử ô B4 ở Slide 18)", "6 KPI (hàng 4 Doanh thu đến hàng 9 Khách) × giá trị · target · mức đạt · nhãn; nghe Slicer_Thang, Slicer_Region", "6 thẻ KPI và RAG"],
+          ["A12:I16 (Doanh thu ở B13:B16)", "27 (xem ở Slide 21)", "Tháng 1–4 của 6 KPI, tháng ghi cứng trong công thức, chỉ nghe Slicer_Region", "Sparkline dưới thẻ"],
+          ["A20:C33", "29", "12 cửa hàng: mã (=Store!A2), tên, Variance theo Slicer_Thang; ô C33 = Tổng", "Waterfall"],
+          ["A37:B46", "29", "9 thành phố (cột City của sheet Store, bỏ trùng) và doanh thu; nghe Slicer_Thang, Slicer_Region", "Map (hoặc bar)"]],
+      [3.6, 2.8, 6.6, 3.0], first_bold=True, size=9)
 tool(d, "Convert to Formulas", "Chuyển cả một Pivot từ Data Model thành lưới ô CUBEVALUE / CUBEMEMBER chỉ bằng một nút; Excel tự viết hết cú pháp.",
      how=["Chọn một ô trong Pivot (From Data Model) → PivotTable Analyze → OLAP Tools → Convert to Formulas.",
           "Pivot biến mất; thay vào đó là các ô công thức. Từ đây bố cục không còn bị Pivot co giãn khi Refresh.",
           "Không hoàn tác được sau khi lưu: làm trên bản sao hoặc giữ một bản Pivot ở sheet khác."],
      shot=("Menu PivotTable Analyze → OLAP Tools đang mở, dòng Convert to Formulas được chọn; Pivot doanh thu theo tháng phía sau",
            "Bản sao Practice/B5_MCI_Mart_Answer.xlsx · một sheet Pivot từ Data Model · PivotTable Analyze → OLAP Tools", "H02_convert_to_formulas.png"))
-tool(d, "Lỗi hay gặp với CUBEVALUE", "Hàm báo lỗi thường không phải do mô hình, mà do gõ sai chữ.",
+tool(d, "Lỗi hay gặp với CUBEVALUE", "Hàm báo lỗi thường do gõ sai chữ; mô hình vẫn đúng.",
      example=([["Dấu hiệu", "Nguyên nhân", "Xử lý"],
                ["#N/A", "Gõ sai tên measure hoặc thành viên (ví dụ [Measures].[Total Revenu])", "Dùng gợi ý khi gõ, hoặc Convert to Formulas để Excel viết hộ"],
                ["#NAME?", "Tên Slicer sai, hoặc kết nối ThisWorkbookDataModel không có", "Slicer → Slicer Settings để xem tên đúng; kiểm tra file có Data Model"],
                ["Ô hiện \"#GETTING_DATA\" rồi mới ra số", "Excel đang tải từ Data Model", "Chờ vài giây; nếu mãi không ra, kiểm tra Power Pivot đã bật"],
                ["Số khác Pivot", "Bộ lọc trong CUBEVALUE khác bộ lọc của Pivot (năm, tháng, miền)", "Đối chiếu từng bộ lọc; số của hai nơi phải khớp vì cùng một measure"]], [3.6, 6.8, 5.6]),
-     shot=("Ô CUBEVALUE báo #N/A vì gõ sai tên measure; thanh công thức hiện công thức, bên dưới là gợi ý autocomplete đúng",
-           "Bản sao Practice/B5_MCI_Mart_Answer.xlsx · sheet mới, gõ thử trong ô B3", "H03_cube_na.png"),
+     shot=("Ô CUBEVALUE báo #N/A vì gõ sai tên measure; thanh công thức hiện công thức đã gõ sai",
+           "Bản sao Practice/B6_MCI_Mart_Dashboard_Answer.xlsx · sheet Data_Dash, ô F9", "H03_cube_na.png"),
      tip="Gõ \"[Measures].\" rồi dừng: Excel hiện danh sách 14 measure để chọn, không cần nhớ tên.")
 d.add_heading("Bảy hàm CUBE", level=3)
 table(d, [["Hàm", "Dùng để", "Ghi chú"],
           ["CUBEVALUE", "Lấy một giá trị tổng hợp", "Hàm dùng nhiều nhất của dashboard"],
           ["CUBEMEMBER", "Lấy một thành viên của chiều", "Nhãn hàng, nhãn cột, bộ lọc"],
           ["CUBESET", "Tạo một tập thành viên, có thể sắp theo measure", "Bước đầu của Top N"],
-          ["CUBERANKEDMEMBER", "Lấy thành viên thứ k trong một tập", "Top N: CUBESET sắp giảm dần theo measure, rồi k = 1, 2, 3…"],
+          ["CUBERANKEDMEMBER", "Lấy thành viên thứ k trong một tập", "Top N: CUBESET sắp giảm dần theo measure, rồi k = 1, 2, 3 và tiếp tục"],
           ["CUBESETCOUNT", "Đếm số thành viên của tập", "Kiểm tra Top N có đủ dòng chưa"],
           ["CUBEMEMBERPROPERTY", "Lấy thuộc tính của thành viên", "Ít dùng với Data Model"],
           ["CUBEKPIMEMBER", "Lấy KPI định nghĩa trong mô hình", "Dùng khi mô hình có KPI (Value, Goal, Status)"]], [4.2, 6.3, 5.5], first_bold=True, size=9)
 rich(d, [("PRO TIP: ", {"bold": True, "color": GOLD}),
          ("Top 5 không cần Pivot (cú pháp tham khảo, thử trên bản sao file): ô A1 =CUBESET(\"ThisWorkbookDataModel\", \"[Product].[Product_Name].Children\", \"Sản phẩm\", 2, \"[Measures].[Total Revenue]\") (đối số 2 = sắp giảm dần theo measure), "
-          "rồi các ô dưới =CUBERANKEDMEMBER(\"ThisWorkbookDataModel\", $A$1, 1) … 5 và CUBEVALUE cho từng sản phẩm. "
+          "rồi các ô dưới =CUBERANKEDMEMBER(\"ThisWorkbookDataModel\", $A$1, 1), đổi số 1 thành 2, 3, 4, 5 và CUBEVALUE cho từng sản phẩm. "
           f"Kết quả tháng 4/2025: {top5[0]['name']} {vn(top5[0]['rev'])}; năm sản phẩm đầu cộng lại chiếm {pct(top5_share)} doanh thu tháng.", {})])
 
 # ---------------------------------------------------------------- 4 CF + Theme
@@ -344,7 +353,7 @@ tool(d, "Form Controls", "Điều khiển (hộp chọn, nút xoay, thanh cuộn
           "Developer → Insert → Form Controls (không phải ActiveX) → Combo Box → kéo vẽ lên sheet.",
           "Chuột phải → Format Control → Control: Input range = vùng danh sách (ví dụ tên 12 cửa hàng), Cell link = ô nhận số thứ tự chọn (ví dụ $H$1).",
           "Dùng =INDEX(vùng_danh_sách, $H$1) để lấy tên đang chọn, rồi đưa vào công thức của chart (ví dụ SUMIFS hoặc CUBEVALUE với CUBEMEMBER nối từ tên đó).",
-          "Cell link trả về số thứ tự (1, 2, 3…), không phải tên: luôn cần INDEX để đổi sang tên."],
+          "Cell link trả về số thứ tự (1, 2, 3), không phải tên: luôn cần INDEX để đổi sang tên."],
      shot=("Hộp Format Control của Combo Box: Input range, Cell link, Drop down lines; bên cạnh là chart đổi theo cửa hàng đang chọn",
            "Bản sao Demo/B6_Demo_Chart_HocVien.xlsx · tự dựng theo các bước trên", "H06_form_control.png"),
      tip="File có Form Control lưu được bình thường ở .xlsx (không cần .xlsm vì không có macro).")
@@ -370,7 +379,7 @@ tool(d, "Custom number format", "Định dạng hiển thị, không đổi giá
 d.add_heading("6. Dự báo nâng cao: ETS, mùa vụ, Data Completion, Aggregate Duplicates", level=2)
 para(d, "Trên lớp: Trendline tuyến tính cho đường thẳng bỏ qua nhịp cuối tuần; Forecast Sheet (ETS) học được nhịp lặp đều. "
         f"Bảng Ngày–Doanh thu 01/01/2024–30/04/2025 có {F['n_days']} ngày; Trendline tuyến tính độ dốc {vn(F['linear_all']['slope_per_day'])} mỗi ngày, R² = {format(F['linear_all']['r2'], '.3f').replace('.', ',')}" +
-        f" (gần như không giải thích gì). Trung bình mỗi ngày theo thứ: Hai {vn(dow['Thứ Hai'])} … Chủ nhật {vn(dow['Chủ nhật'])}; "
+        f" (gần như không giải thích gì). Trung bình mỗi ngày theo thứ: Hai {vn(dow['Thứ Hai'])}, Chủ nhật {vn(dow['Chủ nhật'])}; "
         f"Chủ nhật hơn Thứ Hai {pct(F['sunday_vs_monday'] - 1)}, cuối tuần hơn ngày thường {pct(F['weekend_vs_weekday'] - 1)}.")
 table(d, [["Hàm", "Cú pháp", "Dùng để"],
           ["FORECAST.ETS", "(target_date, values, timeline, [seasonality], [data_completion], [aggregation])", "Giá trị dự báo cho một ngày"],
@@ -390,8 +399,8 @@ tool(d, "FORECAST.ETS.STAT: đo độ chính xác của mô hình", "Cho các ch
 tool(d, "Hai tùy chọn trong hộp Forecast Sheet", "Data → Forecast Sheet → Options mở rộng ra các tùy chọn dưới đây.",
      example=([["Tùy chọn", "Làm gì", "Khi nào dùng"],
                ["Fill Missing Points Using: Interpolation / Zeros", "Chuỗi ngày bị thiếu thì điền bằng nội suy hay bằng 0", "Ngày thiếu do không bán thì Zeros; ngày thiếu do lỗi dữ liệu thì Interpolation. Excel cho phép tới 30% điểm thiếu"],
-               ["Aggregate Duplicates Using: Average, Sum, Count, Median, Max, Min…", "Một ngày có nhiều dòng thì gộp thế nào", "Bảng Ngày–Doanh thu nên SUM theo ngày từ gốc; nếu để Average, mỗi ngày bị lấy trung bình sai ý nghĩa"],
-               ["Include forecast statistics", "Thêm bảng thống kê (Alpha, Beta, MAE…) cạnh dự báo", "Muốn so sánh cấu hình hoặc giải thích với người xem"],
+               ["Aggregate Duplicates Using: Average, Sum, Count, Median, Max, Min", "Một ngày có nhiều dòng thì gộp thế nào", "Bảng Ngày–Doanh thu nên SUM theo ngày từ gốc; nếu để Average, mỗi ngày bị lấy trung bình sai ý nghĩa"],
+               ["Include forecast statistics", "Thêm bảng thống kê (Alpha, Beta, MAE và các chỉ số khác) cạnh dự báo", "Muốn so sánh cấu hình hoặc giải thích với người xem"],
                ["Seasonality: Detect Automatically / Set Manually", "Chọn chu kỳ mùa vụ", "Đặt tay 7 cho dữ liệu hằng ngày có nhịp tuần"]], [5.2, 5.2, 5.6]),
      shot=("Hộp Create Forecast Worksheet với Options mở rộng: Forecast Start, Confidence Interval 95%, Seasonality = Set Manually 7, Fill Missing Points Using, Aggregate Duplicates Using",
            "Demo/B6_Demo_DuBao_HocVien.xlsx · tblNgay · Data → Forecast Sheet → Options", "H07_forecast_options.png"),
@@ -413,7 +422,7 @@ table(d, [["Tiêu chí", "Excel (khóa học này)", "Power BI"],
           ["Chi phí", "Có sẵn trong Microsoft 365", "Power BI Desktop miễn phí; chia sẻ trên dịch vụ cần giấy phép (xem powerbi.microsoft.com)"]],
       [3.8, 6.2, 6.0], first_bold=True, size=9)
 rich(d, [("Kết luận: ", {"bold": True, "color": NAVY}),
-         ("đây không phải \"Excel kém\". Mô hình dữ liệu và DAX bạn học ở Buổi 5 dùng nguyên trong Power BI; thứ cần đổi là lớp trình bày và phát hành. "
+         ("Excel đủ cho phân tích và dashboard cập nhật khi mở file; Power BI dành cho phát hành tự động. Mô hình dữ liệu và DAX bạn học ở Buổi 5 dùng nguyên trong Power BI; thứ cần đổi là lớp trình bày và phát hành. "
           "Chuyển sang Power BI khi có một trong ba nhu cầu: cập nhật tự động hằng ngày, nhiều người xem với quyền khác nhau, hoặc dữ liệu vượt giới hạn của file Excel.", {})])
 
 # ---------------------------------------------------------------- 8 Checklist + HW
@@ -437,7 +446,7 @@ d.add_heading("Bài tập về nhà B6 (bắt buộc)", level=3)
 rich(d, [("Tình huống: ", {"bold": True}), ("Marketing Director xin một dashboard theo dõi khách hàng tháng 4/2025. Bạn nhận một dashboard cũ do đồng nghiệp làm (sheet Dashboard_Cu), "
                                               "phải kiểm tra rồi làm lại.", {})])
 rich(d, [("File đề: ", {"bold": True}), ("Homework/B6_BTVN_MCI_Mart_Dashboard_Marketing.xlsx. Làm ngay trên file đề, nộp trước Buổi 7, tên file B6_BTVN_<HoTen>.xlsx. Sheet De_bai ghi đủ yêu cầu.", {})])
-rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/ — tài khoản như Buổi 4.", {})])
+rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/ — Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678", {})])
 for s in ["Đối soát Dashboard_Cu với measure; ghi sheet Nhat_ky_doi_soat: lỗi · số cũ · số đúng · cách sửa (tập D2).",
           "Viết brief cho Marketing Director: người xem, 3–5 câu hỏi đo lường được, tần suất refresh, quyết định (tiêu chí C1).",
           "Dựng dashboard một trang, tối đa 8 visual: thẻ KPI bằng CUBEVALUE có target và RAG kèm biểu tượng, Slicer nối đủ, alt text, tiêu đề chart là kết luận (tiêu chí C5).",
@@ -446,16 +455,16 @@ for s in ["Đối soát Dashboard_Cu với measure; ghi sheet Nhat_ky_doi_soat: 
 rich(d, [("Tự kiểm tra trước khi nộp (tháng 4/2025): ", {"bold": True, "color": NAVY}),
          (f"Active Customers {vn(HW['cust_t4_total'])} (target {vn(HW['cust_target'])} → {pct(HW['cust_t4_total'] / HW['cust_target'])}); "
           f"theo phân khúc: " + " · ".join(f"{k} {vn(v['cust'])}" for k, v in HW['cust_t4_by_segment'].items()) + f" (cộng lại {vn(HW['cust_t4_sum_segments'])}). "
-          f"Cảnh giác khi cộng các miền: " + " + ".join(str(v) for v in HW['cust_t4_by_region'].values()) + f" = {vn(HW['cust_t4_sum_regions'])}, khác {vn(HW['cust_t4_total'])}: "
-          "số khách duy nhất không cộng dồn được vì một khách có thể mua ở nhiều miền.", {})])
+          "Đối chiếu số tổng và số theo từng nhóm trên Dashboard_Cu với measure trong Data Model; ghi mọi chênh lệch vào Nhat_ky_doi_soat.", {})])
 
 d.add_heading("Checklist trước Buổi 7", level=3).paragraph_format.keep_with_next = True
 for s in ["Dashboard một trang trong B6_<HoTen>.xlsx: sáu thẻ KPI (CUBEVALUE, target, RAG có biểu tượng), Slicer nối đủ, 5–8 visual, đã ẩn sheet kỹ thuật.",
           f"Số tháng 4/2025 khớp: doanh thu {vn(c4['rev'])} ({pct(c4['att']['rev'])} target), {vn(c4['orders'])} đơn, AOV {vn(c4['aov'])}, GM {pct(c4['gm'])}, {vn(c4['cust'])} khách.",
           "Đã viết brief (sheet Brief) và insight SCR 3 câu cho tháng bạn chọn.",
           "Đã đọc mục 1–7 của handout; thử ít nhất CUBEVALUE với Slicer và Rules Manager trên bản sao file.",
+          "Đã làm lại dự báo tháng 5/2025 trên Demo/B6_Demo_DuBao_HocVien.xlsx (sheet Vi_du_ETS), rồi đối chiếu với sheet Du_bao trong Practice/B6_MCI_Mart_Dashboard_Answer.xlsx.",
           "Đã làm và nộp bài tập về nhà B6 (B6_BTVN_<HoTen>.xlsx).",
-          "Đã nhận brief, dataset capstone và rubric bản học viên (Rubric_B7_Capstone.md); đọc kỹ tiêu chí C1–C6.",
+          "Đã nhận brief, dataset capstone và rubric trong Capstone_Brief_HatViet.pdf; đọc kỹ tiêu chí C1–C6.",
           "Nếu file chưa đạt: Buổi 7 lớp phát file đáp án B6 (Practice/B6_MCI_Mart_Dashboard_Answer.xlsx) để vẫn làm tiếp được."]:
     bullet(d, "☐  " + s).paragraph_format.keep_with_next = True
 d.paragraphs[-1].paragraph_format.keep_with_next = False

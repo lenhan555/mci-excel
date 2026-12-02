@@ -1,0 +1,1 @@
+Bước năm, biểu đồ và Slicer. Chọn một ô trong PivotTable, Insert, PivotChart. Rồi PivotTable Analyze, Insert Slicer, tick Thang. Slicer thứ hai: sang tab All, mở bảng tblBranch, tick Branch_Name.

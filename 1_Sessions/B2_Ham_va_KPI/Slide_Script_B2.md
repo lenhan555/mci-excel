@@ -31,13 +31,13 @@ Loại slide và nguồn ảnh giống `Slide_Script_B1.md`: BÌA · CHIA PHẦN
 | `Practice/B2_Product_DuplicateKey.xlsx` | Bảng Product 41 dòng, **P021 trùng khóa** (dòng 22 là bản ghi cũ, Unit_Cost 62.000). Phát cho học viên | 23 (nhắc), 29 |
 | `Practice/B2_MCI_Mart_Q1_2025_Answer.xlsx` | Đáp án B2: tblSales làm giàu, tblProduct sạch, KPI_SUMIFS, KPI_Card, Kiem_tra (10/10 ✔). **File khởi đầu B3** | 31 |
 | `Handout/B2_KPI_Definition_Card.docx` / `.pdf` | Mẫu KPI Definition Card 1 trang (in sẵn 3 tờ / học viên) | 5, 30 |
-| `Demo/B2_Demo_Logic.xlsx` | Demo IF, IFS, AND/OR/NOT, IFERROR trên bảng 40 sản phẩm + 2 sản phẩm chưa có giá | 7, 8, 9 |
+| `Demo/B2_Demo_Logic.xlsx` | Demo IF, IFS, AND/OR/NOT, IFERROR trên bảng 40 sản phẩm + 2 sản phẩm chưa có giá; sheet `Quy_tac` ghi sáu quy tắc kinh doanh (biên ≥ 35% là "Biên cao"…), cột M, N ghép các hàm thành quy tắc. **Bản `_HocVien` để trống các ô công thức (nền xanh nhạt)**: học viên tự viết trong lớp | 7, 8, 9 |
 | `Demo/B2_Demo_ThongKe.xlsx` | Demo thống kê giá trị đơn (3.144 đơn), outlier; RANK 12 cửa hàng | 11, 12, 13 |
 | `Demo/B2_Demo_SUMIFS.xlsx` | Demo SUMIFS/COUNTIFS/AVERAGEIFS, bảng 2 chiều, trung bình của trung bình; PRO TIP Dynamic Arrays | 15, 16, 17 |
 | `Demo/B2_Demo_Lookup.xlsx` | Demo VLOOKUP, INDEX/MATCH, XLOOKUP, khóa trùng P021, khóa khác kiểu | 20, 21, 22, 23, 24 |
 | `Demo/B2_Demo_Text_Date.xlsx` | Demo LEFT/MID/RIGHT, TRIM, &, TEXT; EOMONTH, WEEKDAY, NETWORKDAYS | 26, 27 |
-| `Homework/B2_BTVN_MCI_Mart_T4_2025.xlsx` | Bài tập về nhà bắt buộc (đề), nộp trước Buổi 3 | 41 |
-| `Homework/B2_BTVN_MCI_Mart_T4_2025_Answer.xlsx` | Đáp án bài về nhà (Kiem_tra 8/8 ✔, Dap_an_loi, Insight_mau). Chỉ giảng viên / trợ giảng | — |
+| `Homework/B2_BTVN_MCI_Mart_T4_2025.xlsx` | Bài tập về nhà bắt buộc (đề): 6 việc luyện hàm (tra cứu · text/date · logic · SUMIFS/COUNTIFS/AVERAGEIFS + đối soát · thống kê + RANK.EQ · insight); 2 lỗi cài sẵn (mã dính dấu cách, Quantity dạng chữ). Nộp trước Buổi 3 | 41 |
+| `Homework/B2_BTVN_MCI_Mart_T4_2025_Answer.xlsx` | Đáp án bài về nhà (Kiem_tra 22/22 ✔, Dap_an_loi 9 mục, Insight_mau). Chỉ giảng viên / trợ giảng | — |
 | `Handout/B2_Handout.docx` / `.pdf` | Handout tự học (hàm bổ sung, PRO TIP, bài về nhà, checklist trước B3) | 41 |
 | `Handout/B2_Infographic_TomTat.png` | Infographic tóm tắt buổi, phát riêng (không chèn vào handout); sửa ở `2_Dataset/_generator/infographic_b2.html` rồi chạy `build_infographic.py B2` | 41 |
 
@@ -329,13 +329,13 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 - **TIP:** KPI tỷ lệ (AOV, Margin %) luôn tính **tổng ÷ tổng**.
 
 **Lời giảng:**
-> Sếp không hỏi một ô mà hỏi cả bảng: 3 miền × 3 tháng. Viết 9 công thức SUMIFS? Không cần, **viết một công thức rồi kéo**, và đây là lúc dấu đô-la hôm qua phát huy. *(→ trên `Demo/B2_Demo_SUMIFS.xlsx`, sheet Demo_SUMIFS: xóa B12:D14, gõ B12 `=SUMIFS(tblSales[Revenue],tblSales[Region],$A12,tblSales[Thang],B$11)`, kéo sang D12 rồi xuống dòng 14)*
+> Sếp không hỏi một ô mà hỏi cả bảng: 3 miền × 3 tháng. Viết 9 công thức SUMIFS? Không cần, **viết một công thức rồi kéo**, và đây là lúc dấu đô-la ở Buổi 1 phát huy. *(→ trên `Demo/B2_Demo_SUMIFS.xlsx`, sheet Demo_SUMIFS: xóa B12:D14, gõ B12 `=SUMIFS(tblSales[Revenue],tblSales[Region],$A12,tblSales[Thang],B$11)`, kéo sang D12 rồi xuống dòng 14)*
 >
 > Tên miền nằm ở **cột A**, nên khóa cột: đô-la A. Tháng nằm ở **dòng 11**, nên khóa dòng: B đô-la 11. Kéo ra 9 ô, và **đối soát**: ô tổng E15 phải bằng tổng cột Revenue, 941.454.000; ô E17 là hiệu hai số, bằng 0.
 >
 > Nhìn hàng Tổng: **tháng 1 là 425,9 triệu, tháng 2 chỉ còn 246 triệu.** Giảm hơn 40% chỉ sau một tháng. Mình ghi lại câu hỏi "vì sao?" lên góc bảng; hôm nay chưa trả lời, Buổi 3 sẽ trả lời.
 >
-> Một cái bẫy cuối. *(→ cuộn tới khối Gross Margin % theo ngành, dòng 20–28)* Muốn biên lợi nhuận toàn công ty, nhiều bạn lấy AVERAGE biên của 6 ngành: **31,2%**. Sai. Ngành Sữa rất nhỏ, chỉ 16 triệu doanh thu, nhưng được tính "một phiếu" ngang với Bánh kẹo 339 triệu. Cách đúng là **tổng lãi gộp chia tổng doanh thu: 34,2%**. Với mọi KPI dạng tỷ lệ: **tổng chia tổng, không lấy trung bình của trung bình.**
+> Một cái bẫy cuối. *(→ mở `Demo/B2_Demo_SUMIFS.xlsx`, sheet Demo_SUMIFS, cuộn tới khối Gross Margin % theo ngành, dòng 20–28)* Muốn biên lợi nhuận toàn công ty, nhiều bạn lấy AVERAGE biên của 6 ngành: **31,2%**. Sai. Ngành Sữa rất nhỏ, chỉ 16 triệu doanh thu, nhưng được tính "một phiếu" ngang với Bánh kẹo 339 triệu. Cách đúng là **tổng lãi gộp chia tổng doanh thu: 34,2%**. Với mọi KPI dạng tỷ lệ: **tổng chia tổng, không lấy trung bình của trung bình.**
 
 ---
 
@@ -500,11 +500,20 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 
 ### Slide 29 · THỰC HÀNH 1 · Làm giàu tblSales (15 phút)
 - **Trên slide:**
-  1. Mở file khởi đầu, lưu thành `B2_<HoTen>.xlsx`. Mở `B2_Product_DuplicateKey.xlsx` → chuột phải tab **Product** → Move or Copy → chọn file của bạn, tick **Create a copy**.
-  2. Kiểm tra khóa: `=COUNTIF(tblProduct[Product_Code],[@Product_Code])` → xóa bản ghi P021 cũ (dòng 22), xóa cột kiểm tra.
-  3. Thêm vào tblSales: `Category`, `Unit_Cost` (XLOOKUP) · `COGS = [@Quantity]*[@Unit_Cost]` · `Gross_Margin = [@Revenue]-[@COGS]`.
-  4. `Thang = MONTH([@Order_Date])` · `Quy = "Q"&ROUNDUP(MONTH(…)/3,0)` · `Thu = TEXT([@Order_Date],"ddd")` · `Phan_khuc = IFS(Unit_Price ≥ 100.000 "Cao", ≥ 30.000 "Trung", còn lại "Thấp")`.
-- **Kiểm tra:** Không còn `#N/A`. Tổng COGS = **619.663.000**. Phan_khuc: Cao 1.814 · Trung 3.005 · Thấp 1.368 dòng.
+  1. Mở file khởi đầu, lưu thành `B2_<HoTen>.xlsx`. Mở `B2_Product_DuplicateKey.xlsx`, bấm chuột phải vào tab **Product** → Move or Copy → chọn file của bạn, đánh dấu **Create a copy**.
+  2. Tìm mã sản phẩm trùng: thêm một cột tạm vào `tblProduct`, gõ
+     - `=COUNTIF(tblProduct[Product_Code],[@Product_Code])`
+     - Dòng nào ra 2 là mã trùng: xóa dòng P021 cũ (dòng 22), rồi xóa cột tạm.
+  3. Trong `tblSales`, thêm 4 cột:
+     - **Category, Unit_Cost**: XLOOKUP theo `Product_Code`
+     - **COGS**: `=[@Quantity]*[@Unit_Cost]`
+     - **Gross_Margin**: `=[@Revenue]-[@COGS]`
+  4. Thêm 4 cột nữa:
+     - **Thang**: `=MONTH([@Order_Date])`
+     - **Quy**: `="Q"&ROUNDUP(MONTH([@Order_Date])/3,0)`
+     - **Thu**: `=TEXT([@Order_Date],"ddd")`
+     - **Phan_khuc**: IFS theo `Unit_Price`: Cao ≥ 100.000 · Trung ≥ 30.000 · Thấp
+- **Kết quả kỳ vọng:** Không còn `#N/A`. Tổng COGS = **619.663.000**. Phan_khuc: Cao 1.814 · Trung 3.005 · Thấp 1.368 dòng.
 
 **Lời giảng (giao bài):**
 > Giờ đến lượt các bạn, 15 phút. Mở file khởi đầu *(→ `../B1_Nen_tang_Excel_Du_lieu/Practice/B1_MCI_Mart_Q1_2025_Answer.xlsx`)* và file sản phẩm *(→ `Practice/B2_Product_DuplicateKey.xlsx`)*. Việc đầu tiên là chép sheet Product sang file của bạn: chuột phải vào tab, Move or Copy, chọn file của bạn, nhớ tick "Create a copy".
@@ -525,11 +534,17 @@ Mọi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đ
 
 ### Slide 30 · THỰC HÀNH 2 · Bảng KPI & KPI Card (12 phút)
 - **Trên slide:**
-  1. Sheet mới `KPI_SUMIFS`: bảng **Doanh thu** Miền (A6:A8) × Tháng (B5:D5 = 1, 2, 3). **Một** công thức ở B6, kéo ra 9 ô (`$A6`, `B$5`); thêm cột Quý 1 và dòng Tổng.
-  2. Bảng **Số đơn**: COUNTIFS thêm `tblSales[Line_No],1`.
-  3. Bảng **AOV** = Doanh thu ÷ Số đơn · **Gross Margin %** = SUMIFS(Gross_Margin) ÷ Doanh thu. Dòng Tổng: tổng ÷ tổng.
-  4. Viết 2 card: **Total Orders**, **Gross Margin %** (mẫu `B2_KPI_Definition_Card`).
-- **Kiểm tra:** Tổng = **941.454.000** · T1 **425.850.000** · Số đơn **3.144** · AOV **299.445** · GM **34,2%**.
+  1. Tạo sheet mới `KPI_SUMIFS`, dựng bảng **Doanh thu**: Miền ở A6:A8, Tháng (1, 2, 3) ở B5:D5. Ở ô B6, gõ **một** công thức:
+     - `=SUMIFS(tblSales[Revenue],tblSales[Region],$A6,tblSales[Thang],B$5)`
+     - Kéo ra B6:D8 (9 ô). Thêm cột Quý 1 và dòng Tổng.
+  2. Bảng **Số đơn**: làm tương tự bằng COUNTIFS, thêm điều kiện để mỗi đơn chỉ đếm một lần:
+     - `tblSales[Line_No],1`
+  3. Bảng **AOV** và **Gross Margin %**:
+     - **AOV** = Doanh thu ÷ Số đơn
+     - **Gross Margin %** = SUMIFS(Gross_Margin) ÷ Doanh thu
+     - Dòng Tổng: lấy tổng ÷ tổng, không lấy trung bình.
+  4. Viết 2 KPI card: **Total Orders**, **Gross Margin %** (mẫu `B2_KPI_Definition_Card`).
+- **Kết quả kỳ vọng:** Tổng = **941.454.000** · T1 **425.850.000** · Số đơn **3.144** · AOV **299.445** · GM **34,2%**.
 
 **Lời giảng (giao bài):**
 > Bài 2 trả lời câu hỏi đầu buổi của sếp. 12 phút.
@@ -642,13 +657,13 @@ Quiz kiểu hỏi nhanh: khoảng 40 giây mỗi câu. **Câu 6–7 là câu tì
 - **Trên slide:**
   - *Buổi sau:* "Doanh thu biến động thế nào theo cửa hàng, ngày trong tuần và ngành hàng — và vì sao tháng 1 cao hơn hẳn tháng 2?" (Tầng 2–3)
   - Giới hạn hôm nay: **mỗi chiều phân tích mới lại phải viết lại SUMIFS** → PivotTable.
-  - *Về nhà:* đọc handout B2 · làm **Bài tập về nhà (bắt buộc)** `B2_BTVN_MCI_Mart_T4_2025.xlsx`, nộp trước Buổi 3 tại hocvien.mcivietnam.com, tên file `B2_BTVN_<HoTen>.xlsx` · hoàn thành 3 KPI card · tick "Checklist trước Buổi 3" (mục 10 handout).
+  - *Về nhà:* đọc handout B2 · làm **Bài tập về nhà (bắt buộc)** `B2_BTVN_MCI_Mart_T4_2025.xlsx`, nộp trước Buổi 3 tại hocvien.mcivietnam.com, tên file `B2_BTVN_<HoTen>.xlsx`, luyện hàm của buổi trên dữ liệu tháng 4, tập dượt tiêu chí C2 và C4 của capstone · hoàn thành 3 KPI card · tick "Checklist trước Buổi 3" (mục 10 handout).
 - **Ảnh:** [VẼ] viên gạch B2 (đã xong) → viên gạch B3 (sáng lên).
 
 **Lời giảng:**
 > Hôm nay các bạn đã trả lời được câu hỏi của sếp theo miền và tháng. Nhưng nếu sếp hỏi tiếp "theo cửa hàng", "theo thứ trong tuần", "theo ngành hàng", thì mỗi chiều mới các bạn lại phải dựng một bảng SUMIFS mới. Đó là **giới hạn của SUMIFS**, và là lý do Buổi 3 học **PivotTable**: kéo thả là đổi chiều. Buổi sau chúng ta cũng sẽ trả lời câu hỏi "vì sao tháng 1 cao hơn hẳn tháng 2".
 >
-> Về nhà: đọc handout Buổi 2, có thêm nhiều hàm hay như MAXIFS, SWITCH, WORKDAY. Làm **bài tập về nhà bắt buộc**: dữ liệu tháng 4 đã sạch, các bạn tra Region, ngành hàng, giá vốn, dựng bảng doanh thu Miền × Ngành hàng bằng một công thức SUMIFS, bảng số đơn, AOV, biên lợi nhuận theo miền, viết card cho AOV và một câu insight. Trong file có một lỗi lookup được cài sẵn; nhớ mẹo LEN hôm nay. Nộp trước Buổi 3 trên hocvien.mcivietnam.com.
+> Về nhà: đọc handout Buổi 2, có thêm nhiều hàm hay như MAXIFS, SWITCH, WORKDAY. Làm **bài tập về nhà bắt buộc**: các bạn luyện lại gần hết hàm hôm nay trên dữ liệu tháng 4: XLOOKUP và INDEX MATCH, WEEKDAY, IF/AND/OR, SUMIFS/COUNTIFS/AVERAGEIFS, thống kê và xếp hạng 12 cửa hàng. Trong file có hai lỗi cài sẵn: một lỗi lộ ra ngay khi tra cứu, nhớ mẹo LEN hôm nay; lỗi còn lại chỉ lộ ra khi đối soát với số hệ thống. Bảng Miền × Ngành hàng thì kéo xuống rồi Ctrl R sang phải, đừng kéo nút điền sang phải. Nộp trước Buổi 3 trên hocvien.mcivietnam.com.
 >
 > Cảm ơn cả lớp, hẹn gặp lại Buổi 3!
 

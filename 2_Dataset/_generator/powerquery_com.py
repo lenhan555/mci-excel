@@ -71,6 +71,96 @@ class KiemTra:
     steps: list = field(default_factory=list)   # các dòng chữ ghi dưới bảng (mục "Cách dùng"), mỗi phần tử một dòng
 
 
+@dataclass
+class Guide:
+    """Sheet hướng dẫn của file demo (CLAUDE.md: sheet Huong_dan, bảng 5 cột # · Bước · Yêu cầu · Kết quả kỳ vọng ·
+    Tự kiểm tra nhanh, như guide_table.py nhưng ghi bằng COM), ghi bằng
+    COM vì file có Power Query / Data Model (openpyxl ghi lại sẽ làm mất). Bên dưới bảng là khối tự kiểm hai trạng thái:
+    mỗi dòng có công thức (cột C), giá trị mong đợi trước (D) và sau (E), cột F ghi trạng thái."""
+    sheet: str
+    title: str
+    groups: list                      # [(tên nhóm kèm slide, [(bước, yêu cầu, kết quả kỳ vọng, tự kiểm tra nhanh), ...]), ...]
+    note: str = ""
+    checks: list = field(default_factory=list)   # [(chi_tieu, cong_thuc, truoc, sau)]
+    check_title: str = "Tự kiểm"
+    before_label: str = "Trước"
+    after_label: str = "Sau"
+    before_status: str = "Trước"
+    after_status: str = "Sau"
+
+    @property
+    def n_rows(self):
+        return sum(1 + len(steps) for _, steps in self.groups)
+
+    def check_row0(self):
+        return 5 + self.n_rows + 1           # dòng tiêu đề khối tự kiểm (để trống một dòng sau bảng)
+
+    def status_cells(self):
+        r = self.check_row0() + 2
+        return [f"{self.sheet}!F{r + i}" for i in range(len(self.checks))]
+
+
+_GRP_BGR = 16247773    # #DDEBF7
+_NAVY_BGR, _WHITE_BGR = 6567968, 16777215    # #203864, #FFFFFF theo thứ tự BGR của Excel COM
+
+
+def _guide_ps(g):
+    S = _ps_str(g.sheet)
+    n = g.n_rows
+    out = [f'''
+Com {{
+    $sh = $null
+    try {{ $sh = $wb.Worksheets.Item({S}) }} catch {{ }}
+    if ($null -eq $sh) {{ $sh = $wb.Worksheets.Add(); $sh.Name = {S} }} else {{ [void]$sh.Cells.Clear() }}
+    $sh.Range("A1").Value2 = {_ps_str(g.title)}
+    $sh.Range("A1").Font.Bold = $true; $sh.Range("A1").Font.Size = 14; $sh.Range("A1").Font.Color = {_NAVY_BGR}
+    $sh.Range("A2").Value2 = {_ps_str(g.note)}
+    $sh.Range("A2:E2").Merge(); $sh.Range("A2").WrapText = $true; $sh.Range("A2").VerticalAlignment = -4160; $sh.Rows.Item(2).RowHeight = 44
+    $sh.Range("A4").Value2 = "#"; $sh.Range("B4").Value2 = "Bước"; $sh.Range("C4").Value2 = "Yêu cầu"
+    $sh.Range("D4").Value2 = "Kết quả kỳ vọng"; $sh.Range("E4").Value2 = "Tự kiểm tra nhanh"
+    $h = $sh.Range("A4:E4"); $h.Font.Bold = $true; $h.Font.Color = {_WHITE_BGR}; $h.Interior.Color = {_NAVY_BGR}
+    $sh.Columns.Item(1).ColumnWidth = 6; $sh.Columns.Item(2).ColumnWidth = 24; $sh.Columns.Item(3).ColumnWidth = 62
+    $sh.Columns.Item(4).ColumnWidth = 46; $sh.Columns.Item(5).ColumnWidth = 40; $sh.Columns.Item(6).ColumnWidth = 18
+}}''']
+    i = 5
+    for gi, (gname, steps) in enumerate(g.groups, start=1):
+        out.append(f'Com {{ $sh = $wb.Worksheets.Item({S}); $sh.Range("A{i}:A{i + len(steps)}").NumberFormat = "@"; '
+                   f'$sh.Range("A{i}").Value2 = {_ps_str(str(gi))}; $sh.Range("B{i}").Value2 = {_ps_str(gname)}; '
+                   f'$m = $sh.Range("B{i}:E{i}"); $m.Merge(); $r = $sh.Range("A{i}:E{i}"); $r.Interior.Color = {_GRP_BGR}; '
+                   f'$r.Font.Bold = $true; $r.Font.Color = {_NAVY_BGR} }}')
+        i += 1
+        for si, (buoc, yeu_cau, ket_qua, tu_kiem) in enumerate(steps, start=1):
+            out.append(f'Com {{ $sh = $wb.Worksheets.Item({S}); $sh.Range("A{i}").Value2 = {_ps_str(f"{gi}.{si}")}; '
+                       f'$sh.Range("B{i}").Value2 = {_ps_str(buoc)}; $sh.Range("B{i}").Font.Bold = $true; '
+                       f'$sh.Range("C{i}").Value2 = {_ps_str(yeu_cau)}; $sh.Range("D{i}").Value2 = {_ps_str(ket_qua)}; '
+                       f'$sh.Range("E{i}").Value2 = {_ps_str(tu_kiem)} }}')
+            i += 1
+    if n:
+        out.append(f'Com {{ $sh = $wb.Worksheets.Item({S}); $r = $sh.Range("A5:E{4 + n}"); $r.WrapText = $true; $r.VerticalAlignment = -4160; '
+                   f'$r.Borders.LineStyle = 1; $r.Borders.Color = 12566463; $sh.Range("A5:E{4 + n}").Rows.AutoFit() | Out-Null }}')
+    if g.checks:
+        r0 = g.check_row0()
+        out.append(f'''
+Com {{
+    $sh = $wb.Worksheets.Item({S})
+    $sh.Range("A{r0}").Value2 = {_ps_str(g.check_title)}; $sh.Range("A{r0}").Font.Bold = $true
+    $sh.Range("B{r0 + 1}").Value2 = "Chỉ tiêu"; $sh.Range("C{r0 + 1}").Value2 = "Kết quả"
+    $sh.Range("D{r0 + 1}").Value2 = {_ps_str(g.before_label)}; $sh.Range("E{r0 + 1}").Value2 = {_ps_str(g.after_label)}
+    $sh.Range("F{r0 + 1}").Value2 = "Trạng thái"
+    $h = $sh.Range("B{r0 + 1}:F{r0 + 1}"); $h.Font.Bold = $true; $h.Font.Color = {_WHITE_BGR}; $h.Interior.Color = {_NAVY_BGR}
+    $sh.Range("C{r0 + 2}:E{r0 + 1 + len(g.checks)}").NumberFormat = "#,##0"
+    $sh.Range("B{r0 + 2}:B{r0 + 1 + len(g.checks)}").WrapText = $true
+    $sh.Range("A{r0 + 2}:F{r0 + 1 + len(g.checks)}").VerticalAlignment = -4160
+}}''')
+        for j, (label, formula, before, after) in enumerate(g.checks):
+            r = r0 + 2 + j
+            status = f'=IF(C{r}=D{r},"{g.before_status}",IF(C{r}=E{r},"{g.after_status}","✘ Kiểm tra lại"))'
+            out.append(f'Com {{ $sh = $wb.Worksheets.Item({S}); $sh.Range("B{r}").Value2 = {_ps_str(label)}; '
+                       f'$sh.Range("C{r}").Formula = {_ps_str(formula)}; $sh.Range("D{r}").Value2 = {before}; '
+                       f'$sh.Range("E{r}").Value2 = {after}; $sh.Range("F{r}").Formula = {_ps_str(status)}; $sh.Rows.Item({r}).RowHeight = 28 }}')
+    return out
+
+
 def _esc_ps_dq(s: str) -> str:
     """Escape một chuỗi để nhúng an toàn trong PowerShell here-string double-quote (@\"...\"@): nhân đôi backtick và $."""
     return s.replace("`", "``").replace("$", "`$")
@@ -81,7 +171,10 @@ def _ps_str(s: str) -> str:
     return "'" + str(s).replace("'", "''") + "'"
 
 
-def run(path, queries, table_loads=(), model_loads=(), pivots=(), kiemtra=None, checks=(), first_sheet=None):
+def run(path, queries, table_loads=(), model_loads=(), pivots=(), kiemtra=None, checks=(), first_sheet=None,
+        guide=None, last_sheet=None, active_sheet=None):
+    """guide: Guide (sheet hướng dẫn của file demo); last_sheet: đưa sheet đó xuống cuối; active_sheet: mở file ở sheet đó
+    (không đổi thứ tự). first_sheet: đưa sheet lên đầu và mở file ở đó."""
     if sys.platform != "win32":
         raise RuntimeError("powerquery_com chỉ chạy trên Windows (Excel qua COM).")
     path = os.path.abspath(path)
@@ -181,8 +274,18 @@ Com {{
             for j, text in enumerate(["Cách dùng"] + list(kiemtra.steps)):
                 lines.append(f'Com {{ $sh = $wb.Worksheets.Item({_ps_str(kiemtra.sheet)}); $sh.Range("A{r0 + j}").Value2 = {_ps_str(text)} }}')
 
+    if guide:
+        lines.extend(_guide_ps(guide))
+
+    if last_sheet:                    # đưa sheet xuống cuối (bản giảng viên của file demo: Huong_dan để cuối)
+        lines.append(f'Com {{ $sl = $wb.Worksheets.Item({_ps_str(last_sheet)}); $nn = $wb.Worksheets.Count; '
+                     f'if ($sl.Index -ne $nn) {{ $sl.Move([System.Reflection.Missing]::Value, $wb.Worksheets.Item($nn)) }} }}')
+
     if first_sheet:                   # đưa sheet lên đầu và mở file ở sheet đó
         lines.append(f'Com {{ $s0 = $wb.Worksheets.Item({_ps_str(first_sheet)}); if ($s0.Index -ne 1) {{ $s0.Move($wb.Worksheets.Item(1)) }}; [void]$s0.Activate() }}')
+
+    if active_sheet:                  # mở file ở sheet làm việc, không đổi thứ tự sheet
+        lines.append(f'Com {{ [void]$wb.Worksheets.Item({_ps_str(active_sheet)}).Activate() }}')
 
     lines.append('Com { $x.CalculateFull() }')
     cells_ps = ", ".join(_ps_str(c) for c in checks)

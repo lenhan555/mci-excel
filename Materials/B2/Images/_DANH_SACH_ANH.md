@@ -6,7 +6,6 @@ Sau khi thêm ảnh, chạy trong `2_Dataset/`:
 
 ```bash
 python _generator/build_slides_b2.py           # in ra các khung [CHỤP] còn thiếu ảnh
-python _generator/build_student_slides.py B2
 python _generator/build_docs_b2.py             # rồi xuất lại B2_Handout.pdf bằng Word
 ```
 

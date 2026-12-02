@@ -1,0 +1,33 @@
+{
+ "marks": [
+  {
+   "id": "q2b_datetable",
+   "start": 1.0009047985076904,
+   "caps": [
+    {
+     "t": 1.0010454654693604,
+     "dur": 4,
+     "text": "Chọn bảng Calendar, rồi một ô trong cột Date"
+    },
+    {
+     "t": 6.99014949798584,
+     "dur": 5,
+     "text": "Design → Mark as Date Table → Mark as Date Table"
+    },
+    {
+     "t": 15.526483535766602,
+     "dur": 4,
+     "text": "Chọn cột Date làm khóa của bảng ngày, bấm OK"
+    },
+    {
+     "t": 21.45791792869568,
+     "dur": 5,
+     "text": "Calendar đã là Date Table: hàm thời gian như SAMEPERIODLASTYEAR chạy đúng"
+    }
+   ],
+   "fast": [],
+   "end": 25.458075046539307
+  }
+ ],
+ "total": 26.016831874847412
+}

@@ -1,0 +1,33 @@
+{
+ "marks": [
+  {
+   "id": "q8_insight",
+   "start": 1.0005803108215332,
+   "caps": [
+    {
+     "t": 1.0007054805755615,
+     "dur": 5,
+     "text": "Sheet Insight: mỗi câu chuyện đủ Situation · Complication · Resolution"
+    },
+    {
+     "t": 6.207612991333008,
+     "dur": 6,
+     "text": "Hàng tiêu đề: S (con số có mốc so sánh), C (nguyên nhân đã kiểm chứng), R (đề xuất gửi đúng người)"
+    },
+    {
+     "t": 12.782800197601318,
+     "dur": 6,
+     "text": "Một câu chuyện mẫu: kênh giao hàng tăng nhanh, hoa hồng kéo biên xuống"
+    },
+    {
+     "t": 15.874041080474854,
+     "dur": 6,
+     "text": "Phép thử: đọc xong, hỏi \"vậy thì sao?\" — nếu chỉ lặp lại con số thì chưa phải insight"
+    }
+   ],
+   "fast": [],
+   "end": 21.874409675598145
+  }
+ ],
+ "total": 22.425325870513916
+}

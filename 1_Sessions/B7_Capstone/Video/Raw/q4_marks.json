@@ -1,0 +1,43 @@
+{
+ "marks": [
+  {
+   "id": "q4_kpi",
+   "start": 1.0005249977111816,
+   "caps": [
+    {
+     "t": 1.0006213188171387,
+     "dur": 5,
+     "text": "Tạo sheet KPI_Cards, gõ tên measure ở cột A"
+    },
+    {
+     "t": 16.305058479309082,
+     "dur": 5,
+     "text": "Công thức CUBEVALUE có sẵn ở Kiem_tra_KhoiDau: chọn ô C9, Ctrl+C"
+    },
+    {
+     "t": 27.90915870666504,
+     "dur": 5,
+     "text": "Chọn B2:B7 rồi Ctrl+V: dán công thức vào cả sáu ô"
+    },
+    {
+     "t": 40.46161913871765,
+     "dur": 6,
+     "text": "Đổi tên measure: bấm F2 trong ô, bôi đen Total Revenue, dán tên measure mới (Ctrl+V)"
+    },
+    {
+     "t": 119.38437604904175,
+     "dur": 5,
+     "text": "Ba thẻ tỷ lệ: chọn B5:B7, Ctrl+Shift+5 (định dạng %), rồi Increase Decimal"
+    },
+    {
+     "t": 130.48315501213074,
+     "dur": 6,
+     "text": "So với số khóa tháng 1: 236.751.800 · 2.772 đơn · AOV 85.408 · GM 66,9% · 86,6% target"
+    }
+   ],
+   "fast": [],
+   "end": 135.4833643436432
+  }
+ ],
+ "total": 135.90654468536377
+}

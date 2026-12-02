@@ -160,7 +160,8 @@ def fill_de_bai(de, f):
     """Ghi toàn bộ sheet De_bai. de: worksheet rỗng. f: số liệu đã định dạng (xem build_steps)."""
     de["A1"] = "BÀI TẬP VỀ NHÀ BUỔI 3 (BẮT BUỘC) - BÁO CÁO PIVOT 4 THÁNG ĐẦU NĂM 2025"; de["A1"].font = TITLE
     de["A2"] = (f"Nộp trước Buổi 4. Dữ liệu tháng 1 đến 4/2025 đã làm giàu (tblSales4T, {f['rows']} dòng). "
-                "Phòng IT vừa ghép thêm tháng 4 vào, hãy kiểm tra trước khi tin các con số.")
+                "Phòng IT vừa ghép thêm tháng 4 vào, hãy kiểm tra trước khi tin các con số. "
+                "Bài tập dượt cho bài capstone: tiêu chí C4 (KPI & Measure: KPI tính đúng, đối soát với số hệ thống).")
     de["A2"].font = NOTE
     de["A3"] = "Nộp bài tại https://hocvien.mcivietnam.com/auth#/ - Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678"; de["A3"].font = BOLD
     de["A4"] = "Cách làm: đi lần lượt từ Câu 0 đến Câu 7, mỗi dòng Bước là một thao tác. Làm xong bước nào thì đối chiếu cột \"Bạn sẽ thấy\" rồi mới sang bước tiếp."

@@ -1,0 +1,46 @@
+START Wed 14/10/2026  0:02:47.76 
+Dựng B5_Demo_Model.xlsx (từ đáp án B4, Excel qua COM, vài phút)...
+  · tables=6
+  · start: relationships=0, measures=0
+  · sau khi dung: relationships=0, measures=0
+Dựng B5_Demo_Model_HocVien.xlsx (từ bản giảng viên: Huong_dan lên đầu, tiêu đề VÍ DỤ)...
+  · tables=6
+  · start: relationships=0, measures=0
+  · sau khi dung: relationships=0, measures=0
+Dựng B5_Demo_DAX.xlsx (từ đáp án B4, Excel qua COM, vài phút)...
+  · tables=6
+  · start: relationships=0, measures=0
+  · sau khi dung: relationships=6, measures=0
+Dựng B5_Demo_DAX_HocVien.xlsx (từ bản giảng viên: Huong_dan lên đầu, tiêu đề VÍ DỤ)...
+  · tables=6
+  · start: relationships=6, measures=0
+  · sau khi dung: relationships=6, measures=0
+
+Xong. Chạy lại với --check để in số bảng / relationship / measure / sheet của 4 file.
+EXIT_BUILD=0 
+== B5_Demo_Model.xlsx
+tables: Product=40, Store=12, Customer=1500, Target=144, Calendar=731, Sales=30247
+relationships: 0  measures: 0
+sheets: Sales | Product | Store | KPI_SUMIFS | Sales_PQ | Huong_dan
+pivots: 0
+
+== B5_Demo_Model_HocVien.xlsx
+tables: Product=40, Store=12, Customer=1500, Target=144, Calendar=731, Sales=30247
+relationships: 0  measures: 0
+sheets: Huong_dan | Sales | Product | Store | KPI_SUMIFS | Sales_PQ
+pivots: 0
+
+== B5_Demo_DAX.xlsx
+tables: Product=40, Store=12, Customer=1500, Target=144, Calendar=731, Sales=30247
+relationships: 6  measures: 0
+sheets: Sales | Product | Store | KPI_SUMIFS | Sales_PQ | PV_Loc | Huong_dan
+pivots: 0
+
+== B5_Demo_DAX_HocVien.xlsx
+tables: Product=40, Store=12, Customer=1500, Target=144, Calendar=731, Sales=30247
+relationships: 6  measures: 0
+sheets: Huong_dan | Sales | Product | Store | KPI_SUMIFS | Sales_PQ | PV_Loc
+pivots: 0
+
+EXIT_CHECK=0 
+DONE 

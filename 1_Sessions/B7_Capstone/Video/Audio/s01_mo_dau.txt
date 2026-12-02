@@ -1,0 +1,1 @@
+Chào các bạn. Video này đi qua bài capstone buổi bảy, từ lúc mở file đến lúc nộp bài. Khách hàng là Lan Phương, Giám đốc Vận hành của Hạt Việt Coffee. Việc cần làm là một dashboard cho Ban điều hành, và mỗi tháng chỉ cần bấm Refresh All. Bài có sáu chặng, mỗi chặng kết thúc ở một số khóa. Ra đúng số thì đi tiếp, ra khác thì tìm nguyên nhân, đừng sửa số cho khớp.

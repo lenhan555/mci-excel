@@ -1,0 +1,1 @@
+Bước một, dựng mô hình. Mở Power Pivot, vào Diagram View, rồi kéo từng cột khóa từ bảng nhiều sang bảng một: SKU sang tblProduct, Branch_Code sang tblBranch, Channel_Code sang tblChannel, Customer_ID sang tblCustomer, Order_Date sang Calendar. Rồi hai quan hệ của bảng Target. Đủ bảy quan hệ.

@@ -244,17 +244,18 @@ figure(d, "Duplicate Values tô màu hai dòng P021 (dòng 22–23)", "Practice/
 
 # 9 Homework
 d.add_heading("9. Bài tập về nhà (bắt buộc)", level=2)
-rich(d, [("File đề: ", {"bold": True}), ("B2_BTVN_MCI_Mart_T4_2025.xlsx — dữ liệu tháng 4/2025 đã làm sạch (tblSales_T4, 1.919 dòng) cùng bảng Store, Product. "
-                                         "Nộp trước Buổi 3, tên file B2_BTVN_<HoTen>.xlsx. Sheet De_bai ghi đủ yêu cầu.", {})])
+rich(d, [("File đề: ", {"bold": True}), ("B2_BTVN_MCI_Mart_T4_2025.xlsx — dữ liệu tháng 4/2025 (tblSales_T4, 1.919 dòng) cùng bảng Store, Product, sheet So_lieu_he_thong để đối soát, khung CuaHang và KPI. "
+                                         "Mỗi việc luyện một nhóm hàm của buổi. Nộp trước Buổi 3, tên file B2_BTVN_<HoTen>.xlsx. Sheet De_bai ghi từng bước.", {})])
 rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/ — Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678", {})])
-for s in ["XLOOKUP Region (tblStore), Category và Unit_Cost (tblProduct). Có ô #N/A thì tìm nguyên nhân (gợi ý: =LEN của mã) và sửa, không dùng IFERROR để che.",
-          "Thêm COGS, Gross_Margin, Phan_khuc (IFS theo Unit_Price, ngưỡng như trên lớp).",
-          "Sheet KPI: bảng Doanh thu Miền × Ngành hàng bằng MỘT công thức SUMIFS kéo ra cả bảng ($ hỗn hợp), có dòng và cột Tổng.",
-          "Cùng sheet: bảng theo Miền gồm Doanh thu, Số đơn (Line_No = 1), AOV, Gross Margin %; dòng Tổng tính tổng ÷ tổng.",
-          "Sheet KPI_Card: card cho Avg Order Value (10 trường). Sheet Insight: 1 câu có con số có so sánh, nguyên nhân khả dĩ, hàm ý."]:
+for s in ["Việc 1, tra cứu: thêm Region, Store_Name (bắt buộc INDEX + MATCH), Category, Unit_Cost vào tblSales_T4. Có ô #N/A thì tìm nguyên nhân bằng LEN của mã và sửa bằng TRIM, không dùng IFERROR để che.",
+          "Việc 2, text và date: Nhan_CH (&), Thang_nam (TEXT), Thu (WEEKDAY kiểu 2), Loai_ngay (IF): 561 dòng cuối tuần.",
+          "Việc 3, logic: COGS, Gross_Margin, Phan_khuc (IFS theo Unit_Price), Dong_lon (IF + AND), Can_xac_nhan (IF + OR).",
+          "Việc 4, tổng hợp và đối soát: sheet CuaHang (COUNTIFS, SUMIFS theo từng cửa hàng, trừ số hệ thống; cửa hàng lệch thì sửa Quantity dạng chữ bằng VALUE), sheet KPI (Miền × Ngành hàng bằng MỘT công thức SUMIFS: kéo xuống rồi Ctrl + R sang phải; bảng theo Miền có AOV, Gross Margin %; bảng AVERAGEIFS ngày thường và cuối tuần).",
+          "Việc 5, thống kê: AVERAGE, MEDIAN, MIN, MAX, STDEV.S của doanh thu 12 cửa hàng, RANK.EQ xếp hạng, cờ “Cần chú ý” khi thấp hơn Trung bình trừ Độ lệch chuẩn; so Trung bình với Trung vị của doanh thu từng dòng hàng.",
+          "Việc 6, insight: sheet Insight ghi 2 lỗi đã sửa và 1 câu có con số có so sánh, nguyên nhân khả dĩ, hàm ý."]:
     bullet(d, s)
 rich(d, [("Tự kiểm tra trước khi nộp: ", {"bold": True, "color": NAVY}),
-         ("không còn #N/A; doanh thu 296.965.000 VNĐ; 966 đơn; COGS 196.595.000 VNĐ; Gross Margin 33,8%.", {})])
+         ("không còn #N/A; CuaHang lệch 0 ở cả 12 cửa hàng (3.448 sản phẩm); doanh thu 296.965.000 VNĐ; 966 đơn; COGS 196.595.000 VNĐ; Gross Margin 33,8%.", {})])
 
 # 10 Checklist
 h = d.add_heading("10. Checklist trước Buổi 3", level=2); h.paragraph_format.keep_with_next = True

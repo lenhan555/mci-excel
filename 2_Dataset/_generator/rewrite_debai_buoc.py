@@ -46,7 +46,7 @@ CONTENT = {
          "Column profile: Order_Date nhỏ nhất 01/04/2025, lớn nhất 30/04/2025."),
         ("Kiểu số", "Unit_Price → Using Locale: Whole Number, Vietnamese (Vietnam); Line_No, Quantity → Whole Number.",
          "Unit_Price là số nguyên đầy đủ (19000, không phải 19).", "Column profile: Unit_Price từ 10.000 đến 650.000."),
-        ("Bỏ dòng tổng", "Bỏ dòng \"Tổng cộng\" cuối mỗi file.", "Không còn dòng \"Tổng cộng\".", "Lọc thử: không còn giá trị \"Tổng cộng\" trong bảng."),
+        ("Bỏ dòng tổng", "Đếm dòng trước (Transform → Count Rows, đọc số rồi xóa bước đếm). Bỏ dòng \"Tổng cộng\" cuối mỗi file, đếm lại. Ghi hai số ra giấy hoặc Notepad; mọi số ghi trong lúc làm đều để ở đó, đến bước 7.2 mới chép vào sheet Insight.", "Không còn dòng \"Tổng cộng\". Bạn đã ghi số dòng trước và sau.", "Trước 1.873 dòng, sau 1.861 dòng; lọc thử không còn giá trị \"Tổng cộng\"."),
         ("Cột Revenue", "Thêm cột Revenue = Quantity × Unit_Price. Chưa sửa Product_Code và chưa Remove Duplicates (làm ở việc 4).", "Revenue bằng Quantity × Unit_Price ở mọi dòng.", "Column profile: Error = 0, Empty = 0."),
     ]),
     ("Kiểm tra mã sản phẩm và dòng trùng", [
@@ -55,15 +55,15 @@ CONTENT = {
          "Query Merge ra số dòng lớn hơn 0: đây là các mã sai dạng chưa sửa.", "Transform → Count Rows của query Merge = 8."),
         ("Trim rồi ghi số dòng", "Quay lại Sales_T4: Product_Code → Transform → Format → Trim. Mở query Merge, ghi số dòng (lần 2).",
          "Số dòng nhỏ hơn lần 1: còn các mã viết thường.", "Count Rows của query Merge = 4."),
-        ("UPPERCASE rồi ghi số dòng", "Sales_T4: Product_Code → Format → UPPERCASE. Mở query Merge, ghi số dòng (lần 3). Đưa ba số vào sheet Insight.",
+        ("UPPERCASE rồi ghi số dòng", "Sales_T4: Product_Code → Format → UPPERCASE. Mở query Merge, ghi số dòng (lần 3).",
          "Query Merge ra 0 dòng. Product_Code chỉ còn dạng P001 đến P040 viết hoa.", "Count Rows của query Merge = 0; Product_Code dài đúng 4 ký tự."),
-        ("Bỏ dòng trùng", "Sales_T4: Remove Duplicates (cả bảng).", "Không còn dòng trùng.", "Đã chọn tất cả các cột trước khi bấm Remove Duplicates."),
+        ("Bỏ dòng trùng", "Sales_T4: đếm dòng (Count Rows, rồi xóa bước đếm), chọn tất cả các cột → Remove Duplicates, đếm lại. Ghi hai số.", "Không còn dòng trùng. Bạn đã ghi số dòng trước và sau.", "Trước 1.861 dòng, sau 1.858 dòng."),
     ]),
     ("Đối soát với hệ thống", [
         ("Group By theo cửa hàng", "Tạo query Reference từ Sales_T4 → Group By Store_Code: So_dong = Count Rows, Tong_SL = Sum Quantity, Doanh_thu = Sum Revenue.",
          "Bảng Group By có 12 dòng, 4 cột Store_Code | So_dong | Tong_SL | Doanh_thu.", "Bảng có đúng 12 dòng, mỗi cửa hàng một dòng."),
         ("So với số hệ thống", "So từng cửa hàng với sheet So_lieu_he_thong. Cửa hàng nào lệch, vì sao?",
-         "Bạn chỉ ra được cửa hàng lệch và số chênh.", "Cửa hàng nào lệch thì ghi tên và số chênh vào Insight trước khi sửa."),
+         "Bạn chỉ ra được cửa hàng lệch và số chênh.", "Cửa hàng nào lệch thì ghi lại tên và số chênh trước khi sửa."),
         ("Xử lý chênh lệch", "Xử lý bằng thư mục Bo_sung (không gõ tay số liệu), Refresh All đến khi khớp cả 12 cửa hàng.",
          "Cả 3 cột khớp So_lieu_he_thong ở 12/12 cửa hàng; dòng tổng: 1.919 dòng · 3.448 · 296.965.000 VNĐ.",
          "Hiệu số với So_lieu_he_thong bằng 0 ở mọi ô."),
@@ -81,9 +81,9 @@ CONTENT = {
         ("Close & Load", "Close & Load: Sales_T4 và KetQua_T4 ra sheet (Table); các query còn lại Only Create Connection.",
          "Workbook có hai sheet mới Sales_T4 và KetQua_T4 dạng Table; các query còn lại ở trạng thái Connection only.",
          "Sales_T4 1.919 dòng, KetQua_T4 12 dòng. Refresh All không báo lỗi."),
-        ("Ghi các lỗi đã sửa", "Sheet Insight: ghi các lỗi đã sửa (loại lỗi, số dòng).",
+        ("Ghi các lỗi đã sửa", "Sau khi Close & Load, mở sheet Insight: chép các số đã ghi ở bước 3.4, 4.2–4.5 và 5.2, rồi liệt kê các lỗi đã sửa (loại lỗi, số dòng, cách sửa).",
          "Sheet Insight liệt kê ít nhất 3 lỗi (loại lỗi · số dòng · cách sửa), trong đó có lỗi phát hiện nhờ đối soát ở việc 5.",
-         "Mỗi lỗi có đủ loại lỗi, số dòng và cách sửa."),
+         "Mỗi lỗi có đủ loại lỗi, số dòng và cách sửa; các số đã ghi trong lúc làm đều có trên sheet."),
         ("Viết insight", "Sheet Insight: viết 1 câu insight có con số so sánh, nguyên nhân khả dĩ, hàm ý.",
          "1 câu insight đủ ba phần.", "Con số trong câu khớp bảng KetQua_T4."),
     ]),
@@ -180,7 +180,7 @@ CONTENT = {
 }
 
 NUM = re.compile(r"\d+(?:[.,/]\d+)*%?")
-num_tokens = lambda s: {t for t in NUM.findall(re.sub(r"(?:việc|bước|câu) \d+(?:\.\d+)?", "", s, flags=re.I)) if len(t) > 1}
+num_tokens = lambda s: {t for t in NUM.findall(re.sub(r"(?:việc|bước|câu) \d+(?:\.\d+)?(?:(?:, |–| và )\d+(?:\.\d+)?)*", "", s, flags=re.I)) if len(t) > 1}
 
 
 def flat_rows(tasks):

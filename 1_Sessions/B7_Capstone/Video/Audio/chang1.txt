@@ -1,0 +1,1 @@
+Chặng một, viết brief. Sheet Brief gồm người xem, tần suất refresh và quyết định mà dashboard hỗ trợ. Rồi bốn câu hỏi, mỗi câu đủ chỉ số, chiều, thời gian và mốc so sánh. Cuối cùng là mục dữ liệu chưa trả lời được, ví dụ gần hai phần ba dòng bán không có mã khách.

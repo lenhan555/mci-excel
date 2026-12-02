@@ -118,12 +118,45 @@ tc_sheet = cells("So_lieu_Tai_chinh", tc_items, {"A": 8, "B": 17, "C": 10, "D": 
                  numfmt={f"B5:D{last}": "#,##0", f"F5:F{last}": "#,##0", f"E5:E{last}": "0.00%", f"G5:G{last}": "0.0%"})
 
 # ---------------------------------------------------------------- De_bai
-TASKS = [('1', 'Đối soát', 'So từng chỉ tiêu, từng tháng của BaoCao_KinhDoanh với So_lieu_Tai_chinh: doanh thu, số đơn, AOV, GM%, % đạt target. Mỗi lỗi gốc ghi một dòng vào Nhat_ky_doi_soat: chỉ tiêu, số báo cáo cũ, số Tài chính, chênh lệch, nguyên nhân, cách sửa. Chỉ tiêu bị kéo theo (ví dụ AOV kéo theo số đơn) ghi chung dòng với lỗi gốc.', 'Nhat_ky_doi_soat có đúng 4 dòng, mỗi dòng một lỗi gốc và nêu các chỉ tiêu bị ảnh hưởng. Doanh thu khớp Tài chính ở cả 4 tháng. Lỗi nhỏ nhất chỉ lệch dưới nửa điểm phần trăm, nên phải so từng ô mới thấy.', 'Tháng 4: báo cáo cũ ghi đạt 8,1% target, Tài chính ghi 103,1%. Doanh thu cả 4 tháng không lệch.'),
-    ('2', 'Sửa mô hình thành hình ngôi sao', 'Power Pivot → Diagram View. Kéo Target[Ngay_Dau_Thang] thả lên Calendar[Date]. Ẩn khỏi Client Tools các cột khóa và cột ngày của hai bảng fact (Sales: Nam, Thang, Order_Date, Store_Code, Product_Code, Customer_ID; Target: Store_Code, Thang, Ngay_Dau_Thang). Calendar → Design → Mark as Date Table, chọn cột Date. Chụp Diagram View, dán vào sheet Brief_Insight (bên dưới dòng 3).', 'Diagram View là hình ngôi sao: hai bảng fact Sales và Target cùng nối Store và Calendar. Danh sách trường của Pivot không còn các cột đã ẩn.', '6 bảng, 6 relationship. Calendar hiện biểu tượng bảng ngày. Ảnh Diagram View nằm trên sheet Brief_Insight.'),
-    ('3', 'Viết lại KPI bằng explicit measure', 'Viết measure theo tầng (measure cơ sở → measure dẫn xuất): Total Revenue, Total Orders (DISTINCTCOUNT của Order_ID, không đếm dòng), Avg Order Value, Gross Margin % (tổng ÷ tổng, dùng Total COGS đã làm ở Slide 15 và 17), Active Customers, Revenue YoY %, Total Target, Revenue vs Target %, Variance. Thêm like-for-like (chỉ cửa hàng mở trước 01/01/2024): Revenue LFL = CALCULATE([Total Revenue], Store[Open_Date] < DATE(2024, 1, 1)), Revenue LFL LY, YoY LFL %. Cuối cùng xóa 6 measure KD.', 'Mô hình có đủ 12 measure nêu ở cột Yêu cầu và không còn measure KD. Mỗi measure dẫn xuất gọi measure cơ sở bằng [tên], không gõ lại công thức.', 'Tháng 4/2025: Total Orders = 966, Gross Margin % = 33,8%, Revenue LFL = 280.658.000.'),
-    ('4', 'Dựng lại báo cáo', 'Sheet BaoCao_KinhDoanh: xóa Pivot cũ, dựng Pivot mới từ measure của bạn. Rows = Calendar[Thang], Filters = Calendar[Nam] chọn 2025, tháng 1–4. Cột: Total Revenue, Total Target, Revenue vs Target %, Total Orders, Avg Order Value, Gross Margin %. Thêm một Pivot cửa hàng × tháng cho Revenue vs Target % (bên dưới Pivot chính) để tìm cửa hàng dưới 80% target. Tạo sheet mới BaoCao_LFL: Revenue YoY % và YoY LFL % theo tháng. Đối soát lại với So_lieu_Tai_chinh.', 'BaoCao_KinhDoanh khớp So_lieu_Tai_chinh ở 4 tháng × 5 chỉ tiêu, chênh lệch bằng 0. BaoCao_LFL có 4 dòng tháng và dòng Grand Total.', 'BaoCao_LFL, Grand Total: YoY cả chuỗi +21,0%, like-for-like +13,3%. Cửa hàng dưới 80% target: T2 có 5, T3 có 5, T4 có 2.'),
-    ('5', 'KPI_Dictionary', 'Mỗi measure ở việc 3 một dòng: định nghĩa, công thức DAX, grain, dimensions, owner, target, ngưỡng Warning / Critical và cột Giới hạn. Cột Giới hạn nói rõ khi nào KPI dễ hiểu sai: Revenue vs Target % không theo ngành hàng; Gross Margin % dùng một bảng giá vốn cho mọi năm; YoY cả chuỗi gồm ST12 chưa có kỳ gốc.', 'KPI_Dictionary có 12 dòng, không ô nào trống ở cột DAX và Giới hạn. Giới hạn của ba KPI nêu trên viết bằng lời của bạn.', 'Công thức DAX trong từ điển giống hệt measure trong mô hình.'),
-    ('6', 'Brief_Insight', 'Viết 3 câu hỏi đo lường được cho Sales Director. Mỗi câu có đủ chỉ số · chiều · thời gian · mốc so sánh và ghi tên sheet chứa Pivot trả lời. Ví dụ: "Doanh thu theo vùng, tháng 4/2025, vùng nào tăng dưới 10% so với tháng 4/2024?". Sau đó viết 1 câu insight gồm con số có so sánh · nguyên nhân khả dĩ · hàm ý.', 'Brief_Insight có 3 câu hỏi, mỗi câu đủ 4 thành phần và ghi tên sheet Pivot; 1 câu insight đủ 3 phần; con số trong insight khớp Pivot.', 'Insight có đủ ba vế (so sánh, nguyên nhân, hàm ý), không dừng ở việc đọc lại con số.')]
+GM_GAP = {m: abs(MON[m]["tc_gm"] - MON[m]["cu_gm_avg"]) * 100 for m in M14}   # điểm phần trăm, dùng cho đề và đáp án
+GM_GAP_TXT = f"{min(GM_GAP.values()):.2f}–{max(GM_GAP.values()):.2f}".replace(".", ",")
+assert min(GM_GAP.values()) > 0
+M4 = MON["4"]
+N_MEASURE = 13          # 4 cơ sở + 4 dẫn xuất + 2 YoY + 3 like-for-like (chưa kể Total COGS); khớp danh sách bước 3.2–3.5
+# Dòng nhóm: (số, tên nhóm, "", "", ""); dòng bước: (1.1, bước, yêu cầu, kết quả kỳ vọng, tự kiểm tra) — cùng bố cục đề B2, B4
+TASKS = [
+    ('1', 'Đối soát báo cáo cũ với số Tài chính', '', '', ''),
+    ('1.1', 'Xem báo cáo cũ', 'Mở sheet BaoCao_KinhDoanh. Pivot này dùng 6 measure phòng Kinh doanh viết sẵn, tên bắt đầu bằng KD: KD Doanh thu, KD Target, KD % dat, KD So don, KD AOV, KD GM %. Xem công thức: Power Pivot → Measures → Manage Measures.', 'Bạn thấy công thức của 6 measure KD.', 'Danh sách Manage Measures có đúng 6 measure, đều bắt đầu bằng KD.'),
+    ('1.2', 'So từng ô', 'So BaoCao_KinhDoanh với So_lieu_Tai_chinh theo từng tháng, ở 5 chỉ tiêu: doanh thu, số đơn, AOV, Gross Margin %, % đạt target. So đến 2 chữ số thập phân của phần trăm.', f'Doanh thu khớp ở cả 4 tháng; 4 chỉ tiêu còn lại lệch. Gross Margin % là chỉ tiêu khó thấy nhất: chỉ lệch {GM_GAP_TXT} điểm phần trăm.', f'Tháng 4: báo cáo cũ ghi đạt {p(M4["cu_vs_target"])} target, Tài chính ghi {p(M4["tc_vs_target"])}.'),
+    ('1.3', 'Ghi nhật ký đối soát', 'Mỗi lỗi gốc ghi một dòng vào Nhat_ky_doi_soat: chỉ tiêu, số báo cáo cũ, số Tài chính, chênh lệch, nguyên nhân, cách sửa. Chỉ tiêu bị kéo theo ghi chung dòng với lỗi gốc (ví dụ AOV sai vì số đơn sai). Gợi ý: có hai lỗi gốc cùng làm sai % đạt target. Một lỗi nằm ở mô hình (xem Diagram View); một lỗi nằm ở cách dựng Pivot (đọc dòng 2 sheet BaoCao_KinhDoanh: tháng lấy từ cột của bảng nào?).', 'Nhat_ky_doi_soat có đúng 4 dòng, mỗi dòng một lỗi gốc, có nguyên nhân và cách sửa.', 'Hai dòng về % đạt target có hai nguyên nhân khác nhau.'),
+    ('2', 'Sửa mô hình thành hình ngôi sao (slide 12, 20, 27)', '', '', ''),
+    ('2.1', 'Nối Target vào Calendar', 'Power Pivot → Diagram View. Kéo Target[Ngay_Dau_Thang] thả lên Calendar[Date].', 'Target nối cả Store và Calendar.', 'Mô hình có 6 relationship.'),
+    ('2.2', 'Ẩn cột trùng', 'Trong Diagram View, chuột phải → Hide from Client Tools các cột của hai bảng fact đã có ở bảng lookup. Sales: Nam, Thang, Order_Date, Store_Code, Product_Code, Customer_ID. Target: Store_Code, Thang, Ngay_Dau_Thang.', 'Khung PivotTable Fields không còn các cột vừa ẩn.', 'Mở Sales trong PivotTable Fields: không còn Nam, Thang.'),
+    ('2.3', 'Đánh dấu bảng ngày', 'Chọn bảng Calendar → Design → Mark as Date Table, chọn cột Date → OK.', 'Calendar là bảng ngày, các hàm thời gian (bước 3.4) chạy đúng.', 'Calendar hiện biểu tượng bảng ngày.'),
+    ('2.4', 'Chụp Diagram View', 'Chụp Diagram View (Win + Shift + S), dán vào sheet Brief_Insight, bên dưới dòng 3.', 'Diagram View là hình ngôi sao: hai bảng fact Sales và Target cùng nối Store và Calendar.', '6 bảng, 6 relationship trên ảnh.'),
+    ('3', f'Viết lại KPI bằng explicit measure: {N_MEASURE} measure (slide 15–17, 22–28)', '', '', ''),
+    ('3.1', 'Cột COGS và Total COGS', 'File chưa có giá vốn. Thêm cột tính vào bảng Sales (như slide 15):\nCOGS = Sales[Quantity] * RELATED(Product[Unit_Cost])\nRồi thêm measure phụ (như slide 17):\nTotal COGS = SUM(Sales[COGS])', 'Bảng Sales có cột COGS; có measure Total COGS.', 'Cột COGS không ô nào trống.'),
+    ('3.2', 'Measure cơ sở (4)', 'Total Revenue (SUM của Revenue), Total Orders (DISTINCTCOUNT của Order_ID, không đếm dòng), Active Customers (DISTINCTCOUNT của Customer_ID), Total Target (SUM của Target[Target]).', '4 measure cơ sở.', f'Tháng 4/2025: Total Orders = {n(M4["tc_orders"])}, Total Target = {n(M4["tc_target"])}.'),
+    ('3.3', 'Measure dẫn xuất (4)', 'Avg Order Value, Gross Margin % (tổng ÷ tổng, dùng Total COGS), Revenue vs Target %, Variance (doanh thu trừ target). Dùng DIVIDE; gọi measure cơ sở bằng [tên], không gõ lại công thức.', '4 measure dẫn xuất, mỗi measure chỉ gọi measure khác.', f'Tháng 4/2025: Gross Margin % = {p(M4["tc_gm"])}, Revenue vs Target % = {p(M4["tc_vs_target"])}.'),
+    ('3.4', 'So với cùng kỳ (2)', 'Revenue LY (doanh thu cùng kỳ năm trước, DATEADD như slide 27) và Revenue YoY % (chặn ô trống bằng IF(ISBLANK(…)) như slide 27).', '2 measure thời gian.', f'Tháng 1–4/2025 cộng dồn: Revenue YoY % = {sp(H["ytd_yoy_t4"])}.'),
+    ('3.5', 'Like-for-like (3)', 'Chỉ tính cửa hàng mở trước 01/01/2024 (slide 28):\nRevenue LFL = CALCULATE([Total Revenue], Store[Open_Date] < DATE(2024, 1, 1))\nRevenue LFL LY: giống Revenue LY nhưng dùng [Revenue LFL].\nYoY LFL %: giống Revenue YoY % nhưng dùng hai measure LFL.', '3 measure like-for-like.', 'Tháng 4/2025: Revenue LFL = 280.658.000.'),
+    ('3.6', 'Xóa measure KD', 'Manage Measures: xóa 6 measure KD (Pivot cũ trên BaoCao_KinhDoanh sẽ trống, bạn dựng lại ở bước 4.1).', f'Mô hình có {N_MEASURE} measure KPI và Total COGS; không còn measure KD.', f'Manage Measures: {N_MEASURE + 1} measure.'),
+    ('4', 'Dựng lại báo cáo', '', '', ''),
+    ('4.1', 'Pivot theo tháng', 'Sheet BaoCao_KinhDoanh: xóa Pivot cũ, chèn PivotTable From Data Model vào ô A8. Filters: Calendar → Nam, chọn 2025. Rows: Calendar → Thang. Bấm mũi tên cạnh Row Labels, chỉ tick 1, 2, 3, 4 → OK (Target có đủ 12 tháng, không lọc thì tháng 5–12 vẫn hiện). Values: Total Revenue, Total Target, Revenue vs Target %, Total Orders, Avg Order Value, Gross Margin %.', 'Pivot có 4 dòng tháng và dòng Grand Total, khớp So_lieu_Tai_chinh ở 4 tháng × 5 chỉ tiêu.', f'% đạt target tháng 1–4: {" · ".join(p(MON[m]["tc_vs_target"]) for m in M14)}.'),
+    ('4.2', 'Pivot cửa hàng × tháng', 'Bên dưới Pivot tháng, thêm Pivot: Rows Store → Store_Code, Columns Calendar → Thang (lọc 1–4), Filters Nam = 2025, Values Revenue vs Target %. Tìm các ô dưới 80%.', 'Bạn chỉ ra được cửa hàng dưới 80% target ở từng tháng.', 'Số cửa hàng dưới 80%: ' + " · ".join(f"T{m}: {len(H['below80'][m])}" for m in M14) + '.'),
+    ('4.3', 'Sheet BaoCao_LFL', 'Tạo sheet mới BaoCao_LFL, chèn Pivot From Data Model: Filters Nam = 2025, Rows Calendar → Thang (lọc 1–4), Values Revenue YoY % và YoY LFL %.', 'BaoCao_LFL có 4 dòng tháng và dòng Grand Total.', f'Grand Total: YoY cả chuỗi {sp(H["ytd_yoy_t4"])}, like-for-like {sp(H["lfl_ytd_yoy"])}.'),
+    ('5', 'KPI_Dictionary', '', '', ''),
+    ('5.1', 'Mỗi measure một dòng', f'Sheet KPI_Dictionary: mỗi measure ở bước 3.2–3.5 một dòng ({N_MEASURE} dòng; không cần dòng Total COGS). Điền KPI, Measure, DAX, Định dạng, Grain, Dimensions, Owner, Target, Warning / Critical, Giới hạn. Owner, target, ngưỡng: lấy theo bảng KPI dictionary ở slide 30 và KPI Definition Card Buổi 2; measure nào chưa có thì ghi "–".', f'KPI_Dictionary có {N_MEASURE} dòng; không ô nào trống ở cột DAX.', 'Chép DAX từ Manage Measures: công thức giống hệt measure trong mô hình.'),
+    ('5.2', 'Cột Giới hạn', 'Viết khi nào KPI dễ hiểu sai. Bắt buộc ba KPI: Revenue vs Target % không xem theo ngành hàng; Gross Margin % dùng một bảng giá vốn cho mọi năm; Revenue YoY % cả chuỗi gồm ST12 chưa có kỳ gốc.', 'Giới hạn của ba KPI trên viết bằng lời của bạn.', 'Mỗi câu nói rõ trường hợp nào thì KPI sai hoặc không so được.'),
+    ('6', 'Brief_Insight', '', '', ''),
+    ('6.1', '3 câu hỏi đo lường được', 'Viết 3 câu hỏi cho Sales Director. Mỗi câu đủ chỉ số · chiều · thời gian · mốc so sánh, và ghi tên sheet có Pivot trả lời. Ví dụ: "Doanh thu theo miền, tháng 4/2025, miền nào tăng dưới 10% so với tháng 4/2024?"', '3 câu hỏi, mỗi câu đủ 4 thành phần và ghi tên sheet Pivot.', 'Mỗi câu có một con số làm mốc so sánh.'),
+    ('6.2', '1 câu insight', 'Viết 1 câu insight: con số có so sánh · nguyên nhân khả dĩ · hàm ý.', '1 câu đủ 3 phần; con số khớp Pivot của bạn.', 'Câu có chữ chỉ nguyên nhân (do, vì) và chữ chỉ việc cần làm (nên, cần).'),
+]
+GROUP_ROWS = [i for i, t in enumerate(TASKS, start=6) if "." not in t[0]]
+# Chuỗi trong script PowerShell mang xuống dòng CRLF; bỏ CR để ô chỉ còn LF (không hiện _x000D_)
+DE_FIX_CR = ("$ws = $wb.Worksheets.Item('De_bai'); foreach ($c in $ws.UsedRange.Cells) "
+             "{ if ($c.Value2 -is [string] -and $c.Value2.Contains([string][char]13)) { $c.Value2 = $c.Value2.Replace([string][char]13, '') } }; " +
+             "; ".join(f"$ws.Range('A{r}:E{r}').WrapText = $false; $ws.Rows({r}).RowHeight = 18" for r in GROUP_ROWS))   # dòng nhóm: chữ tràn sang cột trống, không bị cắt
 SELF = [
     f"Tháng 4/2025: doanh thu {n(MON['4']['tc_rev'])} VNĐ · {n(MON['4']['tc_orders'])} đơn · AOV {n(MON['4']['tc_aov'])} · GM {p(MON['4']['tc_gm'])} · đạt {p(MON['4']['tc_vs_target'])} target",
     f"% đạt target tháng 1–4: {' · '.join(p(MON[m]['tc_vs_target']) for m in M14)}",
@@ -135,16 +168,19 @@ SELF = [
 de_items = [("A1", 'BÀI TẬP VỀ NHÀ BUỔI 5 (BẮT BUỘC): KIỂM TOÁN BÁO CÁO CỦA PHÒNG KINH DOANH'),
             ("A2", 'Nộp trước Buổi 6. Đặt tên file: B5_BTVN_<HoTen>.xlsx (làm ngay trên file này). Tình huống: phòng Kinh doanh gửi Sales Director báo cáo tháng 1–4/2025 (sheet BaoCao_KinhDoanh), còn phòng Tài chính báo số khác (sheet So_lieu_Tai_chinh). Bạn là BI analyst được giao kiểm tra: số nào đúng, vì sao lệch, và sửa thế nào để hai phòng dùng chung một định nghĩa. Bài tập dượt capstone B7: tiêu chí C3 (Mô hình dữ liệu) và C4 (KPI); việc 6 dượt thêm C1 (Câu hỏi) và C6 (Insight).'),
             ("A3", 'Nộp bài tại https://hocvien.mcivietnam.com/auth#/ — Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678'),
-            ("A4", 'Không bấm Refresh All trong file này: dữ liệu đã nằm sẵn trong Data Model (6 bảng: Sales, Product, Store, Customer, Calendar, Target). Chỉ dựng Pivot từ 6 bảng này, không kéo trường từ các bảng khác nếu thấy trong tab All.')]
-it, last, _ = block("De_bai", 5, ['#', 'Việc cần làm', 'Yêu cầu', 'Kết quả kỳ vọng', 'Tự kiểm tra nhanh'], TASKS)
+            ("A4", 'Không bấm Refresh All trong file này: dữ liệu đã nằm sẵn trong Data Model (6 bảng: Sales, Product, Store, Customer, Calendar, Target). Sheet Sales_PQ là nguồn của bảng Sales, chỉ để xem, không sửa. Trong khung PivotTable Fields chỉ dùng 6 bảng này; nếu tab All hiện thêm bảng khác thì không kéo trường của bảng đó.')]
+it, last, _ = block("De_bai", 5, ['#', 'Bước', 'Yêu cầu', 'Kết quả kỳ vọng', 'Tự kiểm tra nhanh'], TASKS)
 de_items += it
 kr = last + 2
 de_items.append((f"A{kr}", "Tự kiểm tra trước khi nộp"))
 for i, tx in enumerate(SELF, start=kr + 1):
     de_items.append((f"B{i}", "☐ " + tx))
 de_items.append((f"A{kr + len(SELF) + 2}", 'Gợi ý: xem handout B5, mục 9 (bài tập về nhà) và KPI Definition Card của Buổi 2.'))
-de_sheet = cells("De_bai", de_items, {"A": 5, "B": 30, "C": 75, "D": 55, "E": 42}, bold=["A5:E5", f"A{kr}"], fill={"A5:E5": NAVY},
-                 font_color={"A5:E5": "FFFFFF"}, wrap=[f"A6:E{last}", "A2:E3"])
+de_sheet = cells("De_bai", de_items, {"A": 5, "B": 30, "C": 75, "D": 55, "E": 42},
+                 bold=["A5:E5", f"A{kr}"] + [f"A{r}:E{r}" for r in GROUP_ROWS], fill={"A5:E5": NAVY},
+                 font_color={"A5:E5": "FFFFFF"} | {f"A{r}:E{r}": NAVY for r in GROUP_ROWS}, wrap=[f"A6:E{last}", "A2:E4"])
+de_sheet.merge = ["A2:E2", "A3:E3", "A4:E4"]          # cột A hẹp: không gộp thì chữ dồn thành cột dọc
+de_sheet.heights = {2: 48, 3: 18, 4: 34}
 
 # ---------------------------------------------------------------- Nhat_ky_doi_soat / KPI_Dictionary / Brief_Insight (mẫu trống cho học viên)
 nk_head = ["Chỉ tiêu", "Số báo cáo cũ", "Số Tài chính", "Chênh lệch", "Nguyên nhân", "Cách sửa"]
@@ -157,12 +193,12 @@ nk_sheet = cells("Nhat_ky_doi_soat", nk_items, {"A": 28, "B": 18, "C": 16, "D": 
 kd_head = ["KPI", "Measure", "DAX", "Định dạng", "Grain", "Dimensions", "Owner", "Target", "Warning / Critical", "Giới hạn / ghi chú"]
 kd_items = [("A1", 'KPI DICTIONARY: MCI Mart'),
             ("A2", "Một dòng cho mỗi measure đã viết ở việc 3. Cột Giới hạn: nói rõ khi nào KPI này không được dùng hoặc dễ hiểu sai.")]
-it, last, _ = block("KPI_Dictionary", 4, kd_head, [()] * 12)
+it, last, _ = block("KPI_Dictionary", 4, kd_head, [()] * N_MEASURE)
 kd_items += it
 kd_sheet = cells("KPI_Dictionary", kd_items, {"A": 20, "B": 20, "C": 52, "D": 10, "E": 14, "F": 28, "G": 15, "H": 15, "I": 14, "J": 60},
                  bold=["A4:J4"], fill={"A4:J4": NAVY}, font_color={"A4:J4": "FFFFFF"})
 bi_items = [("A1", "BRIEF CHO SALES DIRECTOR"),
-            ("A3", "Ảnh Diagram View của bạn (dán dưới đây, bên dưới dòng này):"),
+            ("A3", "Ảnh Diagram View của bạn (dán bên dưới dòng này):"),
             ("A22", '3 câu hỏi đo lường được (chỉ số · chiều · thời gian · mốc so sánh), mỗi câu ghi tên sheet có Pivot trả lời:'),
             ("A23", "1."), ("A25", "2."), ("A27", "3."),
             ("A30", "Câu insight (con số có so sánh · nguyên nhân khả dĩ · hàm ý):")]
@@ -240,7 +276,7 @@ errs = [("#", "Lỗi cài sẵn", "Báo cáo cũ (T1 · T2 · T3 · T4) và số
          "Hàng, cột, bộ lọc phải lấy từ bảng lookup (Calendar). Thang của Sales không lọc được Target.",
          "Rows = Calendar[Thang], Filters = Calendar[Nam]. Ẩn Sales[Nam], Sales[Thang] khỏi Client Tools.", "C3"),
         ("3", "GM% = trung bình biên từng dòng (AVERAGEX)",
-         f"{' · '.join(p(MON[m]['cu_gm_avg'], 2) for m in M14)}. Tài chính: {' · '.join(p(MON[m]['tc_gm'], 2) for m in M14)} (lệch 0,1–0,5 điểm). Khó thấy nhất.",
+         f"{' · '.join(p(MON[m]['cu_gm_avg'], 2) for m in M14)}. Tài chính: {' · '.join(p(MON[m]['tc_gm'], 2) for m in M14)} (lệch {GM_GAP_TXT} điểm). Khó thấy nhất.",
          "Trung bình của tỷ lệ: dòng chai trà xanh mười nghìn đồng có trọng số ngang dòng hộp quà Tết sáu trăm năm mươi nghìn đồng.",
          "Measure tổng ÷ tổng: DIVIDE([Total Revenue] - [Total COGS], [Total Revenue]).", "C4"),
         ("4", "Số đơn = đếm dòng (COUNTROWS)",
@@ -285,7 +321,7 @@ nk_rows = [
     ("% đạt target (T1–T4), cùng triệu chứng với dòng trên", " · ".join(p(MON[m]["cu_vs_target"]) for m in M14), " · ".join(p(MON[m]["tc_vs_target"]) for m in M14), "Lệch hàng chục điểm",
      "Lỗi 2: Pivot lấy tháng từ Sales[Thang] (cột của bảng fact), không lọc được Target; sửa lỗi 1 mà chưa sửa lỗi này thì Target vẫn lặp",
      "Rows = Calendar[Thang], Filters = Calendar[Nam]; ẩn Sales[Nam], Sales[Thang] khỏi Client Tools"),
-    ("Gross Margin % (T1–T4)", " · ".join(p(MON[m]["cu_gm_avg"], 2) for m in M14), " · ".join(p(MON[m]["tc_gm"], 2) for m in M14), "−0,1 đến −0,5 điểm",
+    ("Gross Margin % (T1–T4)", " · ".join(p(MON[m]["cu_gm_avg"], 2) for m in M14), " · ".join(p(MON[m]["tc_gm"], 2) for m in M14), f"−{GM_GAP_TXT.replace('–', ' đến −')} điểm",
      "Lỗi 3: trung bình biên từng dòng, dòng hàng rẻ có trọng số ngang dòng hàng đắt",
      "Measure tổng ÷ tổng: DIVIDE([Total Revenue] - [Total COGS], [Total Revenue])"),
     ("Số đơn và AOV (T1–T4)",
@@ -314,9 +350,12 @@ kd_add = [("A21", "Revenue like-for-like"), ("B21", "Revenue LFL"), ("C21", "CAL
           ("E21", "tháng"), ("F21", "region, month"), ("G21", "Finance"), ("J21", "Chỉ 11 cửa hàng mở trước 01/01/2024; loại ST12."),
           ("A22", ""), ("B22", "Revenue LFL LY"), ("C22", "CALCULATE([Revenue LFL], DATEADD(Calendar[Date], -1, YEAR))"), ("D22", "#,##0"), ("J22", "Cần Calendar là bảng ngày."),
           ("A23", "Revenue YoY like-for-like"), ("B23", "YoY LFL %"), ("C23", "IF(ISBLANK([Revenue LFL]), BLANK(), DIVIDE([Revenue LFL] - [Revenue LFL LY], [Revenue LFL LY]))"),
-          ("D23", "0,0%"), ("E23", "tháng"), ("F23", "region, month"), ("G23", "Finance"), ("J23", "So sánh công bằng khi có cửa hàng mới; trống khi không có kỳ gốc.")]
+          ("D23", "0,0%"), ("E23", "tháng"), ("F23", "region, month"), ("G23", "Finance"), ("J23", "So sánh công bằng khi có cửa hàng mới; trống khi không có kỳ gốc."),
+          ("A25", f"Chấm: đề yêu cầu {N_MEASURE} dòng (bước 3.2–3.5): Total Revenue, Total Orders, Active Customers, Total Target, Avg Order Value, "
+                  "Gross Margin %, Revenue vs Target %, Variance, Revenue LY, Revenue YoY %, Revenue LFL, Revenue LFL LY, YoY LFL %. "
+                  "Total COGS, Revenue All Stores, % Revenue Share, Revenue YTD là measure phụ của file Practice, học viên không bắt buộc ghi.")]
 kd_add = [(a, v) for a, v in kd_add if v != ""]
-kd_ans = Cells("KPI_Dictionary", kd_add, wrap=["C21:C23", "J21:J23"])
+kd_ans = Cells("KPI_Dictionary", kd_add, wrap=["C21:C23", "J21:J23"], bold=["A25"])
 
 ANS_SHEETS = [kd_ans, tc_sheet, nk_ans, bi_ans, kt_sheet, da_sheet, ins_sheet]
 
@@ -332,13 +371,26 @@ def main():
         if os.path.exists(HW_ANS):
             _, log = run(HW_ANS, HW_ANS, checks=CHECKS)
         return
+    if "--patch" in sys.argv:
+        # Chỉ ghi lại các sheet chữ trên 2 file đã dựng; giữ nguyên Data Model, measure KD, Pivot.
+        # Dùng khi file nguồn B4/B5 Practice đã đổi sau lần dựng đầy đủ (không dựng lại từ đầu được nữa).
+        de_order = ["De_bai", "BaoCao_KinhDoanh", "So_lieu_Tai_chinh", "Nhat_ky_doi_soat", "KPI_Dictionary", "Brief_Insight"]
+        _, log = run(HW_DE, HW_DE, delete_sheets=["De_bai", "KPI_Dictionary", "Brief_Insight"], cells=[de_sheet, kd_sheet, bi_sheet],
+                     first_sheets=de_order, active_sheet="De_bai", raw_post=DE_FIX_CR)
+        print("\n".join("  · " + x for x in log))
+        result, log = run(HW_ANS, HW_ANS, delete_sheets=["Nhat_ky_doi_soat", "Dap_an_loi"], cells=[kd_ans, nk_ans, da_sheet], checks=CHECKS,
+                          first_sheets=["Kiem_tra", "BaoCao_KinhDoanh", "BaoCao_LFL", "So_lieu_Tai_chinh", "Nhat_ky_doi_soat", "KPI_Dictionary",
+                                        "Brief_Insight", "Dap_an_loi", "Insight_mau"], active_sheet="Kiem_tra")
+        print("\n".join("  · " + x for x in log))
+        print(f"Kiem_tra BTVN: {sum(v == '✔' for v in result)}/{len(result)} ✔")
+        return
     for f in (B4_ANSWER, B5_ANSWER):
         if not os.path.exists(f):
             sys.exit(f"Không thấy file nguồn: {f}")
     print("Dựng đề (từ đáp án B4)...")
     _, log = run(B4_ANSWER, HW_DE, delete_sheets=DROP_OLD, rels=DE_RELS, measures=KD, pivots=[DE_PIVOT], cells=DE_SHEETS,
                  first_sheets=["De_bai", "BaoCao_KinhDoanh", "So_lieu_Tai_chinh", "Nhat_ky_doi_soat", "KPI_Dictionary", "Brief_Insight"],
-                 active_sheet="De_bai")
+                 active_sheet="De_bai", raw_post=DE_FIX_CR)
     for line in log:
         print("  ·", line)
     print("Dựng đáp án (từ đáp án Practice B5)...")

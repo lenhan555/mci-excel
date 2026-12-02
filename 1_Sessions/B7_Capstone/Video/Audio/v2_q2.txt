@@ -1,0 +1,1 @@
+Định dạng measure: chọn ô measure, dùng nhóm Formatting trên tab Home. Các tỷ lệ chọn phần trăm rồi giảm một chữ số thập phân. Các measure số chọn dấu phân cách hàng nghìn.

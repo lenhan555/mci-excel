@@ -8,7 +8,6 @@ Sau khi thêm ảnh, chạy trong `2_Dataset/`:
 
 ```bash
 python3 _generator/build_slides_b3.py           # in ra các khung [CHỤP] còn thiếu ảnh
-python3 _generator/build_student_slides.py B3
 python3 _generator/build_docs_b3.py             # rồi xuất lại B3_Handout.pdf bằng Word
 ```
 
@@ -18,7 +17,7 @@ Chụp trên bản giảng viên của file Demo. Bảng này trùng với bản
 
 | Tên file | Nội dung cần chụp | File · sheet · vùng | Slide |
 |---|---|---|---|
-| S09_create_pivot.png | Hộp Create PivotTable: Table/Range = tblSales, New Worksheet | `Demo/B3_Demo_Pivot.xlsx` · Sales · chọn A2 → Insert → PivotTable → From Table/Range | 9 |
+| S09_create_pivot.png | Hộp Create PivotTable: Table/Range = tblSales, Existing Worksheet, Location PV_MienThang!$A$3 (**chụp lại**: ảnh hiện có là New Worksheet) | `Demo/B3_Demo_Pivot.xlsx` · Sales · chọn A2 → Insert → PivotTable → From Table/Range | 9 |
 | S10_field_list.png | Pivot Region × Thang (3 × 3 + Grand Total) và khung PivotTable Fields: Region ở Rows, Thang ở Columns, Sum of Revenue ở Values | `Demo/B3_Demo_Pivot.xlsx` · PV_MienThang (sheet vừa tạo) · A3:E8 + khung Fields | 10 |
 | S11_pivot_vs_sumifs.png | Pivot Miền × Tháng và khối đối soát; chọn B13, thanh công thức hiện `=GETPIVOTDATA("Doanh thu",$A$4,"Region","Bắc","Thang",3)`; chênh lệch 0 | `Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx` · PV_MienThang · A4:D15 | 11 |
 | S12a_refresh_table_vs_range.png | Sau khi dán 10 dòng tháng 4 và Refresh All: PV_Table tổng 942.937.000, PV_Vung vẫn 941.454.000 (hai cửa sổ cạnh nhau) | `Demo/B3_Demo_Refresh.xlsx` · PV_Table, PV_Vung · A3:B7 | 12 |

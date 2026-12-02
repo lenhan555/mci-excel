@@ -8,7 +8,6 @@ Sau khi thêm ảnh, chạy trong `2_Dataset/`:
 
 ```bash
 python3 _generator/build_slides_b5.py           # in ra các khung [CHỤP] còn thiếu ảnh
-python3 _generator/build_student_slides.py B5
 python3 _generator/build_docs_b5.py             # rồi xuất lại B5_Handout.pdf bằng Word
 ```
 
@@ -55,4 +54,4 @@ Theo dàn ý handout ở Phụ lục kịch bản B5. Tên và vùng chốt khi 
 **Trạng thái (03/10/2026):** đã chụp đủ 24/24 ảnh (19 ảnh deck S-series + 5 ảnh handout H01–H05), chụp trên bản sao trong `1_Sessions/B5_Data_Model_DAX/_capture/` (file gốc Demo/Practice không bị sửa). Ghi chú: số liệu trong ảnh theo định dạng en-US (dấu phẩy ngăn nghìn, dấu chấm thập phân); H02 gồm cửa sổ Power Pivot + Pivot hierarchy; H03 dùng bản sao Answer có thêm quan hệ inactive Customer[Home_Store_Code]→Store; H05 dựng trên bản sao Demo (bảng `Muc` 80/90/100% không nối relationship, measure `Stores Duoi Nguong`, slicer chọn 90% → tháng 1–4 = 0 · 8 · 6 · 4, tổng 12 cửa hàng); sheet `PV_Nguong` không có trong file Practice, học viên tự dựng theo mục 8 handout. Ảnh S19, S22–S25, S27b, S28, S30 chụp trên bản sao file đáp án Practice (sheet `PV_Loc`, `PV_Target`, `PV_Target_CuaHang`, `PV_YoY`, `PV_GM_Nam`); S16 trên bản sao `Demo/B5_Demo_DAX.xlsx` (sheet `PV_Loc`, Pivot ở ô A3); chân slide ghi đúng nguồn này (sửa 13/10/2026).
 
 
-**03/10/2026:** đã chạy lại `build_slides_b5.py` → `build_student_slides.py B5` (deck 39 slide, đủ ảnh) và viết + chạy `build_docs_b5.py` (handout 9 mục, 5/5 ảnh, không còn [CHỤP]). Mục 8 handout hướng dẫn học viên dựng sheet `PV_Nguong` (bảng `Muc`, measure `Stores Duoi Nguong`, slicer) trên bản sao file đáp án; sheet này chưa nằm trong `Practice/`. Grand Total = 12 trong ảnh H05 là so doanh thu T1–T4 với target cả năm, không phải tổng các tháng. `B5_Handout.pdf` đã xuất bằng Word (8 trang).
+**03/10/2026:** đã chạy lại `build_slides_b5.py` (deck 39 slide, đủ ảnh) và viết + chạy `build_docs_b5.py` (handout 9 mục, 5/5 ảnh, không còn [CHỤP]). Mục 8 handout hướng dẫn học viên dựng sheet `PV_Nguong` (bảng `Muc`, measure `Stores Duoi Nguong`, slicer) trên bản sao file đáp án; sheet này chưa nằm trong `Practice/`. Grand Total = 12 trong ảnh H05 là so doanh thu T1–T4 với target cả năm, không phải tổng các tháng. `B5_Handout.pdf` đã xuất bằng Word (8 trang).

@@ -1,0 +1,1 @@
+Trước khi nộp, tự hỏi ba câu. Một, về pipeline: nếu thả thêm một file rồi bấm Refresh, mọi thứ có chạy sạch không? Hai, về dashboard: nhìn năm giây, Ban điều hành có thấy ngay điều cần quyết định không? Ba, về insight: mỗi câu có trả lời được câu vậy thì sao không? Chặng nào chưa xong thì cứ nộp phần đã có, còn hơn không nộp. Chúc các bạn làm bài tốt.

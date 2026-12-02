@@ -1,0 +1,68 @@
+{
+ "marks": [
+  {
+   "id": "q1_measures",
+   "start": 1.0001184940338135,
+   "caps": [
+    {
+     "t": 1.0002033710479736,
+     "dur": 5,
+     "text": "Power Pivot → Calculation Area: gõ tên measure, dấu :=, rồi công thức DAX"
+    },
+    {
+     "t": 5.000577688217163,
+     "dur": 3,
+     "text": "Measure 1/10: AOV"
+    },
+    {
+     "t": 12.631346225738525,
+     "dur": 3,
+     "text": "Measure 2/10: GM %"
+    },
+    {
+     "t": 23.503730535507202,
+     "dur": 3,
+     "text": "Measure 3/10: Net GM %"
+    },
+    {
+     "t": 37.73750114440918,
+     "dur": 3,
+     "text": "Measure 4/10: Revenue PY"
+    },
+    {
+     "t": 49.31318998336792,
+     "dur": 3,
+     "text": "Measure 5/10: Revenue YoY %"
+    },
+    {
+     "t": 59.46537780761719,
+     "dur": 3,
+     "text": "Measure 6/10: Revenue LFL"
+    },
+    {
+     "t": 71.36624073982239,
+     "dur": 3,
+     "text": "Measure 7/10: Revenue LFL PY"
+    },
+    {
+     "t": 82.23860359191895,
+     "dur": 3,
+     "text": "Measure 8/10: Revenue LFL YoY %"
+    },
+    {
+     "t": 95.46200919151306,
+     "dur": 3,
+     "text": "Measure 9/10: Target Guard"
+    },
+    {
+     "t": 122.49746179580688,
+     "dur": 3,
+     "text": "Measure 10/10: Revenue vs Target %"
+    }
+   ],
+   "fast": [],
+   "end": 133.2557487487793
+  }
+ ],
+ "total": 133.82365322113037
+}

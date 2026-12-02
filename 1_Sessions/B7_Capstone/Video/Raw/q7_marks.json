@@ -1,0 +1,28 @@
+{
+ "marks": [
+  {
+   "id": "q7_layout",
+   "start": 1.0000834465026855,
+   "caps": [
+    {
+     "t": 1.0001482963562012,
+     "dur": 6,
+     "text": "Hai Slicer đang chồng lên biểu đồ: bấm chọn Slicer, giữ phím mũi tên để dời"
+    },
+    {
+     "t": 7.226327419281006,
+     "dur": 4,
+     "text": "Dời tiếp Slicer Thang ra khỏi biểu đồ"
+    },
+    {
+     "t": 12.967947483062744,
+     "dur": 5,
+     "text": "Bấm tháng 3 trong Slicer Thang: PivotTable và biểu đồ chỉ còn tháng 3"
+    }
+   ],
+   "fast": [],
+   "end": 40.58628797531128
+  }
+ ],
+ "total": 40.95371055603027
+}

@@ -72,6 +72,10 @@ class Cells:
     fill: dict = field(default_factory=dict)         # vùng → màu nền hex RRGGBB
     font_color: dict = field(default_factory=dict)   # vùng → màu chữ hex
     wrap: list = field(default_factory=list)         # vùng xuống dòng
+    merge: list = field(default_factory=list)        # vùng gộp ô
+    borders: list = field(default_factory=list)      # vùng kẻ viền mảnh xám
+    autofit: list = field(default_factory=list)      # vùng tự giãn chiều cao dòng (sau khi wrap)
+    heights: dict = field(default_factory=dict)      # dòng → chiều cao (pt), cho ô gộp (AutoFit không chạy với ô gộp)
     title: str = ""                                  # vùng A1 kiểu tiêu đề (đậm, 14, navy) nếu khác rỗng
 
 
@@ -88,7 +92,7 @@ def _member(field_: str, key) -> str:
     return f"{field_}.&[{key}]"
 
 
-def build_ps(work, res, delete_sheets=(), rels=(), measures=(), pivots=(), cells=(), checks=(), active_sheet=None, first_sheets=()):
+def build_ps(work, res, delete_sheets=(), rels=(), measures=(), pivots=(), cells=(), checks=(), active_sheet=None, first_sheets=(), raw_pre="", raw_post=""):
     L = [_HEADER.replace("__WORK__", _ps(work))]
     L.append("$m = Com { $wb.Model }")
     L.append("for ($i=0; $i -lt 40; $i++) { $n = 0; try { $m = $wb.Model; $n = $m.ModelTables.Count } catch { }; if ($n -gt 0) { break }; try { $x.CalculateUntilAsyncQueriesDone() } catch { }; Start-Sleep -Seconds 3 }")
@@ -112,6 +116,9 @@ try {{ Com {{ [void]$m.ModelMeasures.Add({_ps(ms.name)}, $t, {_ps(ms.formula)}, 
 catch {{ Com {{ [void]$m.ModelMeasures.Add({_ps(ms.name)}, $t, {_ps('=' + ms.formula)}, $f, {_ps(ms.description)}) }}; [void]$log.Add('measure can dau = : ' + {_ps(ms.name)}) }}""")
 
     L.append('[void]$log.Add("sau khi dung: relationships=" + (Com { $m.ModelRelationships.Count }) + ", measures=" + (Com { $m.ModelMeasures.Count }))')
+
+    if raw_pre:  # đoạn PowerShell tự viết, chạy sau measure, trước Pivot / ô (build_b7_mau.py: Pivot, Slicer)
+        L.append(raw_pre)
 
     for pv in pivots:
         L.append(_sheet_get_or_add(pv.sheet))
@@ -166,8 +173,19 @@ catch {{ Com {{ [void]$m.ModelMeasures.Add({_ps(ms.name)}, $t, {_ps('=' + ms.for
             L.append(f"Com {{ $sh.Range({_ps(rng)}).Font.Color = {_bgr(col)} }}")
         for rng in c.wrap:
             L.append(f"Com {{ $sh.Range({_ps(rng)}).WrapText = $true; $sh.Range({_ps(rng)}).VerticalAlignment = -4160 }}")
+        for rng in c.merge:
+            L.append(f"Com {{ $sh.Range({_ps(rng)}).Merge() }}")
+        for rng in c.borders:
+            L.append(f"Com {{ $sh.Range({_ps(rng)}).Borders.LineStyle = 1; $sh.Range({_ps(rng)}).Borders.Color = 12566463 }}")
+        for rng in c.autofit:
+            L.append(f"Com {{ [void]$sh.Range({_ps(rng)}).Rows.AutoFit() }}")
+        for row, h in c.heights.items():
+            L.append(f"Com {{ $sh.Rows.Item({row}).RowHeight = {h} }}")
         if c.title:
             L.append(f"Com {{ $sh.Range('A1').Font.Bold = $true; $sh.Range('A1').Font.Size = 14; $sh.Range('A1').Font.Color = {_bgr('203864')} }}")
+
+    if raw_post:  # đoạn PowerShell tự viết, chạy sau khi ghi ô (biểu đồ, định dạng, Protect)
+        L.append(raw_post)
 
     # thứ tự sheet: các sheet trong first_sheets đặt lên đầu, theo đúng thứ tự
     for name in reversed(list(first_sheets)):
@@ -235,7 +253,7 @@ function Com([scriptblock]$b) {
   for ($i = 0; ; $i++) {
     try { return (& $b) }
     catch {
-      $busy = $_.Exception.ToString() -match '0x80010001|0x8001010A|RPC_E_CALL_REJECTED|RPC_E_SERVERCALL_RETRYLATER'
+      $busy = $_.Exception.ToString() -match '0x80010001|0x8001010A|0x800AC472|RPC_E_CALL_REJECTED|RPC_E_SERVERCALL_RETRYLATER'
       if ($busy -and $i -lt 600) { Start-Sleep -Milliseconds 500 } else { throw }
     }
   }

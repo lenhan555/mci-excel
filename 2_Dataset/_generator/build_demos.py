@@ -8,6 +8,7 @@ import pandas as pd
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
+from guide_table import guide_table
 
 ROOT = os.path.normpath(os.environ.get("MCI_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 B1 = f"{ROOT}/1_Sessions/B1_Nen_tang_Excel_Du_lieu"
@@ -26,6 +27,7 @@ NOTE = Font(name=F, size=10, italic=True, color="585858")
 DATE_FMT = "dd/mm/yyyy"
 NUM_FMT = "#,##0"
 PCT_FMT = "0.0%"
+TODO_FILL = PatternFill("solid", fgColor="E2EFDA")   # ô để trống cho học viên tự viết công thức trong buổi (CLAUDE.md)
 
 def set_widths(ws, widths):
     for i, w in enumerate(widths, start=1):
@@ -45,29 +47,42 @@ def guide(ws, title, steps):
             c.alignment = Alignment(wrap_text=True, vertical="top")
     set_widths(ws, [8, 70, 45])
 
-def save_both(wb, name, work_sheet, hv_replace=()):
-    """Lưu 2 bản: bản giảng viên (mở ra là sheet làm việc, Huong_dan để cuối, tránh chiếu lên màn hình)
-    và bản học viên `_HocVien` (Huong_dan đứng đầu; bỏ các câu chỉ dành cho giảng viên)."""
+def save_both(wb, name, work_sheet, hv_replace=(), blank=()):
+    """Lưu 2 bản: bản giảng viên (đủ công thức; mở ra là sheet làm việc, Huong_dan để cuối, tránh chiếu lên màn hình)
+    và bản học viên `_HocVien` (Huong_dan đứng đầu; bỏ các câu chỉ dành cho giảng viên).
+    blank = [(sheet Demo_*, "C2:C4"), ...]: vùng công thức để trống (nền xanh nhạt) ở bản _HocVien, học viên tự viết trong lớp."""
     g = wb["Huong_dan"]
     wb.move_sheet(g, offset=len(wb.sheetnames) - 1 - wb.sheetnames.index("Huong_dan"))
     wb.active = wb.sheetnames.index(work_sheet)
     for ws in wb.worksheets: ws.sheet_view.tabSelected = ws.title == work_sheet
+    if blank:
+        g["A2"] = "Bản giảng viên: công thức đã có sẵn để chiếu kết quả. Khi làm mẫu, xóa vùng ô cần viết rồi gõ lại theo cột Thao tác."
+        g["A2"].font = NOTE
     wb.save(f"{B1_DEMO}/{name}.xlsx")
+    for sh, rng in blank:
+        for row in wb[sh][rng]:
+            for c in row:
+                assert isinstance(c.value, str) and c.value.startswith("="), (name, sh, c.coordinate, c.value)
+                c.value = None; c.fill = TODO_FILL
+    if blank:
+        g["A2"] = "Các ô nền xanh nhạt đang để trống: bạn tự viết công thức vào đó trong buổi học, theo các bước bên dưới."
     g["A1"] = g["A1"].value.replace("DEMO B1", "VÍ DỤ B1")
+    renames = {ws.title: "Vi_du_" + ws.title[len("Demo_"):] for ws in wb.worksheets if ws.title.startswith("Demo_")}
     for row in g.iter_rows(min_row=4):
         for c in row:
             if isinstance(c.value, str):
-                for a, b in hv_replace: c.value = c.value.replace(a, b)
+                for a, b in list(hv_replace) + list(renames.items()): c.value = c.value.replace(a, b)
     for ws in wb.worksheets:
-        if ws.title.startswith("Demo_"): ws.title = "Vi_du_" + ws.title[len("Demo_"):]
+        if ws.title in renames: ws.title = renames[ws.title]
     wb.move_sheet(g, offset=-wb.sheetnames.index("Huong_dan"))
     wb.active = 0
     for ws in wb.worksheets: ws.sheet_view.tabSelected = ws.title == "Huong_dan"
     wb.save(f"{B1_DEMO}/{name}_HocVien.xlsx")
 
 # Dữ liệu gốc: sheet Sales của file Answer (cột A:J là giá trị, K:L là công thức)
-ans = pd.read_excel(f"{B1}/Practice/B1_MCI_Mart_Q1_2025_Answer.xlsx", "Sales", usecols="A:J")
-stores = pd.read_excel(f"{B1}/Practice/B1_MCI_Mart_Q1_2025_Answer.xlsx", "Store")
+B1_ANS = os.environ.get("MCI_B1_ANS") or f"{B1}/Practice/B1_MCI_Mart_Q1_2025_Answer.xlsx"
+ans = pd.read_excel(B1_ANS, "Sales", usecols="A:J")
+stores = pd.read_excel(B1_ANS, "Store")
 revenue = ans.Quantity * ans.Unit_Price
 
 # =====================================================================
@@ -91,20 +106,40 @@ set_widths(ws, [10, 18, 16, 16, 18])
 ws.sheet_view.zoomScale = 160
 
 g = wb.create_sheet("Huong_dan")
-guide(g, "DEMO B1 — % ĐÓNG GÓP THEO MIỀN (slide 19, 21, 22)", [
-    (19, "Xóa nội dung C2:C4 (chọn C2:C4, phím Delete; không xóa cả cột) rồi làm lại trước lớp: gõ =B2/B5 ở C2, kéo xuống C4. Đứng ở C3, nhấn F2.",
-     "Trung, Nam ra #DIV/0!; F2 cho thấy mẫu số trôi xuống B6 (ô trống)."),
-    (19, "Sửa C2 thành =B2/$B$5 (con trỏ ở B5 trong công thức, nhấn F4), kéo lại xuống C4.",
-     f"34,4% / 20,2% / 45,4%; tổng 100% (giống cột D)."),
-    (21, "Chọn D2 → Formulas → Trace Precedents. Chọn B5 → Trace Dependents. Remove Arrows khi xong.",
-     "Mũi tên từ B2, B5 tới D2; từ B5 tới mọi ô % dùng ô tổng: cột C (C2 nếu chưa sửa, C2:C4 sau khi sửa), D2:D4 và E2."),
-    (22, "Chọn E2 → Formulas → Evaluate Formula → bấm Evaluate từng bước.",
-     "B2/$B$5 → 0,344… → IFERROR trả về 0,344…"),
-    (22, "Formulas → Watch Window → Add Watch → chọn B5. Sửa B3 thành 0 để thấy tổng đổi, rồi Ctrl+Z.",
-     "Watch Window hiện B5 = 941.454.000 và đổi ngay khi sửa B3."),
+guide_table(g, "DEMO B1 — % ĐÓNG GÓP THEO MIỀN (slide 19, 21, 22)", [
+    ("Tham chiếu tuyệt đối $ (slide 19)", [
+        ("% sai: không khóa ô tổng",
+         "Sheet Demo_PctShare: gõ C2 =B2/B5, kéo xuống C4. Đứng ở C3, nhấn F2 để xem mẫu số.",
+         "C2 ra 34,4%; C3, C4 ra #DIV/0!. F2 cho thấy mẫu số trôi xuống B6 (ô trống).",
+         "Mẫu số của C3 là B6, của C4 là B7: cả hai đều trống."),
+        ("% đúng: khóa ô tổng bằng $",
+         "Sửa C2 thành =B2/$B$5 (đặt con trỏ vào B5 trong công thức, nhấn F4), kéo lại xuống C4. Gõ D2 =B2/$B$5, kéo xuống D4.",
+         "C và D cùng ra 34,4% · 20,2% · 45,4%; D5 = 100%.",
+         "Cộng ba ô D2:D4 phải ra 100%; không còn #DIV/0!."),
+    ]),
+    ("Trace Precedents / Dependents (slide 21)", [
+        ("Trace Precedents",
+         "Chọn D2 → Formulas → Trace Precedents.",
+         "Mũi tên từ B2 và B5 tới D2.",
+         "Đúng 2 ô nguồn: tử số B2 và mẫu số B5."),
+        ("Trace Dependents",
+         "Chọn B5 → Formulas → Trace Dependents. Xong bấm Remove Arrows.",
+         "Mũi tên từ B5 tới mọi ô % dùng ô tổng: C2:C4, D2:D4 (và E2 nếu đã có).",
+         "Sau Remove Arrows không còn mũi tên nào trên sheet."),
+    ]),
+    ("Evaluate Formula và Watch Window (slide 22)", [
+        ("IFERROR và Evaluate Formula",
+         "Gõ E2 =IFERROR(B2/$B$5,0). Chọn E2 → Formulas → Evaluate Formula → bấm Evaluate từng bước.",
+         "B2/$B$5 → 0,344… → IFERROR trả về 0,344…",
+         "E2 bằng D2 (34,4%)."),
+        ("Watch Window",
+         "Formulas → Watch Window → Add Watch → chọn B5. Sửa B3 thành 0 để thấy tổng đổi, rồi Ctrl+Z.",
+         "Watch Window hiện B5 = 941.454.000 và đổi ngay khi sửa B3.",
+         "Sau Ctrl+Z, B5 về lại 941.454.000."),
+    ]),
 ])
 save_both(wb, "B1_Demo_PctShare", "Demo_PctShare",
-          hv_replace=[("Xóa nội dung C2:C4 (chọn C2:C4, phím Delete; không xóa cả cột) rồi làm lại trước lớp: gõ =B2/B5 ở C2", "Xóa nội dung C2:C4 (chọn C2:C4, phím Delete; không xóa cả cột), rồi gõ =B2/B5 vào C2")])
+          blank=[("Demo_PctShare", "C2:D4"), ("Demo_PctShare", "E2:E2")])
 
 # =====================================================================
 # B1_Demo_Table_Validation.xlsx — slide 26 (Ctrl+T, tự mở rộng), 27 (Data Validation), 28 (Circle Invalid Data)
@@ -164,19 +199,37 @@ for i, row in enumerate(new.itertuples(index=False), start=2):
 set_widths(t, [9, 15, 7, 12, 10, 11, 11, 40, 9, 11])
 
 n = len(demo)
-guide(g, "DEMO B1 — EXCEL TABLE & DATA VALIDATION (slide 26, 27, 28)", [
-    (26, "Sheet Sales: đứng trong vùng dữ liệu → Ctrl + T → tick My table has headers → OK. Table Design → Table Name = tblSales.",
-     f"Table {n:,} dòng".replace(",", ".") + ", tên tblSales."),
-    (26, "Gõ Revenue ở K1; K2: =[@Quantity]*[@Unit_Price] → Enter.",
-     "Cả cột Revenue tự điền."),
-    (26, f"Sheet Them_dong: copy A2:J6 → dán vào A{n + 2} của sheet Sales (ngay dưới bảng).",
-     "5 dòng tháng 4 tự thuộc về tblSales; Revenue tự tính."),
-    (27, "Chọn cột Store_Code (E2:E…) → Data → Data Validation → List, Source = =Store!$A$2:$A$13; tab Error Alert: viết thông báo tiếng Việt.",
-     "Gõ thử ST99 → bị chặn, hiện thông báo tiếng Việt."),
-    (27, "Chọn cột Quantity (I2:I…) → Data Validation → Whole number, greater than 0.",
-     "Gõ thử -1 hoặc 1,5 → bị chặn."),
-    (28, "Data → Data Validation ▾ → Circle Invalid Data.",
-     "Đúng 5 ô bị khoanh: 3 ô ST3 (Miền Bắc) và 2 ô Quantity âm."),
+guide_table(g, "DEMO B1 — EXCEL TABLE & DATA VALIDATION (slide 26, 27, 28)", [
+    ("Excel Table tự mở rộng (slide 26)", [
+        ("Chuyển vùng thành Table",
+         "Sheet Sales: đứng trong vùng dữ liệu → Ctrl + T → tick My table has headers → OK. Table Design → Table Name = tblSales.",
+         f"Table {n:,} dòng".replace(",", ".") + ", tên tblSales.",
+         f"Gõ tblSales vào Name Box: Excel chọn đúng vùng A1:J{n + 1}."),
+        ("Cột Revenue tự điền",
+         "Gõ Revenue ở K1; K2: =[@Quantity]*[@Unit_Price] → Enter.",
+         "Cả cột Revenue tự điền, không cần kéo.",
+         "Dòng cuối của cột K cũng có công thức; không có ô trống."),
+        ("Dán thêm dòng dưới bảng",
+         f"Sheet Them_dong: copy A2:J6 → dán vào A{n + 2} của sheet Sales (ngay dưới bảng).",
+         "5 dòng tháng 4 tự thuộc về tblSales; Revenue tự tính.",
+         f"Table có {n + 5:,} dòng".replace(",", ".") + "; Revenue của 5 dòng mới không trống."),
+    ]),
+    ("Data Validation (slide 27)", [
+        ("Danh sách mã cửa hàng",
+         "Chọn cột Store_Code (E2:E…) → Data → Data Validation → List, Source = =Store!$A$2:$A$13; tab Error Alert: viết thông báo tiếng Việt.",
+         "Chọn ô Store_Code hiện mũi tên thả xuống 12 mã cửa hàng.",
+         "Gõ thử ST99: bị chặn, hiện thông báo tiếng Việt."),
+        ("Số lượng là số nguyên dương",
+         "Chọn cột Quantity (I2:I…) → Data Validation → Whole number, greater than 0.",
+         "Quantity chỉ nhận số nguyên lớn hơn 0.",
+         "Gõ thử -1 và 1,5: cả hai đều bị chặn."),
+    ]),
+    ("Circle Invalid Data (slide 28)", [
+        ("Khoanh ô sai",
+         "Data → Data Validation ▾ → Circle Invalid Data.",
+         "Đúng 5 ô bị khoanh: 3 ô ST3 (Miền Bắc) và 2 ô Quantity âm.",
+         "3 vòng ở cột Store_Code, 2 vòng ở cột Quantity. Clear Validation Circles để xóa vòng."),
+    ]),
 ])
 save_both(wb, "B1_Demo_Table_Validation", "Sales")
 print("ok", sorted(bad.items()))

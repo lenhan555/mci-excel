@@ -138,6 +138,8 @@ Private Sub Cleanup()
     For Each nm In Array("De_bai", "Brief", "Dashboard_Cu", "Nhat_ky_doi_soat", "Insight", "Insight_mau", "PV_Cu", "PV_New", "Dashboard", "Data_Dash", "Cai_dat", "Kiem_tra")
         DelSheet CStr(nm)
     Next
+    wb.Worksheets("Sales").ListObjects("tblSales").ListColumns("Pct_Share").DataBodyRange.Formula = "=[@Revenue]/SUM(tblSales[Revenue])"
+    Chk "repair Sales Pct_Share"
     L "cleanup ok"
 End Sub
 
@@ -252,32 +254,36 @@ Private Sub MakeDeBai()
     ws.Range("A1").Font.Size = 14
     ws.Range("A1").Font.Color = RGB(32, 56, 100)
     ws.Range("A2").Value = "Nộp trước Buổi 7. Đặt tên file: B6_BTVN_<HoTen>.xlsx (làm ngay trên file này). Tình huống: Marketing Director xin một dashboard theo dõi khách hàng tháng 4/2025. Đồng nghiệp đã làm một bản (sheet Dashboard_Cu). Bạn là BI analyst: kiểm tra bản cũ có đáng tin không, rồi làm lại. Bài tập dượt cho bài capstone: tiêu chí C1 (Brief), C5 (Dashboard) và C6 (Insight)."
-    ws.Range("A3").Value = "Nộp bài tại cổng học viên MCI (hocvien.mcivietnam.com). Không bấm Refresh All trong file này: dữ liệu đã nằm sẵn trong Data Model. Chỉ dùng 6 bảng của Data Model; mọi con số trên dashboard mới lấy từ measure có sẵn (không gõ cứng)."
-    ws.Range("A5:C5").Value = Array("#", "Việc cần làm", "Yêu cầu")
-    Hdr ws.Range("A5:C5")
-    ws.Range("A6:C6").Value = Array(1, "Đối soát", "Đối soát từng con số và từng biểu đồ của Dashboard_Cu với measure trong Data Model. Ghi vào Nhat_ky_doi_soat mọi điểm sai: lỗi · số trên dashboard cũ · số đúng · cách sửa. Có 5 lỗi; mỗi lỗi một dòng. (D2: số trông hợp lý chưa chắc đúng.)")
-    ws.Range("A7:C7").Value = Array(2, "Viết brief", "Sheet Brief: viết brief cho Marketing Director gồm người xem, 3–5 câu hỏi đo lường được (chỉ số · chiều · thời gian · mốc so sánh), tần suất refresh, quyết định mà dashboard hỗ trợ. Không dùng câu hỏi dạng chủ đề như ""Xem khách hàng"". (C1 Brief)")
-    ws.Range("A8:C8").Value = Array(3, "Dựng dashboard 1 trang", "Sheet Dashboard (tạo mới): tối đa 8 visual; thẻ KPI lấy bằng CUBEVALUE, có target và RAG kèm biểu tượng và nhãn chữ; Slicer Tháng nối đủ mọi Pivot; mọi chart có alt text; tiêu đề chart là kết luận. Target khách hoạt động: 700 mỗi tháng. (C5 Dashboard)")
-    ws.Range("A9:C9").Value = Array(4, "Viết insight", "Sheet Insight: 3 câu theo khung SCR (Situation · Complication · Resolution), kèm một hành động cụ thể cho Marketing Director. Con số phải có mốc so sánh. (C6 Insight)")
+    ws.Range("A3").Value = "Nộp bài tại https://hocvien.mcivietnam.com/auth#/ — Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678. Không bấm Refresh All trong file này: dữ liệu đã nằm sẵn trong Data Model. Chỉ dùng 6 bảng của Data Model; mọi con số trên dashboard mới lấy từ measure có sẵn (không gõ cứng)."
+    ws.Range("A5:E5").Value = Array("#", "Việc cần làm", "Yêu cầu", "Kết quả kỳ vọng", "Tự kiểm tra nhanh")
+    Hdr ws.Range("A5:E5")
+    ws.Range("A6:E6").Value = Array(1, "Đối soát", "Đối soát từng con số và từng biểu đồ của Dashboard_Cu với measure trong Data Model. Ghi vào Nhat_ky_doi_soat mọi điểm sai: vị trí · số hoặc trạng thái cũ · số hoặc trạng thái đúng · nguyên nhân · cách sửa. Có 5 lỗi; mỗi lỗi một dòng. (D2: số trông hợp lý chưa chắc đúng.)", "Nhat_ky_doi_soat có 5 dòng lỗi, mỗi dòng đủ thông tin để người khác kiểm lại trên Dashboard_Cu và Data Model.", "Đủ 5 lỗi; mỗi lỗi nêu rõ ở đâu, cũ/đúng, nguyên nhân và cách sửa.")
+    ws.Range("A7:E7").Value = Array(2, "Viết brief", "Sheet Brief: viết brief cho Marketing Director gồm người xem, 3–5 câu hỏi đo lường được (chỉ số · chiều · thời gian · mốc so sánh), tần suất refresh, quyết định mà dashboard hỗ trợ. Không dùng câu hỏi dạng chủ đề như ""Xem khách hàng"". (C1 Brief)", "Brief xác định rõ người xem, 3–5 câu hỏi có thể trả lời bằng dữ liệu, lịch refresh và quyết định cần hỗ trợ.", "Mỗi câu hỏi đủ 4 thành phần; quyết định phù hợp với vai trò Marketing Director.")
+    ws.Range("A8:E8").Value = Array(3, "Dựng dashboard 1 trang", "Sheet Dashboard (tạo mới): tối đa 8 visual; thẻ KPI lấy bằng CUBEVALUE, có target và RAG kèm biểu tượng và nhãn chữ; Slicer Tháng nối các Pivot của dashboard cần lọc; mọi chart có alt text; tiêu đề chart là kết luận. Target khách hoạt động: 700 mỗi tháng. (C5 Dashboard)", _
+        "Dashboard một trang trả lời các câu hỏi trong Brief; các thẻ KPI và biểu đồ dùng cùng bộ lọc tháng của năm 2025, có target và tín hiệu RAG dễ đọc.", "Tháng 4/2025: 670/700 = 95,7%. Đổi tháng 3 rồi 4: thẻ KPI và biểu đồ cần lọc cùng đổi; kiểm tên bộ lọc trong CUBEVALUE và Report Connections.")
+    ws.Range("A9:E9").Value = Array(4, "Viết insight", "Sheet Insight: 3 câu theo khung SCR (Situation · Complication · Resolution), kèm một hành động cụ thể cho Marketing Director. Con số phải có mốc so sánh. (C6 Insight)", "Insight gồm 3 câu: tình hình có số liệu, vấn đề cần xử lý và một hành động cụ thể cho Marketing Director.", "Đủ S, C, R; số liệu khớp dashboard và có mốc so sánh; hành động trả lời vấn đề đã nêu.")
     ws.Range("A11").Value = "Tự kiểm tra trước khi nộp"
     ws.Range("A11").Font.Bold = True
     ws.Range("A12").Value = "☐ Tháng 4/2025: khách hoạt động 670 · target 700 · mức đạt 95,7% (▲ Cảnh báo)"
     ws.Range("A13").Value = "☐ Khách hoạt động theo phân khúc: Thường 360 · Thân thiết 251 · VIP 59 (cộng lại bằng 670)"
     ws.Range("A14").Value = "☐ Doanh thu theo phân khúc: Thường 138.190.000 · Thân thiết 119.096.000 · VIP 39.679.000 (tổng 296.965.000)"
-    ws.Range("A15").Value = "☐ Cộng khách hoạt động theo ba miền cho 713, lớn hơn 670: một khách mua ở nhiều miền được đếm ở mỗi miền; vì vậy số này không được cộng tay"
+    ws.Range("A15").Value = "☐ Đối chiếu số tổng và số theo từng nhóm trên Dashboard_Cu với measure trong Data Model; ghi mọi chênh lệch vào Nhat_ky_doi_soat"
     ws.Range("A16").Value = "☐ Bấm Slicer sang tháng 3: mọi biểu đồ và thẻ KPI trên dashboard mới đều đổi"
     ws.Range("A17").Value = "Gợi ý: xem handout B6 (CUBEVALUE, Report Connections, RAG) và KPI Definition Card của Buổi 2."
-    ws.Columns("A").ColumnWidth = 6
-    ws.Columns("B").ColumnWidth = 28
-    ws.Columns("C").ColumnWidth = 110
-    ws.Range("A2:C2").Merge
-    ws.Range("A3:C3").Merge
-    ws.Range("A2:C3").WrapText = True
-    ws.Range("A2:C3").VerticalAlignment = xlTop
+    ws.Columns("A").ColumnWidth = 5
+    ws.Columns("B").ColumnWidth = 30
+    ws.Columns("C").ColumnWidth = 75
+    ws.Columns("D").ColumnWidth = 55
+    ws.Columns("E").ColumnWidth = 42
+    ws.Range("A2:E2").Merge
+    ws.Range("A3:E3").Merge
+    ws.Range("A2:E3").WrapText = True
+    ws.Range("A2:E3").VerticalAlignment = xlTop
     ws.Rows(2).RowHeight = 48
     ws.Rows(3).RowHeight = 32
-    ws.Range("C6:C9").WrapText = True
-    ws.Range("A6:C9").VerticalAlignment = xlTop
+    ws.Range("A6:E9").WrapText = True
+    ws.Range("A6:E9").VerticalAlignment = xlTop
+    ws.Rows("6:9").RowHeight = 90
     Chk "de_bai"
     L "de_bai ok"
 End Sub
@@ -352,7 +358,7 @@ Private Sub MakeInsight()
         ws.Range("A4:B4").Value = Array("Phần", "Nội dung")
         Hdr ws.Range("A4:B4")
         ws.Range("A5:B5").Value = Array("S — Situation", "Tháng 4/2025 có 670 khách hoạt động, đạt 95,7% target 700 (thiếu 30 khách), ở mức Cảnh báo.")
-        ws.Range("A6:B6").Value = Array("C — Complication", "Doanh thu bình quân mỗi khách hoạt động khác nhau rõ giữa các phân khúc: VIP 672.5 nghìn đồng, Thân thiết 474.5 nghìn, Thường 383.9 nghìn; nhưng VIP chỉ có 59 khách (8,8% số khách) và nhóm Thường 360 khách (53,7%).")
+        ws.Range("A6:B6").Value = Array("C — Complication", "Doanh thu bình quân mỗi khách hoạt động khác nhau rõ giữa các phân khúc: VIP 672,5 nghìn đồng, Thân thiết 474,5 nghìn, Thường 383,9 nghìn; nhưng VIP chỉ có 59 khách (8,8% số khách) và nhóm Thường 360 khách (53,7%).")
         ws.Range("A7:B7").Value = Array("R — Resolution", "Marketing ưu tiên kích hoạt lại khoảng 30 khách còn thiếu, bắt đầu từ nhóm Thân thiết (251 khách, giá trị bình quân cao hơn nhóm Thường 24%), và theo dõi mức đạt hằng tháng trên dashboard.")
         ws.Columns("A").ColumnWidth = 22
         ws.Columns("B").ColumnWidth = 130
@@ -394,7 +400,7 @@ Private Sub MakeCaiDat()
     ws.Range("A9:C9").Value = Array("Trạng thái", "Biểu tượng", "Ngưỡng từ")
     Hdr ws.Range("A9:C9")
     ws.Range("A10:C10").Value = Array("Đạt", ChrW(10004), 1)
-    ws.Range("A11:C11").Value = Array("Cảnh báo", ChrW(9650), 0.8)
+    ws.Range("A11:C11").Value = Array("Cảnh báo", ChrW(9650), 0.9)
     ws.Range("A12:C12").Value = Array("Không đạt", ChrW(10008), "")
     ws.Range("C10:C11").NumberFormat = "0%"
     ws.Range("C10:C11").Interior.Color = RGB(255, 242, 204)
@@ -621,7 +627,7 @@ Private Sub MakeDashboardNew()
     ch.SeriesCollection(1).HasDataLabels = True
     shp.AlternativeText = "Biểu đồ cột: số khách hoạt động ở từng miền trong tháng đang chọn. Một khách mua ở nhiều miền được đếm ở mỗi miền nên không cộng thành tổng."
     Chk "chart C fmt"
-    ws.Range("B28").Value = "Quy tắc RAG: ✔ Đạt khi mức đạt ≥ 100% · ▲ Cảnh báo từ 80% đến dưới 100% · ✘ Không đạt khi dưới 80%. Ngưỡng nằm ở sheet Cai_dat. Slicer Tháng điều khiển thẻ KPI và cả ba biểu đồ."
+    ws.Range("B28").Value = "Quy tắc RAG: ✔ Đạt khi mức đạt ≥ 100% · ▲ Cảnh báo từ 90% đến dưới 100% · ✘ Không đạt khi dưới 90%. Ngưỡng nằm ở sheet Cai_dat. Slicer Tháng điều khiển thẻ KPI và cả ba biểu đồ."
     ws.Range("B28").Font.Size = 8
     ws.Range("B28").Font.Color = RGB(88, 88, 88)
     L "dashboard new ok"

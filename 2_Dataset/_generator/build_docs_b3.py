@@ -199,6 +199,8 @@ tool(d, "PivotChart Analyze", "Các lệnh riêng của PivotChart.",
 # 6 Subtotal, Group/Outline
 d.add_heading("6. Data → Subtotal và Group / Outline", level=2)
 para(d, "Hai công cụ cũ hơn Pivot nhưng vẫn gặp trong file báo cáo của doanh nghiệp. Chúng chạy trên VÙNG THƯỜNG (không chạy trên Excel Table).")
+rich(d, [("File thực hành: ", {"bold": True}), ("Demo/B3_Demo_Refresh_HocVien.xlsx (file ví dụ Refresh đã dùng trên lớp), sheet Sales_Vung: "
+                                               "dữ liệu Q1/2025 để ở vùng thường, đã xếp theo Region. Không làm trên sheet Sales_Table vì đó là Excel Table.", {})])
 tool(d, "Subtotal (Data → Subtotal)", "Chèn dòng tổng phụ mỗi khi giá trị của một cột thay đổi, kèm các nút thu gọn 1 · 2 · 3.",
      how=["Dữ liệu phải sắp xếp theo cột cần tổng phụ (Sales_Vung đã xếp theo Region).",
           "Chọn một ô trong vùng → Data → Subtotal → At each change in: Region · Use function: Sum · Add subtotal to: Revenue → OK.",

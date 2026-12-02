@@ -49,7 +49,7 @@ Theo Course Plan: rút Giao diện + Phím tắt từ 30 xuống 15 phút, dồn
 | `Practice/B1_MCI_Mart_Q1_2025_Dirty.xlsx` | File "bẩn" phát cho học viên |
 | `Practice/B1_MCI_Mart_Q1_2025_Answer.xlsx` | Đáp án; đồng thời là file khởi đầu B2 |
 | `Handout/B1_Checklist_KiemTraMay.docx` | Checklist kiểm tra máy: gửi qua nhóm chat của lớp trước khóa học để học viên tự làm; không đạt thì liên hệ trợ giảng trong lớp |
-| `Homework/B1_BTVN_MCI_Mart_T4_2025.xlsx` | Bài tập về nhà bắt buộc (đề), phát cuối buổi, nộp trước Buổi 2 tại hocvien.mcivietnam.com (tài khoản = email đăng ký MCI) |
+| `Homework/B1_BTVN_MCI_Mart_T4_2025.xlsx` | Bài tập về nhà bắt buộc (đề), phát cuối buổi, nộp trước Buổi 2 tại hocvien.mcivietnam.com (tài khoản = email đăng ký MCI); tập dượt tiêu chí C2 của capstone |
 | `Homework/B1_BTVN_MCI_Mart_T4_2025_Answer.xlsx` | Đáp án bài tập về nhà (sheet Kiem_tra, Dap_an_loi, Insight_mau). Chỉ giảng viên / trợ giảng |
 | `Demo/B1_Demo_PctShare.xlsx` | Demo slide 19 (tham chiếu `$`), 21 (Trace), 22 (Evaluate Formula, Watch Window). Chỉ giảng viên |
 | `Demo/B1_Demo_Table_Validation.xlsx` | Demo slide 26 (Ctrl + T, Table tự mở rộng), 27 (Data Validation), 28 (Circle Invalid Data). Chỉ giảng viên |
@@ -86,9 +86,9 @@ Theo Course Plan: rút Giao diện + Phím tắt từ 30 xuống 15 phút, dồn
 **Lời giảng:**
 > Chào cả lớp, chào mừng các bạn đến với khóa Excel for Business Intelligence Analyst của MCI.
 >
-> Trước khi vào bài, một thông tin quan trọng về máy tính, dù email trước khóa học đã nhắc: **khóa này cần Excel trên Windows.** Bạn nào đang dùng Mac thì nhớ giúp mình điều này; chút nữa ở Phần 1 mình sẽ nói kỹ vì sao và cách chuẩn bị. Nói ngay từ đầu để các bạn có đủ thời gian sắp xếp, chứ không phải đến giữa khóa mới phát hiện.
+> Trước khi vào bài, một thông tin quan trọng về máy tính, dù email trước khóa học đã nhắc: **khóa này cần Excel trên Windows.** Bạn nào đang dùng Mac thì chú ý: chút nữa ở Phần 1 mình sẽ nói kỹ vì sao và cách chuẩn bị. Nói ngay từ đầu để các bạn kịp sắp xếp, đừng đến giữa khóa mới phát hiện.
 >
-> Và thêm một điều để các bạn khỏi bất ngờ: buổi hôm nay chúng ta **chưa làm phân tích gì cả**. Hôm nay mình học một kỹ năng mà người làm BI dùng mỗi ngày nhưng ít ai dạy, đó là *nhìn vào một file dữ liệu và biết nó có dùng được hay không*. Nghe thì đơn giản, nhưng một nửa số báo cáo sai mình từng gặp là sai từ bước này.
+> Và thêm một điều để các bạn khỏi bất ngờ: buổi hôm nay chúng ta **chưa làm phân tích gì cả**. Hôm nay mình học một kỹ năng mà người làm BI dùng mỗi ngày nhưng ít ai dạy, đó là *nhìn vào một file dữ liệu và biết nó có dùng được hay không*. Nghe thì đơn giản, nhưng nhiều báo cáo sai mình từng gặp là sai từ bước này.
 
 ### Slide 2 · KHÁI NIỆM · Câu hỏi mở buổi · 1.5'
 - **Trên slide:** *"Công ty có một file bán hàng. Trước khi phân tích, làm sao biết file này dùng được?"* Góc slide có nhãn nhỏ **Tầng 1 — Descriptive**.
@@ -105,7 +105,7 @@ Theo Course Plan: rút Giao diện + Phím tắt từ 30 xuống 15 phút, dồn
 >
 > *(→ chờ 30 giây, gọi 2–3 bạn, ghi ý của các bạn lên bảng, KHÔNG nhận xét đúng sai)*
 >
-> Cảm ơn các bạn. Mình giữ các ý này trên bảng. Cuối buổi, ở Phần 5, mình sẽ quay lại xem các bạn đã tìm ra được bao nhiêu vấn đề. Hiện file này có **ít nhất 9 loại vấn đề** được cài sẵn.
+> Cảm ơn các bạn. Mình giữ các ý này trên bảng. Lát nữa, ở Phần 5, mình sẽ quay lại xem các bạn đã tìm ra được bao nhiêu vấn đề. Hiện file này có **ít nhất 9 loại vấn đề** được cài sẵn.
 
 ### Slide 3 · KHÁI NIỆM · Quy trình BI 5 bước · 2.5'
 - **Trên slide:** Hỏi → Thu thập → Làm sạch → Phân tích → Trình bày. Dưới mỗi bước là công cụ Excel tương ứng: *Câu hỏi kinh doanh / Get Data / Power Query / Pivot–DAX / Dashboard*.
@@ -118,7 +118,7 @@ Theo Course Plan: rút Giao diện + Phím tắt từ 30 xuống 15 phút, dồn
 >
 > Các bạn để ý mình tô đậm bước đầu tiên. Người mới làm BI thường nhảy thẳng vào bước 4: mở file là kéo Pivot ngay. Nhưng nếu câu hỏi sai hoặc mơ hồ thì phân tích đẹp đến đâu cũng vô ích.
 >
-> Vì vậy khóa này có một quy tắc: **mỗi buổi đều mở bằng một câu hỏi kinh doanh và kết thúc bằng một câu insight các bạn tự viết.** Khóa học không dạy "Excel có những nút gì", mà dạy "làm BI bằng Excel".
+> Nên khóa này có một quy tắc: **mỗi buổi đều mở bằng một câu hỏi kinh doanh và kết thúc bằng một câu insight các bạn tự viết.** Khóa học không dạy "Excel có những nút gì", mà dạy "làm BI bằng Excel".
 
 ### Slide 4 · KHÁI NIỆM · Bản đồ Brick 7 buổi & thang 5 tầng câu hỏi · 3.5'
 - **Trên slide:** bảng 3 cột:
@@ -131,14 +131,14 @@ Theo Course Plan: rút Giao diện + Phím tắt từ 30 xuống 15 phút, dồn
 | B4 | Pipeline Power Query tự refresh | *Nền móng: giúp các tầng sau đáng tin* |
 | B5 | Star schema + KPI dictionary | 3 — Vì sao? |
 | B6 | Dashboard có target / RAG | 4 — Nên làm gì? · 5 — Sắp tới thế nào? (nhập môn) |
-| B7 | Dự án BI end-to-end + thuyết trình (bộ dữ liệu mới) | Đủ 5 tầng |
+| B7 | Dự án BI end-to-end, làm và sửa bài tại lớp (bộ dữ liệu mới) | Đủ 5 tầng |
 
 - **Ảnh:** [VẼ] 7 viên gạch xếp chồng, B1 ở dưới cùng và tô đậm; bên phải là cầu thang 5 bậc, bậc 1 tô đỏ `C00000`.
 
 **Lời giảng:**
 > Khóa học có 7 buổi và mình gọi mỗi buổi là một viên gạch. Viên gạch hôm nay nằm ở dưới cùng: một file dữ liệu tidy, dạng Excel Table. Buổi 2 làm giàu chính bảng đó và tính KPI bằng SUMIFS. Buổi 3 dựng báo cáo Pivot trên cùng bảng dữ liệu. Buổi 4 tự động hóa toàn bộ bằng Power Query, Buổi 5 dựng mô hình dữ liệu, và đến Buổi 6 các bạn có một dashboard hoàn chỉnh. Buổi 7 các bạn tự làm lại toàn bộ trên dữ liệu của một công ty khác, làm cá nhân.
 >
-> Điều này có nghĩa là **sản phẩm hôm nay là nguyên liệu của buổi sau**. Nếu file hôm nay còn dòng tổng lẫn trong dữ liệu, tổng số lượng ở Buổi 2 sẽ bị cộng gần gấp ba mà các bạn không hề biết.
+> **Sản phẩm hôm nay là nguyên liệu của buổi sau.** Nếu file hôm nay còn dòng tổng lẫn trong dữ liệu, tổng số lượng ở Buổi 2 sẽ bị cộng gần gấp ba mà các bạn không hề biết.
 >
 > Cột bên phải là **thang 5 tầng câu hỏi**. Quy trình 5 bước vừa rồi cho biết *làm theo thứ tự nào*; thang này cho biết *câu hỏi sâu đến đâu*. Tầng 1 hỏi "chuyện gì đã xảy ra", tầng cao nhất hỏi "sắp tới sẽ thế nào". Câu hỏi hôm nay ở **Tầng 1**, và mỗi buổi các bạn sẽ leo thêm một bậc.
 >
@@ -185,13 +185,13 @@ Theo Course Plan: rút Giao diện + Phím tắt từ 30 xuống 15 phút, dồn
 **Lời giảng:**
 > Có nhiều phiên bản Excel, và với người làm BI chúng khác nhau rất nhiều. Mình không so giá, vì giá thay đổi liên tục. Mình chỉ so những thứ ảnh hưởng tới khóa học.
 >
-> Các bạn nhìn dòng thứ hai: **Power Pivot**, hay Data Model. Đây là công cụ dựng mô hình dữ liệu. Buổi 4 chúng ta bắt đầu load dữ liệu vào Data Model, và từ Buổi 5 đến Buổi 7 mọi thứ xoay quanh nó. Nó chỉ có trên Excel cho Windows, và không phải bản Windows nào cũng có. **Excel trên Mac và Excel Online không có Power Pivot.** Đây là thông tin chính thức từ tài liệu của Microsoft, không phải ý kiến của mình.
+> Các bạn nhìn dòng thứ hai: **Power Pivot**, hay Data Model. Đây là công cụ dựng mô hình dữ liệu. Buổi 4 chúng ta bắt đầu load dữ liệu vào Data Model, và từ Buổi 5 đến Buổi 7 mọi thứ xoay quanh nó. Nó chỉ có trên Excel cho Windows, và không phải bản Windows nào cũng có. **Excel trên Mac và Excel Online không có Power Pivot.** Microsoft ghi rõ điều này trong tài liệu của họ.
 >
-> *(→ hỏi lớp)* **Ai đang dùng Mac giơ tay giúp mình?** Cảm ơn các bạn. Từ Buổi 4 các bạn bắt buộc phải có Excel chạy trên Windows. Cách mình khuyến nghị là cài phần mềm máy ảo như **Parallels Desktop hoặc VMware Fusion** để chạy Windows và Excel bản Windows ngay trên máy Mac; nếu không cài được thì các bạn chuẩn bị một laptop Windows khác để mang theo. Máy móc là phần các bạn tự chuẩn bị, lớp không có máy cho mượn. Nhưng mình khuyên đừng đợi đến Buổi 4: hãy chuẩn bị xong **trước Buổi 2**. Lý do là giao diện, phím tắt và cả một số menu trên Mac khác Windows. Nếu Buổi 2 và Buổi 3 các bạn đã quen với Windows, thì đến Buổi 4, khi bài khó hơn hẳn, các bạn chỉ phải tập trung vào nội dung chứ không phải vừa học Power Query vừa làm quen máy mới.
+> *(→ hỏi lớp)* **Ai đang dùng Mac, giơ tay cho mình biết nhé?** Cảm ơn các bạn. Từ Buổi 4 các bạn bắt buộc phải có Excel chạy trên Windows. Cách mình khuyến nghị là cài phần mềm máy ảo như **Parallels Desktop hoặc VMware Fusion** để chạy Windows và Excel bản Windows ngay trên máy Mac; nếu không cài được thì các bạn chuẩn bị một laptop Windows khác để mang theo. Máy móc là phần các bạn tự chuẩn bị, lớp không có máy cho mượn. Nhưng mình khuyên đừng đợi đến Buổi 4: hãy chuẩn bị xong **trước Buổi 2**. Giao diện, phím tắt và một số menu trên Mac khác Windows. Nếu Buổi 2 và Buổi 3 các bạn đã quen với Windows, thì đến Buổi 4, khi bài khó hơn hẳn, các bạn chỉ phải tập trung vào nội dung chứ không phải vừa học Power Query vừa làm quen máy mới.
 >
 > Hôm nay vẫn học được trên Mac; handout có bảng phím tắt tương đương để các bạn tạm dùng.
 >
-> Dòng thứ ba là Dynamic Arrays, gồm các hàm mới như XLOOKUP, FILTER. Excel 2016 và 2019 không có. Nếu đang dùng bản cũ, bạn vẫn học được nhưng sẽ cần cách làm thay thế mà mình chỉ ở Buổi 2.
+> Dòng thứ ba là Dynamic Arrays, gồm các hàm mới như XLOOKUP, FILTER. Excel 2016 và 2019 không có. Nếu đang dùng bản cũ, bạn vẫn học được nhưng sẽ cần cách làm thay thế mà mình sẽ chỉ ở Buổi 2.
 >
 > Tóm lại: **khuyến nghị Microsoft 365 trên Windows.**
 
@@ -385,7 +385,7 @@ Học viên đã tự làm 3 bước theo `B1_Checklist_KiemTraMay` (gửi qua n
 >
 > *(→ chờ)*
 >
-> Máy một số bạn ra 3, máy một số bạn báo lỗi đúng không? Đó là vì máy cài định dạng vùng Việt Nam dùng **dấu chấm phẩy** để ngăn đối số, còn máy cài vùng Mỹ dùng **dấu phẩy**. Tài liệu tiếng Anh, kể cả slide khóa này, viết theo dấu phẩy. Nếu máy bạn dùng chấm phẩy thì khi chép công thức, bạn đổi dấu. Chỉ vậy thôi, không có gì sai cả.
+> Có máy ra 3, có máy báo lỗi, đúng không? Máy cài vùng Việt Nam dùng **dấu chấm phẩy** để ngăn đối số, máy cài vùng Mỹ dùng **dấu phẩy**. Tài liệu tiếng Anh, kể cả slide khóa này, viết theo dấu phẩy. Máy bạn dùng chấm phẩy thì khi chép công thức cứ đổi dấu, không có gì sai.
 >
 > Mẹo cuối: khi gõ tên hàm và mở ngoặc, Excel hiện một **dòng gợi ý** ngay bên dưới. Đối số đang in đậm là đối số bạn đang nhập. Hãy tập đọc dòng gợi ý này; nó là người hướng dẫn miễn phí tốt nhất.
 
@@ -398,14 +398,14 @@ Học viên đã tự làm 3 bước theo `B1_Checklist_KiemTraMay` (gửi qua n
 
   Mũi tên cho thấy tham chiếu thay đổi thế nào khi kéo công thức.
 - **Ảnh:** [PDF p6]; [CHỤP] cột **% đóng góp**: phiên bản sai (không có `$`) và phiên bản đúng (có `$`).
-- **PRO TIP:** Nắm vững 4 kiểu tham chiếu là mẹo số 1 để làm việc hiệu quả với công thức.
+- **PRO TIP:** Vững 4 kiểu tham chiếu là việc đầu tiên cần làm để viết công thức không lỗi.
 
 **Lời giảng:**
 > Đây là slide quan trọng nhất trước phần thực hành. Mình sẽ không giải thích lý thuyết trước; các bạn làm cùng mình trước đã.
 >
 > *(→ demo: mở `Demo/B1_Demo_PctShare.xlsx`, sheet Demo_PctShare (các bước ở sheet Huong_dan): 3 dòng doanh thu theo miền Bắc 323.978.000, Trung 189.813.000, Nam 427.663.000, ô tổng 941.454.000 ở B5)*
 >
-> Câu hỏi của Giám đốc: **"Mỗi miền đóng góp bao nhiêu phần trăm doanh thu?"** Dễ thôi: doanh thu miền chia cho tổng. Ở dòng Bắc, mình gõ bằng ô Bắc chia cho ô tổng, Enter: 34,4%. Giờ mình kéo công thức xuống cho Trung và Nam.
+> Câu hỏi của Giám đốc: **"Mỗi miền đóng góp bao nhiêu phần trăm doanh thu?"** Dễ thôi: doanh thu miền chia cho tổng. Ở dòng Bắc, mình lấy ô Bắc chia ô tổng, Enter: ra 34,4%. Giờ mình kéo công thức xuống cho Trung và Nam.
 >
 > *(→ cột C: gõ =B2/B5 ở C2, kéo xuống C4; Trung và Nam ra #DIV/0!)*
 >
@@ -419,7 +419,7 @@ Học viên đã tự làm 3 bước theo `B1_Checklist_KiemTraMay` (gửi qua n
 >
 > Bốn kiểu trên slide chỉ là bốn cách khóa: **không khóa gì**, **khóa dòng**, **khóa cột**, **khóa cả hai**. Dấu đô-la đứng trước phần nào thì phần đó bị khóa.
 >
-> Vì sao đây là "mẹo số 1"? Buổi sau các bạn sẽ viết SUMIFS và XLOOKUP: gần như mọi công thức đều có một vùng cần khóa. **Không vững dấu đô-la hôm nay thì Buổi 2 sẽ rất vất vả.**
+> Vì sao mình gọi đây là "mẹo số 1"? Buổi sau các bạn sẽ viết SUMIFS và XLOOKUP: gần như mọi công thức đều có một vùng cần khóa. **Không vững dấu đô-la hôm nay thì Buổi 2 sẽ rất vất vả.**
 
 ### Slide 20 · KHÁI NIỆM · Common Errors · 4'
 - **Trên slide:**
@@ -456,7 +456,7 @@ Học viên đã tự làm 3 bước theo `B1_Checklist_KiemTraMay` (gửi qua n
 >
 > Chọn ô % của miền Bắc, bấm **Trace Precedents**: mũi tên xanh chỉ từ các ô "nuôi" nó, là ô doanh thu Bắc và ô tổng. Ngược lại, chọn ô tổng rồi bấm **Trace Dependents**: mũi tên chỉ tới mọi ô phần trăm đang dùng ô tổng, tức là nếu ô tổng sai thì tất cả các ô này sai theo.
 >
-> **Show Formulas**, hay Ctrl + phím huyền, cho hiện toàn bộ công thức thay vì kết quả. Rất tiện khi nhận một file lạ và muốn biết ô nào là số gõ tay, ô nào là công thức.
+> **Show Formulas**, hay Ctrl + dấu huyền (phím cạnh số 1), cho hiện toàn bộ công thức thay vì kết quả. Rất tiện khi nhận một file lạ và muốn biết ô nào là số gõ tay, ô nào là công thức.
 
 ### Slide 22 · CÔNG CỤ · Auditing Tools (2) · 2.5'
 
@@ -474,7 +474,7 @@ Học viên đã tự làm 3 bước theo `B1_Checklist_KiemTraMay` (gửi qua n
 >
 > **Error Checking** quét cả sheet và dẫn bạn tới từng ô lỗi. Lát nữa các bạn dùng nó để tìm những ô số bị lưu dạng chữ.
 >
-> Còn **Watch Window**, mình rất thích dùng khi làm BI. Bạn đặt ô **Tổng doanh thu** vào cửa sổ này. Sau đó dù bạn đang sửa dữ liệu ở đâu, cửa sổ vẫn hiện con số tổng. Xóa nhầm một dòng là thấy tổng nhảy ngay. Hôm nay các bạn sẽ đặt ô tổng 941.454.000 vào Watch Window trong lúc thực hành.
+> Còn **Watch Window** thì mình dùng gần như mọi lần làm BI. Bạn đặt ô **Tổng doanh thu** vào cửa sổ này. Sau đó dù bạn đang sửa dữ liệu ở đâu, cửa sổ vẫn hiện con số tổng. Xóa nhầm một dòng là thấy tổng nhảy ngay. Hôm nay các bạn sẽ đặt ô tổng 941.454.000 vào Watch Window trong lúc thực hành.
 
 ### Slide 23 · KHÁI NIỆM · Chốt Phần 4 · 1'
 - **Trên slide:**
@@ -511,7 +511,7 @@ Học viên đã tự làm 3 bước theo `B1_Checklist_KiemTraMay` (gửi qua n
 **Lời giảng:**
 > Người làm dữ liệu gọi dữ liệu "sạch về cấu trúc" là **tidy data**. Quy tắc gói gọn trong một câu: **mỗi dòng là một bản ghi, mỗi cột là một trường thông tin.** Với file bán hàng, một dòng là một sản phẩm trong một đơn hàng.
 >
-> Giờ đối chiếu với những gì các bạn ghi trên bảng lúc đầu buổi. *(→ đọc lại các ý trên bảng, tick từng ý)* Các bạn đã thấy ô gộp ở cột Vùng, tiêu đề hai tầng, màu nền, đúng hết.
+> Giờ đối chiếu với những gì các bạn ghi trên bảng lúc đầu buổi. *(→ đọc lại các ý trên bảng, tick từng ý)* Ô gộp ở cột Vùng, tiêu đề hai tầng, màu nền: các bạn đã thấy đủ.
 >
 > Nhưng có một lỗi nguy hiểm nhất mà ít người để ý. *(→ mở `Practice/B1_MCI_Mart_Q1_2025_Dirty.xlsx`, cuộn tới dòng "Tổng Miền Bắc", dòng 2120)* **Dòng này.** File có 3 dòng tổng miền và 1 dòng tổng cộng nằm ngay trong dữ liệu. Nếu các bạn cộng cả cột Quantity, **mỗi sản phẩm bị đếm tới ba lần**: một lần ở dòng chi tiết, một lần ở dòng tổng miền, một lần ở dòng tổng cộng. Tổng số lượng thật là 10.990, nhưng SUM cả cột sẽ ra **32.931**. Và Excel **không báo lỗi gì cả**; nó chỉ lặng lẽ cho bạn một con số sai gần gấp ba.
 >
@@ -535,7 +535,7 @@ Học viên đã tự làm 3 bước theo `B1_Checklist_KiemTraMay` (gửi qua n
 >
 > Thứ hai, và đây là điều quan trọng nhất: **Table tự mở rộng.** *(→ demo: copy 5 dòng ở sheet Them_dong, dán ngay dưới bảng trong sheet Sales)* Thấy chưa, dòng mới tự thuộc về bảng, cột Revenue tự tính. Đến Buổi 3, Pivot dựng trên Table sẽ tự nhận dữ liệu mới; đến Buổi 4, Power Query cũng vậy.
 >
-> Đây là bước đầu tiên của thứ mình gọi là **tư duy tự động hóa**: làm một lần, dùng mãi.
+> Đây là bước đầu của **tư duy tự động hóa**: làm một lần, dùng lại nhiều lần.
 
 ---
 
@@ -586,7 +586,7 @@ Học viên đã tự làm 3 bước theo `B1_Checklist_KiemTraMay` (gửi qua n
   3. Xóa 4 dòng "Tổng…" và dòng trống.
   4. Chuyển Quantity và Order_Date đang ở dạng text thành số và ngày.
   5. Ctrl + T, đặt tên `tblSales`.
-- **Kiểm tra:** Ctrl + ↓ chạy thẳng tới dòng cuối. Chọn ô Order_ID đầu tiên → Ctrl + Shift + ↓ (không gồm tiêu đề). Status Bar: Count = **6.187**.
+- **Kết quả kỳ vọng:** Ctrl + ↓ chạy thẳng tới dòng cuối. Chọn ô Order_ID đầu tiên → Ctrl + Shift + ↓ (không gồm tiêu đề). Status Bar: Count = **6.187**.
 
 **Lời giảng (giao bài):**
 > Giờ đến lượt các bạn. Mở file Dirty và làm theo 5 bước trên slide, thời gian 20 phút.
@@ -612,7 +612,7 @@ Học viên đã tự làm 3 bước theo `B1_Checklist_KiemTraMay` (gửi qua n
   3. Data Validation cho `Store_Code` (List từ sheet Store) và `Quantity` (> 0).
   4. Circle Invalid Data → sửa 5 ô bị khoanh.
   5. Đặt ô Tổng doanh thu vào Watch Window.
-- **Kiểm tra:** Tổng doanh thu = **941.454.000**; tổng Quantity = **10.990**; tổng cột Pct_Share = **100%**; Circle Invalid Data không còn ô nào.
+- **Kết quả kỳ vọng:** Tổng doanh thu = **941.454.000**; tổng Quantity = **10.990**; tổng cột Pct_Share = **100%**; Circle Invalid Data không còn ô nào.
 
 **Lời giảng (giao bài):**
 > Bài 2 dùng mọi thứ vừa học: Table, dấu đô-la, Validation, Watch Window. Thời gian 10 phút.
@@ -648,7 +648,7 @@ Quiz kiểu hỏi nhanh: khoảng 40 giây mỗi câu, cả lớp giơ tay A/B/C
 ### Slide 32 · QUIZ · EXCEL QUIZ CHALLENGE · 0.2'
 
 **Lời giảng:**
-> Trước khi về, 7 câu hỏi nhanh. Câu 6 và 7 là tình huống thực tế, không có trong slide; các bạn phải suy luận.
+> Trước khi về, 7 câu hỏi nhanh. Câu 6 và 7 là tình huống thực tế, các bạn phải suy luận.
 
 ### Slide 33 · QUESTION 1: CELL REFERENCES
 - Ký hiệu dùng để tạo tham chiếu tuyệt đối? A) # · **B) $** · C) @ · D) !
@@ -698,7 +698,7 @@ Quiz kiểu hỏi nhanh: khoảng 40 giây mỗi câu, cả lớp giơ tay A/B/C
 - Mỗi tháng bạn dán thêm dữ liệu mới vào cuối bảng và muốn cột Revenue **tự tính**. Nên dùng gì? A) Data Validation · **B) Excel Table** · C) Freeze Panes · D) Show Formulas
 
 **Lời giảng:**
-> B. Table tự mở rộng và tự điền công thức cho dòng mới. Đây là hạt giống của tự động hóa; đến Buổi 4 các bạn sẽ thấy nó "nở hoa" với Power Query.
+> B. Table tự mở rộng và tự điền công thức cho dòng mới. Đây là bước đầu của tự động hóa; Buổi 4 các bạn sẽ thấy Power Query dùng đúng tính năng này.
 
 ### Slide 40 · TỔNG KẾT + INSIGHT · 2'
 - **Trên slide:**
@@ -719,11 +719,11 @@ Quiz kiểu hỏi nhanh: khoảng 40 giây mỗi câu, cả lớp giơ tay A/B/C
 >
 > Một câu mẫu để các bạn tham khảo: "File có 6.187 dòng giao dịch và tôi tìm thấy 9 loại lỗi. Lỗi nguy hiểm nhất là 4 dòng tổng nằm lẫn trong dữ liệu, nên nếu không sửa thì tổng số lượng bán Quý 1 sẽ bị báo gần gấp ba, 32.931 thay vì 10.990, và mọi báo cáo theo vùng đều sai theo."
 >
-> Các bạn để ý câu này có ba thứ: **con số**, **nguyên nhân** và **hàm ý**, tức là "vậy thì sao". Một insight tốt luôn có đủ cả ba. Hôm nay chúng ta mới ở Tầng 1, "chuyện gì đã xảy ra", nhưng từ Buổi 2 trở đi các câu chuyện trong dữ liệu MCI Mart sẽ lần lượt lộ ra, và câu insight của các bạn sẽ là nơi gọi tên chúng.
+> Các bạn để ý câu này có ba thứ: **con số**, **nguyên nhân** và **hàm ý**, tức là "vậy thì sao". Một insight tốt luôn có đủ cả ba. Hôm nay mới ở Tầng 1, "chuyện gì đã xảy ra". Từ Buổi 2, các câu chuyện trong dữ liệu MCI Mart lộ dần ra, và các bạn sẽ gọi tên chúng trong câu insight.
 
 ### Slide 41 · PREVIEW B2 · 1'
 - **Trên slide:**
-  - *Buổi sau:* "Doanh thu, số đơn, biên lợi nhuận của từng vùng tháng này là bao nhiêu?"
+  - *Buổi sau:* "Doanh thu, số đơn, biên lợi nhuận của từng miền tháng này là bao nhiêu?"
   - Nguyên liệu: `tblSales` hôm nay + bảng `Product`.
   - Công cụ: KPI Definition Card, Dimension / Measure / Grain, SUMIFS, XLOOKUP.
   - *Về nhà:* đọc handout B1 · ôn dấu `$` · làm **Bài tập về nhà (bắt buộc)**: file `B1_BTVN_MCI_Mart_T4_2025.xlsx` · nộp trước Buổi 2 tại hocvien.mcivietnam.com, tên file `B1_BTVN_<HoTen>.xlsx` · tick "Checklist trước Buổi 2" (mục 11 handout).
@@ -733,7 +733,7 @@ Quiz kiểu hỏi nhanh: khoảng 40 giây mỗi câu, cả lớp giơ tay A/B/C
 **Lời giảng:**
 > Buổi sau, Giám đốc bán hàng hỏi: "Doanh thu, số đơn và biên lợi nhuận của từng miền tháng này là bao nhiêu?" Vẫn là câu hỏi Tầng 1, nhưng lần này phải định nghĩa KPI cho rõ trước khi tính. Chúng ta sẽ trả lời bằng chính bảng tblSales các bạn vừa làm sạch, cộng thêm bảng sản phẩm.
 >
-> Về nhà các bạn có mấy việc. Một, **đọc handout Buổi 1**, nhất là phần tour Ribbon mà hôm nay mình đã lướt qua. Hai, **ôn lại dấu đô-la**, buổi sau sẽ cần nó rất nhiều. Ba, làm **bài tập về nhà**, đây là bài **bắt buộc**. File đề là báo cáo bán hàng tháng 4 xuất theo từng cửa hàng, các bạn làm lại đúng quy trình hôm nay: làm sạch, chuyển thành Table, thêm Revenue và Pct_Share, đặt Validation rồi viết một câu insight. Yêu cầu và con số tự kiểm tra có ở mục 10 handout. Các bạn nộp trước Buổi 2 trên hocvien.mcivietnam.com, đăng nhập bằng email đã đăng ký với MCI, đặt tên file là B1_BTVN kèm họ tên. Tiếp theo, tick **Checklist trước Buổi 2** ở mục 11 handout; nếu file của bạn chưa khớp 941.454.000 thì đừng lo, đầu buổi sau lớp phát file khởi đầu.
+> Về nhà các bạn có bốn việc. Một, **đọc handout Buổi 1**, nhất là phần tour Ribbon mà hôm nay mình đã lướt qua. Hai, **ôn lại dấu đô-la**, buổi sau sẽ cần nó rất nhiều. Ba, làm **bài tập về nhà**, đây là bài **bắt buộc**. File đề là báo cáo bán hàng tháng 4 xuất theo từng cửa hàng, các bạn làm lại đúng quy trình hôm nay: làm sạch, chuyển thành Table, thêm Revenue và Pct_Share, đặt Validation rồi viết một câu insight. Yêu cầu và con số tự kiểm tra có ở mục 10 handout. Các bạn nộp trước Buổi 2 trên hocvien.mcivietnam.com, đăng nhập bằng email đã đăng ký với MCI, đặt tên file là B1_BTVN kèm họ tên. Bốn, tick **Checklist trước Buổi 2** ở mục 11 handout; nếu file của bạn chưa khớp 941.454.000 thì đừng lo, đầu buổi sau lớp phát file khởi đầu.
 >
 > Và nhắc lại lần cuối: bạn nào dùng Mac, hãy **báo mình và chốt máy Windows trước Buổi 2**, để buổi sau các bạn làm bài trên đúng môi trường của cả khóa.
 >
@@ -790,7 +790,7 @@ Phần 8 cộng từng slide khoảng 8 phút (slide 32: 0,2'; 7 câu quiz × kh
 
 ### Còn cần làm trước khi dạy
 - ~~Chụp 15 ảnh [CHỤP] ở bảng trên, thay vào slide và handout.~~ Đã xong: deck có đủ ảnh, handout đã chèn 7 ảnh (H01–H07).
-- ~~Dựng file `.pptx` B1 từ kịch bản này theo Style spec.~~ Đã có: `Slide_B1.pptx` (41 slide, lời giảng nằm trong speaker notes) và bản học viên `Slide_B1_HocVien.pptx` (không notes, không đáp án quiz).
+- ~~Dựng file `.pptx` B1 từ kịch bản này theo Style spec.~~ Đã có: `Slide_B1.pptx` (41 slide, lời giảng nằm trong speaker notes).
 
 ### Thay đổi so với phiên bản 2 (2026-09-24, đồng bộ Course Plan v3.2)
 

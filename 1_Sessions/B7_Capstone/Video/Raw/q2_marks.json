@@ -1,0 +1,68 @@
+{
+ "marks": [
+  {
+   "id": "q2_format",
+   "start": 1.0002880096435547,
+   "caps": [
+    {
+     "t": 1.0004258155822754,
+     "dur": 5,
+     "text": "Định dạng measure: chọn ô measure rồi dùng nhóm Formatting trên tab Home"
+    },
+    {
+     "t": 4.000716686248779,
+     "dur": 3,
+     "text": "AOV: số, có dấu phân cách nghìn"
+    },
+    {
+     "t": 10.67255687713623,
+     "dur": 3,
+     "text": "GM %: phần trăm, 1 chữ số thập phân"
+    },
+    {
+     "t": 16.556321620941162,
+     "dur": 3,
+     "text": "Net GM %: phần trăm, 1 chữ số thập phân"
+    },
+    {
+     "t": 22.45349645614624,
+     "dur": 3,
+     "text": "Revenue PY: số, có dấu phân cách nghìn"
+    },
+    {
+     "t": 29.15644145011902,
+     "dur": 3,
+     "text": "Revenue YoY %: phần trăm, 1 chữ số thập phân"
+    },
+    {
+     "t": 35.00632166862488,
+     "dur": 3,
+     "text": "Revenue LFL: số, có dấu phân cách nghìn"
+    },
+    {
+     "t": 41.724170207977295,
+     "dur": 3,
+     "text": "Revenue LFL PY: số, có dấu phân cách nghìn"
+    },
+    {
+     "t": 48.439940214157104,
+     "dur": 3,
+     "text": "Revenue LFL YoY %: phần trăm, 1 chữ số thập phân"
+    },
+    {
+     "t": 54.30610489845276,
+     "dur": 3,
+     "text": "Revenue vs Target %: phần trăm, 1 chữ số thập phân"
+    },
+    {
+     "t": 63.60765218734741,
+     "dur": 3,
+     "text": "Target Guard: số, có dấu phân cách nghìn"
+    }
+   ],
+   "fast": [],
+   "end": 72.2908821105957
+  }
+ ],
+ "total": 72.44478940963745
+}

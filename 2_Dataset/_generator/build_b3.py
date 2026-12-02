@@ -25,24 +25,34 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from guide_table import guide_table
 from pivot_xml import Cache, Pivot, Value, Slicer, Timeline, Chart, inject, excel_resave
 
 for s_ in (sys.stdout, sys.stderr):                           # Windows: in được tiếng Việt, dấu ✔ kể cả khi chuyển hướng ra file
     if hasattr(s_, "reconfigure"): s_.reconfigure(encoding="utf-8", errors="replace")
 ROOT = os.environ.get("MCI_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MASTER = f"{ROOT}/2_Dataset/MCI_Mart_Master.xlsx"
-B1_ANS = f"{ROOT}/1_Sessions/B1_Nen_tang_Excel_Du_lieu/Practice/B1_MCI_Mart_Q1_2025_Answer.xlsx"
+B1_ANS = os.environ.get("MCI_B1_ANS") or f"{ROOT}/1_Sessions/B1_Nen_tang_Excel_Du_lieu/Practice/B1_MCI_Mart_Q1_2025_Answer.xlsx"
 B3 = f"{ROOT}/1_Sessions/B3_PivotTable"
 PRACTICE, DEMO, HW = f"{B3}/Practice", f"{B3}/Demo", f"{B3}/Homework"
 for d in (PRACTICE, DEMO, HW): os.makedirs(d, exist_ok=True)
 USE_EXCEL = "--no-excel" not in sys.argv
+# --demo-only [Ten ...]: chỉ dựng file Demo (lọc theo tên chứa Ten), không đụng Practice/Answer/Homework/meta.
+DEMO_ONLY = "--demo-only" in sys.argv
+_names = [x for x in sys.argv[sys.argv.index("--demo-only") + 1:] if not x.startswith("--")] if DEMO_ONLY else []
+def _want(p):
+    p = str(p).replace("\\", "/")
+    return not DEMO_ONLY or ("/Demo/" in p and (not _names or any(n in p for n in _names)))
+if DEMO_ONLY:
+    _save = Workbook.save
+    Workbook.save = lambda self, path, *a, **k: _save(self, path, *a, **k) if _want(path) else None
 
 # Check supplemental authoring dependencies before overwriting any B3 outputs.
 from pathlib import Path
 _artifact_runtime = Path.home() / '.cache/codex-runtimes/codex-primary-runtime/dependencies'
 _artifact_node = Path(os.environ.get('MCI_ARTIFACT_NODE', str(_artifact_runtime / 'node/bin/node')))
 _artifact_modules = Path(os.environ.get('MCI_ARTIFACT_MODULES', str(_artifact_runtime / 'node/node_modules')))
-if not _artifact_node.exists() or not _artifact_modules.exists():
+if not DEMO_ONLY and (not _artifact_node.exists() or not _artifact_modules.exists()):
     sys.exit('Cần runtime Artifact Tool cho Homework B3: đặt MCI_ARTIFACT_NODE và MCI_ARTIFACT_MODULES; xem 2_Dataset/README.md.')
 
 def _locked(p):
@@ -52,7 +62,7 @@ def _locked(p):
     except PermissionError:
         return True
 _busy = [os.path.basename(p) for d in (PRACTICE, DEMO, HW) for p in sorted(os.path.join(d, n) for n in os.listdir(d))
-         if p.endswith(".xlsx") and _locked(p)]
+         if p.endswith(".xlsx") and _want(p) and _locked(p)]
 if _busy:
     sys.exit("Đang mở trong Excel, hãy đóng rồi chạy lại: " + ", ".join(_busy))
 
@@ -101,20 +111,21 @@ def table_df(ws, df, name, formats=None, widths=None):
     add_table(ws, name, len(df.columns), len(df)); ws.freeze_panes = "A2"
     if widths: set_widths(ws, widths)
 
-def guide(ws, title, steps):
-    ws["A1"] = title; ws["A1"].font = TITLE
-    header(ws, 3, ["Slide", "Thao tác", "Kết quả mong đợi"])
-    for i, (slide, action, result) in enumerate(steps, start=4):
-        for j, v in enumerate((slide, action, result), start=1):
-            c = ws.cell(row=i, column=j, value=v); c.font = BODY
-            c.alignment = Alignment(wrap_text=True, vertical="top")
-    set_widths(ws, [8, 72, 54])
-
 def sheet_title(ws, title, question=None):
     ws["A1"] = title; ws["A1"].font = TITLE
     if question: ws["A2"] = "Câu hỏi: " + question; ws["A2"].font = NOTE
 
 FORBIDDEN_HV = ("trước lớp", "cho lớp", "giảng viên", "demo", "Demo_")
+TODO_FILL = PatternFill("solid", fgColor="E2EFDA")   # chỗ trống học viên tự làm (bản _HocVien)
+PV_EMPTY = []                                         # [(sheet, ô)] sheet Pivot dựng sẵn, còn trống: tô xanh nhạt ô A3 ở bản _HocVien
+
+def pv_sheets(wb, names, src):
+    """Sheet trống, đặt tên sẵn theo Huong_dan, để học viên đặt Pivot vào ô A3 (Existing Worksheet). Không dựng Pivot."""
+    for nm in names:
+        ws = wb.create_sheet(nm)
+        ws["A1"] = f"Đặt PivotTable tại ô A3: chọn một ô trong {src} → Insert → PivotTable → From Table/Range → Existing Worksheet, Location: ô A3 của sheet này."
+        ws["A1"].font = NOTE
+        PV_EMPTY.append((nm, "A3"))
 
 def save_both(wb, name, work_sheet):
     """Bản giảng viên: mở ra ở sheet làm việc, Huong_dan để cuối. Bản _HocVien: Huong_dan đứng đầu, tiêu đề VÍ DỤ,
@@ -124,6 +135,9 @@ def save_both(wb, name, work_sheet):
     wb.active = wb.sheetnames.index(work_sheet)
     for ws in wb.worksheets: ws.sheet_view.tabSelected = ws.title == work_sheet
     p1 = f"{DEMO}/{name}.xlsx"; wb.save(p1)
+    for sh, addr in PV_EMPTY:
+        if sh in wb.sheetnames: wb[sh][addr].fill = TODO_FILL
+    PV_EMPTY.clear()
     g["A1"] = g["A1"].value.replace("DEMO B3", "VÍ DỤ B3")
     for row in g.iter_rows(min_row=4):
         for c in row:
@@ -474,57 +488,102 @@ ws = wb.create_sheet("Product"); table_df(ws, products, "tblProduct", {"Unit_Pri
 ws = wb.create_sheet("Store"); table_df(ws, stores, "tblStore", {"Open_Date": DATE_FMT}, [11, 24, 13, 9, 11, 12])
 kpi_sumifs_sheet(wb, blocks=("rev", "orders"))
 wk_ = m["weekly"]; s7 = m["st07"]; s4 = m["st04"]; we = m["weekend"]; tp5 = m["top5"]; cs_ = m["cat_share"]
+pv_sheets(wb, ["PV_MienThang", "PV_Thu", "PV_Top5", "PV_Tuan", "PV_CuaHang", "PV_NganhHang", "PV_Thang", "PV_Ngay"], "tblSales (sheet Sales)")
 g = wb.create_sheet("Huong_dan")
-NEWPV = "Chọn một ô trong tblSales (sheet Sales) → Insert → PivotTable → From Table/Range → New Worksheet; đổi tên sheet mới thành "
-guide(g, "DEMO B3 — DỰNG VÀ PHÂN TÍCH BẰNG PIVOTTABLE (slide 9–29)", [
-    (9, NEWPV + "PV_MienThang.", "Hộp Create PivotTable tự ghi Table/Range: tblSales. Sheet mới có Pivot trống (ô A3) và khung PivotTable Fields (20 trường)."),
-    (10, "Kéo Region vào Rows, Thang vào Columns, Revenue vào Values.",
-     f"Bảng Miền × Tháng: Bắc–T1 {vn(m['grid']['Bắc-1'])} … Grand Total {vn(REV)}; hàng tổng T1 {vn(m['month'][1]['rev'])}, T2 {vn(m['month'][2]['rev'])}, T3 {vn(m['month'][3]['rev'])}."),
-    (11, "View → New Window → Arrange → Vertical: một cửa sổ sheet PV_MienThang, một cửa sổ sheet KPI_SUMIFS. So ô Bắc × 3 của Pivot với ô D6.",
-     f"Cả hai = {vn(m['grid']['Bắc-3'])}: tọa độ (Region = Bắc, Thang = 3) chính là hai tiêu chí của SUMIFS."),
-    (11, "Double-click ô Bắc × 3 trong Pivot (Show Details). Xem xong thì xóa sheet chi tiết.", f"Sheet mới có {m['grid']['bac_t3_lines']} dòng, đúng các dòng Bắc tháng 3."),
-    (11, "Ô G4 của PV_MienThang: gõ = rồi bấm vào ô Bắc × 3 của Pivot, Enter.",
-     "Excel tự viết =GETPIVOTDATA(…,$A$3,\"Region\",\"Bắc\",\"Thang\",3). Tắt: PivotTable Analyze → Options ▾ → bỏ tick Generate GetPivotData."),
-    (14, "Chuột phải một số trong Pivot → Value Field Settings → Custom Name: Doanh thu → Number Format → Number, 0 chữ số thập phân, tick Use 1000 Separator.",
-     "Số hiện dạng 145.814.000 (hoặc 145,814,000 tùy cài đặt vùng); tiêu đề đổi thành Doanh thu."),
-    (14, "PivotTable Design → PivotTable Styles: chọn một style; Grand Totals / Subtotals để bật tắt dòng tổng.", "Định dạng giữ nguyên khi Refresh."),
-    (15, "Kéo Store_Code vào Rows dưới Region. PivotTable Design → Report Layout: lần lượt Compact, Outline, Tabular; thử Repeat All Item Labels. Xong thì bỏ Store_Code, chọn lại Outline.",
-     "Compact: một cột nhãn thụt lề. Outline: mỗi trường một cột, tổng phụ ở trên. Tabular: mỗi trường một cột, tổng phụ ở dưới."),
-    (18, NEWPV + "PV_Thu. Thu vào Rows, Revenue vào Values. Chuột phải một số → Sort → Sort Largest to Smallest.",
-     "Thứ tự: " + ", ".join(f"{d} {vn(m['thu'][d])}" for d in m["thu_sorted"]) + " (máy tiếng Việt hiện T2…CN). "
-     f"Trung bình T7–CN {vn(we['avg_weekend'])}, T2–T6 {vn(we['avg_weekday'])}: cao hơn khoảng {we['ratio'] * 100 - 100:.0f}%."),
-    (18, NEWPV + "PV_Top5. Product_Name vào Rows, Revenue vào Values. Mũi tên ở ô tiêu đề hàng → Value Filters → Top 10 → sửa thành 5 → OK.",
-     "Top 5: " + "; ".join(f"{n} {vn(v)}" for _, n, v in tp5) + "."),
-    (19, NEWPV + "PV_Tuan. Order_Date vào Rows (Excel 365 tự nhóm theo tháng), Revenue vào Values. Chuột phải một ngày → Group → bỏ chọn Months, chọn Days, Number of days: 7 → OK.",
-     "13 nhóm 7 ngày từ 01/01: " + "; ".join(f"{w['from']}–{w['to']} {vn(w['rev'])}" for w in wk_[:6]) + " …; các tuần sau "
-     f"{vn(tt['normal_weeks_min'])}–{vn(tt['normal_weeks_max'])}."),
-    (19, "Pivot Store_Code × Revenue (có thể dùng lại PV_MienThang): giữ Ctrl chọn ST08, ST09, ST10 → chuột phải → Group; đổi tên Group1 thành TP.HCM. Xong thì Ungroup.",
-     f"Xuất hiện trường Store_Code2; nhóm TP.HCM = {vn(m['hcm'])}."),
-    (20, NEWPV + "PV_CuaHang. Store_Code vào Rows, Thang vào Columns, Revenue vào Values. Double-click ô ST07 × 3, sắp xếp Order_Date tăng dần.",
-     f"ST07 tháng 3 = {vn(s7['t3_rev'])} ({spct(s7['mom3'])} so với tháng 2). Sheet chi tiết có {s7['t3_rows']} dòng ({s7['t3_orders']} đơn): 01–09/03 có {s7['before']['orders']} đơn; "
-     f"từ 10/03 chỉ {s7['after']['orders']} đơn trong 22 ngày ({22 - s7['after']['days_sold']} ngày không có đơn). Tháng 2: {s7['t2_orders']} đơn."),
-    (20, "Xóa sheet chi tiết. Double-click ô ST04 × 3 để so sánh, rồi xóa sheet chi tiết.",
-     f"ST04 tháng 3 ({spct(s4['mom3'])}) có {s4['t3_orders']} đơn rải đều cả tháng ({s4['days_sold']} ngày có bán): không có quãng trống như ST07."),
-    (21, "Sheet PV_Thu → PivotTable Analyze → Insert Slicer → tick Region. Chuột phải Slicer → Report Connections → tick thêm Pivot của sheet PV_CuaHang.",
-     "Bấm Nam: cả hai Pivot chỉ còn số của Miền Nam. Bỏ lọc: nút phễu có dấu X."),
-    (21, "PivotTable Analyze → Insert Timeline → tick Order_Date. Kéo chọn tháng 2 và tháng 3.",
-     "Pivot Thu chỉ còn tháng 2–3: " + ", ".join(f"{d} {vn(m['thu_t2t3'][d])}" for d in m["thu_t2t3_sorted"][:3]) + ": bỏ tháng Tết, cuối tuần vẫn dẫn đầu. Bỏ lọc Timeline."),
-    (23, "Sheet PV_MienThang: chuột phải một số → Summarize Values By → Count, rồi Average, rồi Max; cuối cùng trả về Sum.",
-     f"Count = {vn(N)} dòng (không phải {vn(ORDERS)} đơn). Average = {vn(REV / N)} / dòng. Max = {vn(m['q1']['max_line'])}."),
-    (24, NEWPV + "PV_NganhHang. Category vào Rows, Thang vào Columns, Revenue vào Values. Chuột phải một số → Show Values As → % of Column Total.",
-     "Bánh kẹo: " + " · ".join(f"T{k} {pct(cs_['Bánh kẹo'][k])}" for k in MONTHS) + "; Đồ uống: " + " · ".join(f"T{k} {pct(cs_['Đồ uống'][k])}" for k in MONTHS) + "."),
-    (24, "Tạm đổi: bỏ Thang khỏi Columns, thay Category bằng Region → Show Values As → % of Grand Total. Xong thì trả lại Category × Thang, % of Column Total.",
-     "Bắc " + pct(m["region"]["Bắc"]["share"]) + " · Trung " + pct(m["region"]["Trung"]["share"]) + " · Nam " + pct(m["region"]["Nam"]["share"]) + "."),
-    (25, NEWPV + "PV_Thang. Thang vào Rows, kéo Revenue vào Values 3 lần. Cột thứ 2: Show Values As → % Difference From → Base field Thang, Base item (previous). Cột thứ 3: Running Total In → Thang.",
-     f"MoM: T2 {spct(m['month'][2]['mom'])}, T3 {spct(m['month'][3]['mom'])}. Lũy kế: {vn(m['month'][1]['cum'])} · {vn(m['month'][2]['cum'])} · {vn(m['month'][3]['cum'])}."),
-    (26, "Sheet Sales: thêm cột So_don (ô U1), ô U2 gõ =IF([@Line_No]=1,1,0). Quay lại PV_Thang, Refresh (Alt+F5), kéo So_don vào Values.",
-     f"Sum of So_don = {vn(ORDERS)} đơn (Count of Order_ID vẫn ra {vn(N)} dòng)."),
-    (26, "PivotTable Analyze → Fields, Items & Sets → Calculated Field. Name: AOV, Formula: =Revenue/So_don → Add → OK. Làm tiếp GM_pct = Gross_Margin/Revenue, định dạng %.",
-     f"AOV: T1 {vn(m['month'][1]['aov'])} · T2 {vn(m['month'][2]['aov'])} · T3 {vn(m['month'][3]['aov'])} · Grand Total {vn(REV / ORDERS)} (tổng ÷ tổng). GM_pct: {pct(GM / REV)}."),
-    (28, "Sheet PV_Thang: chọn Pivot → PivotTable Analyze → PivotChart → Pie. Sau đó Change Chart Type → Line.",
-     "Pie 3 miếng không cho thấy xu hướng; Line cho thấy T1 cao, T2 sụt, T3 nhích lên."),
-    (29, NEWPV + "PV_Ngay. Order_Date vào Rows → chuột phải → Group → chỉ chọn Days (Number of days: 1); Revenue vào Values; PivotTable Analyze → PivotChart → Line. Gõ tiêu đề là câu kết luận.",
-     f"Đường tăng từ 09/01 (~{dec(tt['truoc_tet']['per_day'] / 1e6)} triệu/ngày), sụt còn ~{dec(tt['nghi_tet']['per_day'] / 1e6)} triệu/ngày 29/01–02/02, sau đó quanh {dec(tt['sau_tet']['per_day'] / 1e6)} triệu/ngày."),
+NEWPV = "Chọn một ô trong tblSales (sheet Sales) → Insert → PivotTable → From Table/Range → Existing Worksheet, Location: ô A3 của sheet (đã có sẵn, đang trống) "
+guide_table(g, "DEMO B3 — DỰNG VÀ PHÂN TÍCH BẰNG PIVOTTABLE (slide 9–29)", [
+    ("Dựng Pivot đầu tiên (slide 9, 10)", [
+        ("Tạo PivotTable từ tblSales", NEWPV + "PV_MienThang.",
+         "Hộp Create PivotTable tự ghi Table/Range: tblSales. Sheet PV_MienThang có Pivot trống từ ô A3 và khung PivotTable Fields (20 trường).",
+         "Ô Table/Range trong hộp thoại ghi đúng tblSales, không phải địa chỉ ô."),
+        ("Miền × Tháng", "Kéo Region vào Rows, Thang vào Columns, Revenue vào Values.",
+         f"Bảng Miền × Tháng: Bắc–T1 {vn(m['grid']['Bắc-1'])} … Grand Total {vn(REV)}; hàng tổng T1 {vn(m['month'][1]['rev'])}, T2 {vn(m['month'][2]['rev'])}, T3 {vn(m['month'][3]['rev'])}.",
+         f"Grand Total góc dưới phải = {vn(REV)}; ba tổng tháng cộng lại bằng số đó."),
+    ]),
+    ("Pivot và SUMIFS, Show Details, GETPIVOTDATA (slide 11)", [
+        ("So Pivot với SUMIFS", "View → New Window → Arrange → Vertical: một cửa sổ sheet PV_MienThang, một cửa sổ sheet KPI_SUMIFS. So ô Bắc × 3 của Pivot với ô D6.",
+         f"Cả hai = {vn(m['grid']['Bắc-3'])}: tọa độ (Region = Bắc, Thang = 3) chính là hai tiêu chí của SUMIFS.",
+         "Hai ô cho cùng một số; bấm ô D6 để xem công thức SUMIFS có Bắc và 3."),
+        ("Show Details", "Double-click ô Bắc × 3 trong Pivot (Show Details). Xem xong thì xóa sheet chi tiết.",
+         f"Sheet mới có {m['grid']['bac_t3_lines']} dòng, đúng các dòng Bắc tháng 3.",
+         "Chọn cột Region của sheet mới: Status Bar đếm đúng số dòng nêu trên, mọi dòng đều là Bắc."),
+        ("GETPIVOTDATA", "Ô G4 của PV_MienThang: gõ = rồi bấm vào ô Bắc × 3 của Pivot, Enter.",
+         "Excel tự viết =GETPIVOTDATA(…,$A$3,\"Region\",\"Bắc\",\"Thang\",3). Tắt: PivotTable Analyze → Options ▾ → bỏ tick Generate GetPivotData.",
+         f"G4 ra {vn(m['grid']['Bắc-3'])}, bằng ô Bắc × 3."),
+    ]),
+    ("Định dạng và Report Layout (slide 14, 15)", [
+        ("Value Field Settings", "Chuột phải một số trong Pivot → Value Field Settings → Custom Name: Doanh thu → Number Format → Number, 0 chữ số thập phân, tick Use 1000 Separator.",
+         "Số hiện dạng 145.814.000 (hoặc 145,814,000 tùy cài đặt vùng); tiêu đề đổi thành Doanh thu.",
+         "Tiêu đề ô góc là Doanh thu, không còn “Sum of Revenue”; mọi số có dấu ngăn nghìn."),
+        ("Style và dòng tổng", "PivotTable Design → PivotTable Styles: chọn một style; Grand Totals / Subtotals để bật tắt dòng tổng.",
+         "Định dạng giữ nguyên khi Refresh.", "Bấm Alt+F5: màu và định dạng số vẫn còn."),
+        ("Report Layout", "Kéo Store_Code vào Rows dưới Region. PivotTable Design → Report Layout: lần lượt Compact, Outline, Tabular; thử Repeat All Item Labels. Xong thì bỏ Store_Code, chọn lại Outline.",
+         "Compact: một cột nhãn thụt lề. Outline: mỗi trường một cột, tổng phụ ở trên. Tabular: mỗi trường một cột, tổng phụ ở dưới.",
+         "Ở Tabular, Region và Store_Code nằm ở hai cột riêng; ở Compact chỉ có một cột nhãn."),
+    ]),
+    ("Sắp xếp, Top N, Group (slide 18, 19)", [
+        ("Doanh thu theo thứ", NEWPV + "PV_Thu. Thu vào Rows, Revenue vào Values. Chuột phải một số → Sort → Sort Largest to Smallest.",
+         "Thứ tự: " + ", ".join(f"{d} {vn(m['thu'][d])}" for d in m["thu_sorted"]) + " (máy tiếng Việt hiện T2…CN). "
+         f"Trung bình T7–CN {vn(we['avg_weekend'])}, T2–T6 {vn(we['avg_weekday'])}: cao hơn khoảng {we['ratio'] * 100 - 100:.0f}%.",
+         f"Grand Total = {vn(REV)}; số lớn nhất nằm ở dòng đầu."),
+        ("Top 5 sản phẩm", NEWPV + "PV_Top5. Product_Name vào Rows, Revenue vào Values. Mũi tên ở ô tiêu đề hàng → Value Filters → Top 10 → sửa thành 5 → OK.",
+         "Top 5: " + "; ".join(f"{n} {vn(v)}" for _, n, v in tp5) + ".",
+         "Pivot chỉ còn đúng 5 dòng sản phẩm, xếp từ lớn đến nhỏ."),
+        ("Group ngày theo tuần", NEWPV + "PV_Tuan. Order_Date vào Rows (Excel 365 tự nhóm theo tháng), Revenue vào Values. Chuột phải một ngày → Group → bỏ chọn Months, chọn Days, Number of days: 7 → OK.",
+         "13 nhóm 7 ngày từ 01/01: " + "; ".join(f"{w['from']}–{w['to']} {vn(w['rev'])}" for w in wk_[:6]) + " …; các tuần sau "
+         f"{vn(tt['normal_weeks_min'])}–{vn(tt['normal_weeks_max'])}.",
+         "Có 13 dòng nhóm; tuần chứa Tết thấp hẳn so với các tuần xung quanh."),
+        ("Group cửa hàng thành TP.HCM", "Pivot Store_Code × Revenue (có thể dùng lại PV_MienThang): giữ Ctrl chọn ST08, ST09, ST10 → chuột phải → Group; đổi tên Group1 thành TP.HCM. Xong thì Ungroup.",
+         f"Xuất hiện trường Store_Code2; nhóm TP.HCM = {vn(m['hcm'])}.",
+         "Tổng nhóm TP.HCM bằng cộng tay ba cửa hàng ST08, ST09, ST10 trước khi Group."),
+    ]),
+    ("Phân tích theo cửa hàng (slide 20)", [
+        ("ST07 tháng 3", NEWPV + "PV_CuaHang. Store_Code vào Rows, Thang vào Columns, Revenue vào Values. Double-click ô ST07 × 3, sắp xếp Order_Date tăng dần.",
+         f"ST07 tháng 3 = {vn(s7['t3_rev'])} ({spct(s7['mom3'])} so với tháng 2). Sheet chi tiết có {s7['t3_rows']} dòng ({s7['t3_orders']} đơn): 01–09/03 có {s7['before']['orders']} đơn; "
+         f"từ 10/03 chỉ {s7['after']['orders']} đơn trong 22 ngày ({22 - s7['after']['days_sold']} ngày không có đơn). Tháng 2: {s7['t2_orders']} đơn.",
+         f"Đếm số dòng của sheet chi tiết được {s7['t3_rows']}; sau ngày 10/03 các dòng thưa hẳn."),
+        ("So với ST04", "Xóa sheet chi tiết. Double-click ô ST04 × 3 để so sánh, rồi xóa sheet chi tiết.",
+         f"ST04 tháng 3 ({spct(s4['mom3'])}) có {s4['t3_orders']} đơn rải đều cả tháng ({s4['days_sold']} ngày có bán): không có quãng trống như ST07.",
+         "Ngày trong sheet chi tiết ST04 trải đều đến cuối tháng, không có quãng trống dài."),
+    ]),
+    ("Slicer và Timeline (slide 21)", [
+        ("Slicer Region nối hai Pivot", "Sheet PV_Thu → PivotTable Analyze → Insert Slicer → tick Region. Chuột phải Slicer → Report Connections → tick thêm Pivot của sheet PV_CuaHang.",
+         "Bấm Nam: cả hai Pivot chỉ còn số của Miền Nam. Bỏ lọc: nút phễu có dấu X.",
+         "Khi bấm Nam, PV_CuaHang chỉ còn các cửa hàng miền Nam."),
+        ("Timeline", "PivotTable Analyze → Insert Timeline → tick Order_Date. Kéo chọn tháng 2 và tháng 3.",
+         "Pivot Thu chỉ còn tháng 2–3: " + ", ".join(f"{d} {vn(m['thu_t2t3'][d])}" for d in m["thu_t2t3_sorted"][:3]) + ": bỏ tháng Tết, cuối tuần vẫn dẫn đầu. Bỏ lọc Timeline.",
+         "Grand Total nhỏ hơn rõ so với cả quý; bỏ lọc thì quay về tổng ban đầu."),
+    ]),
+    ("Summarize Values By và Show Values As (slide 23, 24, 25)", [
+        ("Count, Average, Max", "Sheet PV_MienThang: chuột phải một số → Summarize Values By → Count, rồi Average, rồi Max; cuối cùng trả về Sum.",
+         f"Count = {vn(N)} dòng (không phải {vn(ORDERS)} đơn). Average = {vn(REV / N)} / dòng. Max = {vn(m['q1']['max_line'])}.",
+         "Tiêu đề ô góc đổi theo từng phép (Count of…, Average of…); trả về Sum thì Grand Total lại = " + vn(REV) + "."),
+        ("% của tổng cột", NEWPV + "PV_NganhHang. Category vào Rows, Thang vào Columns, Revenue vào Values. Chuột phải một số → Show Values As → % of Column Total.",
+         "Bánh kẹo: " + " · ".join(f"T{k} {pct(cs_['Bánh kẹo'][k])}" for k in MONTHS) + "; Đồ uống: " + " · ".join(f"T{k} {pct(cs_['Đồ uống'][k])}" for k in MONTHS) + ".",
+         "Mỗi cột tháng cộng các ngành lại ra 100%."),
+        ("% của tổng chung", "Tạm đổi: bỏ Thang khỏi Columns, thay Category bằng Region → Show Values As → % of Grand Total. Xong thì trả lại Category × Thang, % of Column Total.",
+         "Bắc " + pct(m["region"]["Bắc"]["share"]) + " · Trung " + pct(m["region"]["Trung"]["share"]) + " · Nam " + pct(m["region"]["Nam"]["share"]) + ".",
+         "Ba miền cộng lại 100%."),
+        ("MoM và lũy kế", NEWPV + "PV_Thang. Thang vào Rows, kéo Revenue vào Values 3 lần. Cột thứ 2: Show Values As → % Difference From → Base field Thang, Base item (previous). Cột thứ 3: Running Total In → Thang.",
+         f"MoM: T2 {spct(m['month'][2]['mom'])}, T3 {spct(m['month'][3]['mom'])}. Lũy kế: {vn(m['month'][1]['cum'])} · {vn(m['month'][2]['cum'])} · {vn(m['month'][3]['cum'])}.",
+         f"Ô lũy kế của T3 = {vn(REV)}, bằng Grand Total; dòng T1 của cột MoM để trống."),
+    ]),
+    ("Calculated Field (slide 26)", [
+        ("Cột So_don", "Sheet Sales: thêm cột So_don (ô U1), ô U2 gõ =IF([@Line_No]=1,1,0). Quay lại PV_Thang, Refresh (Alt+F5), kéo So_don vào Values.",
+         f"Sum of So_don = {vn(ORDERS)} đơn (Count of Order_ID vẫn ra {vn(N)} dòng).",
+         f"Chọn cột So_don: Status Bar hiện Sum = {vn(ORDERS)}."),
+        ("AOV và GM_pct", "PivotTable Analyze → Fields, Items & Sets → Calculated Field. Name: AOV, Formula: =Revenue/So_don → Add → OK. Làm tiếp GM_pct = Gross_Margin/Revenue, định dạng %.",
+         f"AOV: T1 {vn(m['month'][1]['aov'])} · T2 {vn(m['month'][2]['aov'])} · T3 {vn(m['month'][3]['aov'])} · Grand Total {vn(REV / ORDERS)} (tổng ÷ tổng). GM_pct: {pct(GM / REV)}.",
+         f"Grand Total AOV = {vn(REV)} ÷ {vn(ORDERS)}, không phải trung bình ba tháng."),
+    ]),
+    ("PivotChart (slide 28, 29)", [
+        ("Pie rồi Line", "Sheet PV_Thang: chọn Pivot → PivotTable Analyze → PivotChart → Pie. Sau đó Change Chart Type → Line.",
+         "Pie 3 miếng không cho thấy xu hướng; Line cho thấy T1 cao, T2 sụt, T3 nhích lên.",
+         "Đường Line đi xuống ở T2 rồi lên nhẹ ở T3, khớp cột Doanh thu của Pivot."),
+        ("Doanh thu theo ngày", NEWPV + "PV_Ngay. Order_Date vào Rows → chuột phải → Group → chỉ chọn Days (Number of days: 1); Revenue vào Values; PivotTable Analyze → PivotChart → Line. Gõ tiêu đề là câu kết luận.",
+         f"Đường tăng từ 09/01 (~{dec(tt['truoc_tet']['per_day'] / 1e6)} triệu/ngày), sụt còn ~{dec(tt['nghi_tet']['per_day'] / 1e6)} triệu/ngày 29/01–02/02, sau đó quanh {dec(tt['sau_tet']['per_day'] / 1e6)} triệu/ngày.",
+         "Đáy của đường rơi vào quãng 29/01–02/02 (kỳ nghỉ Tết)."),
+    ]),
 ])
 DEMO_PIVOT = save_both(wb, "B3_Demo_Pivot", "Sales")
 
@@ -558,19 +617,27 @@ meta["refresh"] = {"row2": {"order": first.Order_ID, "product": first.Product_Co
                    "add_by_region": {k: int(v) for k, v in add_by_reg.items()}}
 mr = meta["refresh"]
 g = wb.create_sheet("Huong_dan")
-guide(g, "DEMO B3 — PIVOT ĐỌC TỪ CACHE: REFRESH, NGUỒN LÀ VÙNG THƯỜNG HAY TABLE (slide 12)", [
-    (12, "Mở PV_Table và PV_Vung: hai Pivot Region × Revenue dựng từ cùng một dữ liệu, một từ vùng thường, một từ tblSales.",
-     f"Cả hai: Bắc {vn(meta['region']['Bắc']['rev'])} · Trung {vn(meta['region']['Trung']['rev'])} · Nam {vn(meta['region']['Nam']['rev'])} · tổng {vn(REV)}."),
-    (12, f"Sheet Sales_Table, ô G2 (Quantity của {mr['row2']['order']}, {mr['row2']['product']}): đổi {mr['row2']['qty']} thành {mr['row2']['qty'] + 100}. Quay lại PV_Table.",
-     "Pivot KHÔNG đổi: Pivot đọc từ bộ nhớ đệm (cache), không đọc trực tiếp ô."),
-    (12, "Chuột phải trong PV_Table → Refresh (Alt+F5).",
-     f"Bắc tăng thêm {vn(mr['bump'])} thành {vn(meta['region']['Bắc']['rev'] + mr['bump'])}. Ctrl+Z ở Sales_Table để trả lại {mr['row2']['qty']}, Refresh lại."),
-    (12, "Sheet Them_dong: copy A4:H13. Dán vào ô A6189 của Sales_Table (dòng trống ngay dưới bảng) và ô A6189 của Sales_Vung. Ở Sales_Vung kéo công thức I6188 xuống I6198.",
-     "Sales_Table tự mở rộng thành 6.197 dòng, cột Revenue tự điền công thức. Sales_Vung có thêm 10 dòng nhưng không có gì thay đổi về nguồn Pivot."),
-    (12, "Data → Refresh All (Ctrl+Alt+F5).",
-     f"PV_Table: tổng {vn(REV + mr['add_rev'])} (thêm {vn(mr['add_rev'])} của {mr['add_rows']} dòng tháng 4). PV_Vung: vẫn {vn(REV)} vì nguồn cố định $A$1:$I$6188."),
-    (12, "Chọn PV_Vung → PivotTable Analyze → Change Data Source → sửa thành Sales_Vung!$A$1:$I$6198 → OK.",
-     f"PV_Vung = {vn(REV + mr['add_rev'])}. Với Table thì không phải làm bước này mỗi lần có dữ liệu mới."),
+guide_table(g, "DEMO B3 — PIVOT ĐỌC TỪ CACHE: REFRESH, NGUỒN LÀ VÙNG THƯỜNG HAY TABLE (slide 12)", [
+    ("Pivot đọc từ cache, vùng thường và Table (slide 12)", [
+        ("Hai Pivot cùng dữ liệu", "Mở PV_Table và PV_Vung: hai Pivot Region × Revenue dựng từ cùng một dữ liệu, một từ vùng thường, một từ tblSales.",
+         f"Cả hai: Bắc {vn(meta['region']['Bắc']['rev'])} · Trung {vn(meta['region']['Trung']['rev'])} · Nam {vn(meta['region']['Nam']['rev'])} · tổng {vn(REV)}.",
+         f"Ô B7 của hai sheet đều ra {vn(REV)}."),
+        ("Sửa dữ liệu, Pivot chưa đổi", f"Sheet Sales_Table, ô G2 (Quantity của {mr['row2']['order']}, {mr['row2']['product']}): đổi {mr['row2']['qty']} thành {mr['row2']['qty'] + 100}. Quay lại PV_Table.",
+         "Pivot KHÔNG đổi: Pivot đọc từ bộ nhớ đệm (cache), không đọc trực tiếp ô.",
+         f"Bắc vẫn là {vn(meta['region']['Bắc']['rev'])}, dù ô G2 đã đổi."),
+        ("Refresh", "Chuột phải trong PV_Table → Refresh (Alt+F5).",
+         f"Bắc tăng thêm {vn(mr['bump'])} thành {vn(meta['region']['Bắc']['rev'] + mr['bump'])}. Ctrl+Z ở Sales_Table để trả lại {mr['row2']['qty']}, Refresh lại.",
+         f"Sau khi trả lại {mr['row2']['qty']} và Refresh, Bắc về {vn(meta['region']['Bắc']['rev'])}."),
+        ("Dán thêm 10 dòng", "Sheet Them_dong: copy A4:H13. Dán vào ô A6189 của Sales_Table (dòng trống ngay dưới bảng) và ô A6189 của Sales_Vung. Ở Sales_Vung kéo công thức I6188 xuống I6198.",
+         "Sales_Table tự mở rộng thành 6.197 dòng, cột Revenue tự điền công thức. Sales_Vung có thêm 10 dòng nhưng không có gì thay đổi về nguồn Pivot.",
+         "Sales_Table: viền bảng và cột Revenue phủ tới dòng 6.198; Sales_Vung không có viền bảng."),
+        ("Refresh All", "Data → Refresh All (Ctrl+Alt+F5).",
+         f"PV_Table: tổng {vn(REV + mr['add_rev'])} (thêm {vn(mr['add_rev'])} của {mr['add_rows']} dòng tháng 4). PV_Vung: vẫn {vn(REV)} vì nguồn cố định $A$1:$I$6188.",
+         "Hai Pivot cho hai tổng khác nhau dù cùng dữ liệu."),
+        ("Sửa nguồn của PV_Vung", "Chọn PV_Vung → PivotTable Analyze → Change Data Source → sửa thành Sales_Vung!$A$1:$I$6198 → OK.",
+         f"PV_Vung = {vn(REV + mr['add_rev'])}. Với Table thì không phải làm bước này mỗi lần có dữ liệu mới.",
+         "Hai Pivot lại cho cùng một tổng."),
+    ]),
 ])
 DEMO_REFRESH = save_both(wb, "B3_Demo_Refresh", "PV_Table")
 c_vung = Cache("vung", None, RC + ["Revenue"], items={"Region": REGIONS}, sheet="Sales_Vung", ref=f"A1:I{N + 1}")
@@ -603,19 +670,29 @@ meta["loi"] = {"text_rev_rows": [i + 2 for i in idx_text_rev], "text_rev_values"
                "text_date_rows": [i + 2 for i in idx_text_date], "text_dates": [q1.Order_Date.iloc[i].strftime("%d/%m/%Y") for i in idx_text_date],
                "count_default": N - 1, "sum_before_fix": REV - lost, "lost": lost}
 ml = meta["loi"]
+pv_sheets(wb, ["PV_Tong", "PV_Ngay"], "tblSalesLoi (sheet Sales_Loi)")
 g = wb.create_sheet("Huong_dan")
-guide(g, "DEMO B3 — HAI LỖI DỮ LIỆU LÀM PIVOT SAI (slide 19, 23)", [
-    (23, "Chọn một ô trong tblSalesLoi → Insert → PivotTable → New Worksheet. Kéo Region vào Rows, Revenue vào Values.",
-     f"Pivot hiện “Count of Revenue” (không phải Sum): cột Revenue có ô chữ và ô trống. Tổng Count = {vn(ml['count_default'])}."),
-    (23, "Chuột phải một số → Summarize Values By → Sum.",
-     f"Tổng = {vn(ml['sum_before_fix'])}, thiếu {vn(ml['lost'])} so với {vn(REV)}: Sum bỏ qua ô chữ và ô trống, không báo lỗi."),
-    (23, f"Tìm ô lỗi: sheet Sales_Loi, lọc cột Revenue. Ô chữ ở dòng {', '.join(map(str, ml['text_rev_rows']))} (căn trái, tam giác xanh) → Convert to Number. "
+guide_table(g, "DEMO B3 — HAI LỖI DỮ LIỆU LÀM PIVOT SAI (slide 19, 23)", [
+    ("Pivot mặc định Count và tổng thiếu (slide 23)", [
+        ("Dựng Pivot từ tblSalesLoi", "Chọn một ô trong tblSalesLoi → Insert → PivotTable → From Table/Range → Existing Worksheet, Location: ô A3 của sheet PV_Tong (đã có sẵn, đang trống). Kéo Region vào Rows, Revenue vào Values.",
+         f"Pivot hiện “Count of Revenue” (không phải Sum): cột Revenue có ô chữ và ô trống. Tổng Count = {vn(ml['count_default'])}.",
+         f"Tổng Count nhỏ hơn số dòng dữ liệu ({vn(N)}) vì ô trống không được đếm."),
+        ("Đổi sang Sum", "Chuột phải một số → Summarize Values By → Sum.",
+         f"Tổng = {vn(ml['sum_before_fix'])}, thiếu {vn(ml['lost'])} so với {vn(REV)}: Sum bỏ qua ô chữ và ô trống, không báo lỗi.",
+         f"Tổng ≠ {vn(REV)} là dấu hiệu cột Revenue còn ô lỗi."),
+        ("Sửa ô lỗi rồi Refresh", f"Tìm ô lỗi: sheet Sales_Loi, lọc cột Revenue. Ô chữ ở dòng {', '.join(map(str, ml['text_rev_rows']))} (căn trái, tam giác xanh) → Convert to Number. "
          f"Ô trống ở dòng {ml['blank_rev_row'][0]} → gõ lại = Quantity × Unit_Price. Quay lại Pivot, Refresh.",
-     f"Tổng = {vn(REV)}. Kéo Revenue vào Values lần nữa: Excel mặc định Sum."),
-    (19, "Pivot mới từ tblSalesLoi: Order_Date vào Rows. Chuột phải một ngày → Group.",
-     "Excel báo “Cannot group that selection.” Đầu danh sách ngày có 3 dòng chữ, đứng riêng trước các ngày thật: " + ", ".join(sorted(ml["text_dates"])) + "."),   # Excel 365 Windows xếp mục chữ trước ngày
-    (19, f"Tìm ô ngày dạng chữ: lọc cột Order_Date (các giá trị chữ nằm cuối danh sách lọc), dòng {', '.join(map(str, ml['text_date_rows']))}. Gõ lại thành ngày thật (hoặc =DATEVALUE(…)). Refresh.",
-     "Group chạy được: chọn Months hoặc Days."),
+         f"Tổng = {vn(REV)}. Kéo Revenue vào Values lần nữa: Excel mặc định Sum.",
+         f"Tổng bằng {vn(REV)}; bộ lọc cột Revenue không còn mục chữ hay (Blanks)."),
+    ]),
+    ("Cannot group that selection (slide 19)", [
+        ("Group ngày báo lỗi", "Pivot thứ hai từ tblSalesLoi, đặt ở ô A3 của sheet PV_Ngay (làm như bước 1.1): Order_Date vào Rows. Chuột phải một ngày → Group.",
+         "Excel báo “Cannot group that selection.” Đầu danh sách ngày có 3 dòng chữ, đứng riêng trước các ngày thật: " + ", ".join(sorted(ml["text_dates"])) + ".",   # Excel 365 Windows xếp mục chữ trước ngày
+         "Ba mục chữ đứng riêng ở đầu danh sách ngày, khác với các ngày thật ở dưới."),
+        ("Sửa ngày dạng chữ", f"Tìm ô ngày dạng chữ: lọc cột Order_Date (các giá trị chữ nằm cuối danh sách lọc), dòng {', '.join(map(str, ml['text_date_rows']))}. Gõ lại thành ngày thật (hoặc =DATEVALUE(…)). Refresh.",
+         "Group chạy được: chọn Months hoặc Days.",
+         "Danh sách lọc Order_Date chỉ còn nhóm năm/tháng/ngày, không còn mục chữ."),
+    ]),
 ])
 DEMO_LOI = save_both(wb, "B3_Demo_Loi_Du_lieu", "Sales_Loi")
 
@@ -797,10 +874,10 @@ HW_CHARTS = [
 # =====================================================================
 # 4) Ghi Pivot / Slicer / Timeline / PivotChart, mở bằng Excel, lưu lại, kiểm tra
 # =====================================================================
-inject(ANS, [c_ans], ANS_PIVOTS, ANS_SLICERS, ANS_TIMELINES, ANS_CHARTS)
+if not DEMO_ONLY: inject(ANS, [c_ans], ANS_PIVOTS, ANS_SLICERS, ANS_TIMELINES, ANS_CHARTS)
 for p_ in DEMO_REFRESH:
-    inject(p_, [c_vung, c_tab], REFRESH_PIVOTS)
-inject(HW_ANS, [c_hw], HW_PIVOTS, HW_SLICERS, (), HW_CHARTS)
+    if _want(p_): inject(p_, [c_vung, c_tab], REFRESH_PIVOTS)
+if not DEMO_ONLY: inject(HW_ANS, [c_hw], HW_PIVOTS, HW_SLICERS, (), HW_CHARTS)
 
 # Khóa phẳng cho infographic (build_infographic.py chỉ đọc khóa dạng chữ-số-gạch dưới; số thập phân viết sẵn kiểu Việt Nam)
 wk_rev = [w["rev"] for w in m["weekly"]]
@@ -814,11 +891,12 @@ meta["info"] = {"bac_t3": m["grid"]["Bắc-3"], "bac_t3_lines": m["grid"]["bac_t
                 "st07_zero_days": 22 - m["st07"]["after"]["days_sold"], "count_lines": N,
                 "hw_rows": m["hw"]["rows"], "hw_rev": m["hw"]["revenue"], "hw_t4": m["hw"]["by_month"][4]["rev"], "hw_mom4": spct(m["hw"]["mom4"])}
 JS = lambda o: o.item() if hasattr(o, "item") else str(o)
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_b3_meta.json"), "w", encoding="utf-8", newline="\n") as f_:
+with open(os.devnull if DEMO_ONLY else os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_b3_meta.json"), "w", encoding="utf-8", newline="\n") as f_:
     json.dump(meta, f_, ensure_ascii=False, indent=1, default=JS)
 
-from complete_b3_homework import main as complete_homework
-complete_homework()
+if not DEMO_ONLY:
+    from complete_b3_homework import main as complete_homework
+    complete_homework()
 HW_KT_ROWS = (5, 21)
 
 if USE_EXCEL:
@@ -831,10 +909,12 @@ if USE_EXCEL:
         return not bad
     ok = True
     for p_ in [ANS, HW_ANS, HW_DE] + list(DEMO_PIVOT) + list(DEMO_REFRESH) + list(DEMO_LOI):
-        excel_resave(p_)
-    ok &= check(ANS, "Kiem_tra", KT_ROWS)
-    ok &= check(HW_ANS, "Kiem_tra", HW_KT_ROWS)
+        if _want(p_): excel_resave(p_)
+    if not DEMO_ONLY:
+        ok &= check(ANS, "Kiem_tra", KT_ROWS)
+        ok &= check(HW_ANS, "Kiem_tra", HW_KT_ROWS)
     for p_ in DEMO_REFRESH:
+        if not _want(p_): continue
         wb_ = load_workbook(p_, data_only=True)
         v1, v2 = wb_["PV_Vung"]["B7"].value, wb_["PV_Table"]["B7"].value
         print(os.path.basename(p_), "PV_Vung tổng", v1, "PV_Table tổng", v2)

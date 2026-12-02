@@ -150,10 +150,31 @@ tasks = [
      "Khoanh các ô sai sẵn có, đối chiếu sheet Store / Product để sửa về giá trị đúng. Làm lại đến khi không còn ô nào bị khoanh."),
     ("8", "Viết insight", "Tạo sheet Insight, viết 1 câu có đủ: con số, nguyên nhân, hàm ý (theo mẫu slide 40)."),
 ]
+
+V_ = lambda x: f"{x:,}".replace(",", ".")
+EXPECT = [
+    (f"Dòng 1 là dòng tiêu đề (Order_ID … Unit_Price), dữ liệu liền ngay bên dưới. Không còn dòng tiêu đề báo cáo, dòng tên cửa hàng, dòng cộng, dòng tổng, tiêu đề lặp hay dòng trống. Còn {V_(n)} dòng dữ liệu.",
+     f"Chọn ô Order_ID đầu tiên → Ctrl + Shift + ↓: Count trên Status Bar = {V_(n)}."),
+    ("Mọi ô Quantity và Order_Date căn phải, không còn tam giác xanh ở góc ô; Order_Date hiện dạng dd/mm/yyyy.",
+     "Mở bộ lọc cột Order_Date: có nhóm Năm, Tháng, Ngày (chỉ khi mọi ô là ngày thật)."),
+    ("Dữ liệu thành Excel Table tên tblSales_T4, có nút lọc ở mọi tiêu đề, hàng sọc xen kẽ. Sheet đổi tên thành Sales.",
+     f"Gõ tblSales_T4 vào Name Box: chọn đúng cả bảng ({V_(n)} dòng dữ liệu)."),
+    ("Cột Revenue là cột cuối của bảng, tự điền xuống mọi dòng với công thức dạng =[@Quantity]*[@Unit_Price].",
+     "Ô Revenue đầu tiên bằng Quantity × Unit_Price của đúng dòng đó; gõ thêm một dòng cuối bảng thì Revenue tự có công thức (Ctrl + Z để hủy)."),
+    (f"Sheet Kiem_tra có ô C5 là tổng doanh thu; cột Pct_Share nằm sau Revenue, công thức trỏ $C$5, định dạng %. Khi xong cả việc 7, C5 = {V_(exp_rev)} VNĐ.",
+     "Tổng cột Pct_Share = 100%. Kéo hoặc tự điền công thức xuống mọi dòng, $C$5 không bị lệch."),
+    (f"Ba cột có Data Validation: Store_Code chọn trong 12 mã ST01–ST12, Product_Code chọn trong 40 mã P001–P040, Quantity chỉ nhận số nguyên lớn hơn 0. Gõ sai thì hiện thông báo tiếng Việt do bạn viết.",
+     "Chọn một ô Store_Code: mũi tên hiện đúng 12 mục. Gõ thử ST99: có thông báo lỗi, bấm Cancel để hủy."),
+    (f"Lần Circle Invalid Data đầu tiên khoanh được ô ở cả ba cột Store_Code, Product_Code, Quantity. Sau khi sửa, không còn ô nào bị khoanh. Tổng Quantity = {V_(exp_qty)}, tổng doanh thu = {V_(exp_rev)} VNĐ.",
+     "Data → Data Validation → Circle Invalid Data: không có vòng đỏ nào. Kiem_tra!C5 khớp tổng doanh thu."),
+    (f"Sheet Insight có đúng 1 câu đủ ba thành phần: con số, nguyên nhân, hàm ý. Con số trong câu khớp dữ liệu của bạn (ví dụ {V_(n)} dòng, tổng Quantity {V_(exp_qty)}).",
+     "Đọc lại câu: có con số cụ thể không, có chữ chỉ nguyên nhân (do, vì) không, có chữ chỉ việc cần làm (nên, cần) không."),
+]
+tasks = [t + e for t, e in zip(tasks, EXPECT)]
 de["A1"] = "BÀI TẬP VỀ NHÀ BUỔI 1 (BẮT BUỘC) — LÀM SẠCH BÁO CÁO BÁN HÀNG THÁNG 4/2025"; de["A1"].font = TITLE
-de["A2"] = "Nộp trước Buổi 2. Đặt tên file: B1_BTVN_<HoTen>.xlsx. Dùng đúng các kỹ năng của Buổi 1; chưa cần hàm SUMIFS, XLOOKUP."; de["A2"].font = NOTE
+de["A2"] = "Nộp trước Buổi 2. Đặt tên file: B1_BTVN_<HoTen>.xlsx. Dùng đúng các kỹ năng của Buổi 1; chưa cần hàm SUMIFS, XLOOKUP. Bài tập dượt cho bài capstone: tiêu chí C2 (Chuẩn bị dữ liệu: dữ liệu sạch, Excel Table, đối soát)."; de["A2"].font = NOTE
 de["A3"] = "Nộp bài tại https://hocvien.mcivietnam.com/auth#/ — Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678"; de["A3"].font = BOLD
-header(de, 5, ["#", "Việc cần làm", "Yêu cầu"])
+header(de, 5, ["#", "Việc cần làm", "Yêu cầu", "Kết quả kỳ vọng", "Tự kiểm tra nhanh"])
 for i, row in enumerate(tasks, start=6):
     for j, v in enumerate(row, start=1):
         c = de.cell(row=i, column=j, value=v); c.font = BODY; c.alignment = Alignment(wrap_text=True, vertical="top")
@@ -168,7 +189,7 @@ checks_hv = [
 ]
 for i, t in enumerate(checks_hv, start=k + 1):
     de.cell(row=i, column=2, value="☐ " + t).font = BODY
-set_widths(de, [5, 34, 90])
+set_widths(de, [5, 28, 62, 56, 44])
 wb.active = 0
 wb.save(f"{HW}/B1_BTVN_MCI_Mart_T4_2025.xlsx")
 

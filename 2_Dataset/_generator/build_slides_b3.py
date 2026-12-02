@@ -4,11 +4,10 @@
 - Chữ trên slide khai báo trong script này, khớp phần "Trên slide" của kịch bản.
 - Speaker notes lấy NGUYÊN VĂN từ kịch bản (Lời giảng, Ghi chú giảng viên), bỏ định dạng markdown,
   nên sửa lời giảng thì sửa Slide_Script_B3.md rồi chạy lại script này.
-- Quiz: shape đáp án tên "Answer …", lớp mờ "Dim …", hiện khi bấm (build_student_slides.py sẽ xóa ở bản _HocVien).
+- Quiz: shape đáp án tên "Answer …", lớp mờ "Dim …", hiện khi bấm.
 - Ảnh chụp thật lấy từ Materials/B3/Images (tên S<số slide>_…png); chưa có thì để khung [CHỤP].
 
     python3 _generator/build_slides_b3.py     # cần python-pptx
-    python3 _generator/build_student_slides.py B3
 """
 import copy, os, re
 from pptx import Presentation
@@ -50,7 +49,7 @@ def _runs(p, parts, size, color, bold):
         text, f = part
         r = p.add_run(); r.text = text
         r.font.size = Pt(f.get("size", size)); r.font.bold = f.get("b", bold)
-        r.font.color.rgb = rgb(f.get("color", color)); r.font.name = "Arial"
+        r.font.color.rgb = rgb(f.get("color", color)); r.font.name = f.get("font", "Arial")
         if f.get("i"): r.font.italic = True
 
 def tb(s, x, y, w, h, paras, size=18, color=INK, bold=False, anchor="t", align=None, name="TextBox", bullet=False, space=6):
@@ -63,11 +62,23 @@ def tb(s, x, y, w, h, paras, size=18, color=INK, bold=False, anchor="t", align=N
     for i, para in enumerate(paras):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         if align: p.alignment = {"l": PP_ALIGN.LEFT, "ctr": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align]
-        if i: p.space_before = Pt(space)
+        opt = {}
+        if isinstance(para, tuple) and isinstance(para[1], dict) and isinstance(para[0], list): para, opt = para
+        if i: p.space_before = Pt(opt.get("space", space))
+        if opt.get("indent"): p._p.get_or_add_pPr().set("marL", str(int(Inches(opt["indent"]))))  # lùi dòng công thức
         if isinstance(para, str): para = [para]
         if bullet: para = [("•  ", {"color": NAVY, "b": True})] + list(para)
         _runs(p, para, size, color, bold)
     return sh
+
+def step(n, text):          # dòng bước: số thứ tự + câu hướng dẫn (CLAUDE.md, "Công thức trên slide")
+    return [(f"{n}. ", {"b": True, "color": NAVY}), text]
+
+def fxl(col=None, formula=None, text=None, size=13):  # dòng lùi vào: tên cột/measure (đậm) + công thức Consolas hoặc lời mô tả
+    runs = [(col + "  ", {"b": True, "color": NAVY})] if col else []
+    if formula: runs.append((formula, {"font": "Consolas", "color": RED, "size": size}))
+    if text: runs.append(text)
+    return (runs, {"space": 2, "indent": 0.3})
 
 def box(s, x, y, w, h, fill=None, line=None, lw=1, shape=MSO_SHAPE.RECTANGLE, radius=None, name="Box", alpha=None):
     sh = s.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h)); sh.name = name
@@ -343,7 +354,7 @@ notes(s, 2)
 s = content("Recap Buổi 2 & file khởi đầu", R0)
 tb(s, L, 1.75, 7.0, 4.6, [
     [("Viên gạch B2: ", {"b": True, "color": NAVY}), "tblSales làm giàu (Category, COGS, Gross_Margin, Thang, Thu…) · KPI_SUMIFS: tổng 941.454.000 · T1 425.850.000 · T2 245.996.000."],
-    [("Bài về nhà B2 (tháng 4): ", {"b": True, "color": NAVY}), "296.965.000 · 966 đơn. Lỗi cài sẵn: 4 mã Product_Code dính dấu cách cuối (XLOOKUP ra #N/A → TRIM, không che bằng IFERROR)."],
+    [("Bài về nhà B2 (tháng 4): ", {"b": True, "color": NAVY}), "296.965.000 · 966 đơn. 2 lỗi cài sẵn: 4 mã Product_Code dính dấu cách cuối (#N/A → TRIM, không che bằng IFERROR) và 3 ô Quantity dạng chữ (đối soát lệch → VALUE)."],
     [("File khởi đầu hôm nay ", {"b": True, "color": NAVY}), "= đáp án B2 (B2_MCI_Mart_Q1_2025_Answer.xlsx). Lưu thành B3_<HoTen>.xlsx. Giữ sheet KPI_SUMIFS để đối soát Pivot."],
 ], size=18, bullet=True, space=14)
 bricks(s, "B2 · Bảng KPI (SUMIFS)", "B3 · Báo cáo Pivot")
@@ -405,7 +416,7 @@ s = content("Insert PivotTable", R2)
 tool(s, L, 1.6, 5.3, "Insert PivotTable", "Tạo Pivot trống từ một Table / vùng dữ liệu.", 0.45)
 vline(s, 7.2, 1.6, 1.0)
 tool(s, 7.4, 1.6, 5.34, "Recommended PivotTables", "Excel gợi ý sẵn vài Pivot để bắt đầu.", 0.45)
-shot(s, L, 2.75, 7.2, 3.9, "Hộp Create PivotTable: Table/Range = tblSales, chọn New Worksheet", "Demo/B3_Demo_Pivot.xlsx · sheet Sales · chọn A2 → Insert → PivotTable → From Table/Range", "S09_create_pivot.png")
+shot(s, L, 2.75, 7.2, 3.9, "Hộp Create PivotTable: Table/Range = tblSales, chọn Existing Worksheet, ô A3 của PV_MienThang", "Demo/B3_Demo_Pivot.xlsx · sheet Sales · chọn A2 → Insert → PivotTable → From Table/Range", "S09_create_pivot.png")
 tip(s, 9.05, 2.75, 3.69, 2.2, "Chọn MỘT ô trong Table rồi Insert → PivotTable: Excel tự điền tên Table. Phím tắt: Alt, N, V, T.")
 tb(s, 9.05, 5.15, 3.69, 1.4, "Hai câu hỏi của hộp thoại: dữ liệu ở đâu? đặt Pivot ở đâu?", size=15, color=INK2)
 footnote(s, "Ảnh: Demo/B3_Demo_Pivot.xlsx, sheet Sales → Insert → PivotTable")
@@ -578,7 +589,8 @@ notes(s, 25)
 s = content("Calculated Field", R5)
 tool(s, L, 1.6, W, "Calculated Field", "Tạo trường mới bằng công thức trên TỔNG của các trường khác.", 0.45)
 fx(s, L, 2.5, 5.6, "AOV  =Revenue/So_don", size=16)
-tb(s, L, 3.05, 5.6, 0.45, [[("Cột đếm trong tblSales:  ", {"color": INK2}), ("So_don =IF([@Line_No]=1,1,0)", {"b": True})]], size=14)
+tb(s, L, 3.05, 5.6, 0.45, [[("Cột đếm trong tblSales:  ", {"color": INK2}), ("So_don  ", {"b": True, "color": NAVY}),
+                           ("=IF([@Line_No]=1,1,0)", {"font": "Consolas", "color": RED, "size": 13})]], size=14)
 shot(s, L, 3.55, 5.6, 2.1, "Hộp Insert Calculated Field: Name AOV, Formula =Revenue/So_don", "Demo/B3_Demo_Pivot.xlsx · PV_Thang (sau khi thêm cột So_don)", "S26_calc_field.png")
 for k, (lab, v, col) in enumerate([("Count of Order_ID", "6.187  ✘", BAD_TXT), ("Sum of So_don", "3.144  ✔", GOOD), ("AOV Grand Total", "299.445", NAVY)]):
     stat(s, 7.45, 2.5 + k * 1.07, 5.29, 0.95, lab, v, None, vcolor=col, vsize=22)
@@ -619,14 +631,17 @@ notes(s, 29)
 s = content("Thực hành 1: Báo cáo Pivot & đối soát", R7)
 chip(s, L, 1.6, 1.53, "15 phút", name="Time chip")
 tb(s, L, 2.2, 6.9, 4.5, [
-    [("1. ", {"b": True, "color": NAVY}), "File B3_<HoTen>.xlsx: thêm cột So_don =IF([@Line_No]=1,1,0) vào tblSales."],
-    [("2. ", {"b": True, "color": NAVY}), "PV_MienThang: Region × Thang, Doanh thu (#,##0, Outline). Đối soát GETPIVOTDATA Bắc–T3 − KPI_SUMIFS!D6 = 0."],
-    [("3. ", {"b": True, "color": NAVY}), "PV_NganhHang: Category × Thang, % of Column Total."],
-    [("4. ", {"b": True, "color": NAVY}), "PV_Thang: Doanh thu, MoM % (% Difference From, previous), Lũy kế, Số đơn (Sum So_don), AOV (Calculated Field)."],
-    [("5. ", {"b": True, "color": NAVY}), "Slicer Store_Code, Report Connections nối 3 Pivot."],
+    step(1, "File B3_<HoTen>.xlsx: thêm vào tblSales cột"),
+    fxl("So_don", "=IF([@Line_No]=1,1,0)"),
+    step(2, "PV_MienThang: Region × Thang, Doanh thu (#,##0, Outline). Đối soát Bắc–T3, phải ra 0:"),
+    fxl(formula="=GETPIVOTDATA(\"Doanh thu\",$A$4,\"Region\",\"Bắc\",", size=12),
+    fxl(formula="   \"Thang\",3)-KPI_SUMIFS!D6", size=12),
+    step(3, "PV_NganhHang: Category × Thang, % of Column Total."),
+    step(4, "PV_Thang: Doanh thu, MoM % (% Difference From, previous), Lũy kế, Số đơn (Sum So_don), AOV (Calculated Field)."),
+    step(5, "Slicer Store_Code, Report Connections nối 3 Pivot."),
 ], size=15, space=9)
 box(s, 8.87, 1.6, 3.87, 5.0, fill=ALT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.03, name="Check box")
-tb(s, 9.07, 1.75, 3.47, 4.7, [[("Kiểm tra", {"b": True, "color": NAVY, "size": 16})], [("941.454.000", {"b": True, "color": NAVY, "size": 28})],
+tb(s, 9.07, 1.75, 3.47, 4.7, [[("Kết quả kỳ vọng", {"b": True, "color": NAVY, "size": 16})], [("941.454.000", {"b": True, "color": NAVY, "size": 28})],
                               "Tổng Pivot = tổng SUMIFS B2", "Bắc–T3: 90.210.000", "Bánh kẹo T1: 45,6%", "MoM T2: −42,2%", "3.144 đơn · AOV 299.445"], size=15, space=8)
 footnote(s, "File khởi đầu: ../B2_Ham_va_KPI/Practice/B2_MCI_Mart_Q1_2025_Answer.xlsx")
 notes(s, 30)
@@ -641,7 +656,7 @@ tb(s, L, 2.2, 6.9, 4.5, [
     [("4. ", {"b": True, "color": NAVY}), "Mỗi biểu đồ: tiêu đề là câu kết luận; dòng “Câu hỏi:” ở ô A2."],
 ], size=15, space=10)
 box(s, 8.87, 1.6, 3.87, 5.0, fill=ALT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.03, name="Check box")
-tb(s, 9.07, 1.75, 3.47, 4.7, [[("Kiểm tra", {"b": True, "color": NAVY, "size": 16})], [("Chủ nhật", {"b": True, "color": NAVY})], "159.845.000 đứng đầu; thứ Năm 111.408.000 cuối",
+tb(s, 9.07, 1.75, 3.47, 4.7, [[("Kết quả kỳ vọng", {"b": True, "color": NAVY, "size": 16})], [("Chủ nhật", {"b": True, "color": NAVY})], "159.845.000 đứng đầu; thứ Năm 111.408.000 cuối",
                               [("ST07 tháng 3", {"b": True, "color": NAVY})], "8.539.000 (−52,4%), 55 dòng chi tiết",
                               [("Trước Tết", {"b": True, "color": NAVY})], "~16,5 triệu / ngày (09–28/01)"], size=15, space=6)
 footnote(s, "Kết quả mẫu: Practice/B3_MCI_Mart_Q1_2025_Answer.xlsx (sheet PV_Ngay, PV_Thu, PV_CuaHang, ST07_T3_ChiTiet)")

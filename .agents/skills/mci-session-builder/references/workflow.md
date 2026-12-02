@@ -26,7 +26,7 @@ Phiên chính điều phối. Bạn không gọi agent khác; khi xong, ghi rõ 
 - Chạy lệnh trong `2_Dataset/`.
 - Hai trình thông dịch, mỗi cái đủ thư viện cho một nhóm script:
   - `/Users/leopham/anaconda3/bin/python` (openpyxl, pandas, numpy): script dữ liệu `build_b<n>.py`, `build_b4_homework.py`, `build_files.py`, `build_demos.py`, `build_homework.py`.
-  - `python3` (python-pptx, python-docx, Pillow): `build_slides_b<n>.py`, `build_student_slides.py`, `build_docs*.py`.
+  - `python3` (python-pptx, python-docx, Pillow): `build_slides_b<n>.py`, `build_docs*.py`.
   - `python3 _generator/build_infographic.py B<n>` dùng Chrome, không cần thư viện thêm.
   - Thiếu thư viện thì tạo venv trong scratchpad của phiên, không cài vào máy, không tạo venv trong OneDrive.
 - Script điều khiển Excel/Word/PowerPoint bằng AppleScript (`build_b3.py`, `build_b4_homework.py`, xuất PDF) cần chạy Bash với sandbox tắt. Không chạy song song hai script cùng điều khiển Excel.
@@ -52,25 +52,25 @@ Phiên chính điều phối. Bạn không gọi agent khác; khi xong, ghi rõ 
 ## Chế độ `chot`
 
 1. Kiểm tra trước khi ghi.
-2. **Sao lưu** vào `1_Sessions/B<n>_…/_capture/backup_truoc_khi_chen_anh/<YYYY-MM-DD_HHMM>/`: `Slide_B<n>.pptx`, `Slide_B<n>_HocVien.pptx`, mọi `.docx` và `.pdf` trong `Handout/`. Không xóa bản sao lưu cũ.
+2. **Sao lưu** vào `1_Sessions/B<n>_…/_capture/backup_truoc_khi_chen_anh/<YYYY-MM-DD_HHMM>/`: `Slide_B<n>.pptx`, `Slide_B<n>.pptx`, mọi `.docx` và `.pdf` trong `Handout/`. Không xóa bản sao lưu cũ.
 3. **Hai nhánh song song:**
-   - deck: `build_slides_b<n>.py` → `build_student_slides.py B<n>` (luôn truyền `B<n>`; không có tham số thì script ghi deck mọi buổi);
+   - deck: `build_slides_b<n>.py` (luôn truyền `B<n>`; không có tham số thì script ghi deck mọi buổi);
    - handout: `build_docs_b<n>.py` (B1: `build_docs.py`).
 4. **Xuất PDF** từng `.docx` vừa dựng, bằng Word qua AppleScript trong thư mục container: `open` → `active document` → `save as … file format format PDF` → `close … saving no`. Lệnh save chạy bất đồng bộ: chờ file PDF xuất hiện và kích thước đứng yên rồi mới đóng và chép về `Handout/`. Word treo hoặc hiện hộp thoại (không có quyền bấm GUI) thì dừng và báo, không thử lại liên tục.
 5. **Infographic:** `python3 _generator/build_infographic.py B<n>` nếu có `_generator/infographic_b<n>.html`.
 6. **Kiểm tra kết quả:**
    - deck và handout đều in `đủ ảnh.`; còn thiếu thì liệt kê tên ảnh;
-   - `build_student_slides.py` in `ok … không còn speaker notes`; mở `Slide_B<n>_HocVien.pptx` bằng python-pptx, không còn chữ "[CHỤP]";
+   - mở `Slide_B<n>.pptx` bằng python-pptx, không còn chữ "[CHỤP]";
    - mỗi PDF: `pdftotext` không còn "[CHỤP]", `pdfinfo` ra số trang, mtime PDF mới hơn `.docx`;
    - xem trực quan: `pdftoppm -r 40 -png` handout PDF vào scratchpad, mở bằng công cụ xem ảnh/đọc file hiện có vài trang có ảnh: ảnh nằm trong khung, không méo, không bị cắt. Muốn xem deck thì xuất PDF bằng PowerPoint (`save … as save as PDF`, trong container) rồi xem tương tự; không ghi file PDF deck vào thư mục buổi.
 
-7. **Quét văn phong (đọc-only):** đọc `.agents/skills/viet-van-phong-mci/references/quy-tac-chung.md`, chạy bảng regex trên chữ của `Slide_B<n>_HocVien.pptx` (python-pptx) và `pdftotext` của từng handout PDF. Đếm theo loại (gạch dài, `…`, ngoặc cong, số kiểu Mỹ, từ nối dịch). Bỏ qua vùng không đụng và ký hiệu quy ước (`→`, `·`, `✔`, `[CHỤP]`). Chỉ **báo** ở mục "Lệch và lỗi", đề xuất sửa ở kịch bản hoặc script `_generator/…`; không sửa file.
+7. **Quét văn phong (đọc-only):** đọc `.agents/skills/viet-van-phong-mci/references/quy-tac-chung.md`, chạy bảng regex trên chữ của `Slide_B<n>.pptx` (python-pptx) và `pdftotext` của từng handout PDF. Đếm theo loại (gạch dài, `…`, ngoặc cong, số kiểu Mỹ, từ nối dịch). Bỏ qua vùng không đụng và ký hiệu quy ước (`→`, `·`, `✔`, `[CHỤP]`). Chỉ **báo** ở mục "Lệch và lỗi", đề xuất sửa ở kịch bản hoặc script `_generator/…`; không sửa file.
 
 ## Không được làm
 
 - Chèn hay sửa ảnh trực tiếp trong `.pptx` / `.docx`; lần dựng sau sẽ ghi đè.
 - Ghi file Excel đã được Excel lưu bằng openpyxl (mất Data Validation trong `extLst`).
-- Chạy lệnh chỉ dành cho Windows, hoặc chạy `build_student_slides.py` không có `B<n>`.
+- Chạy lệnh chỉ dành cho Windows.
 - Xóa file trong `_capture/`, `Homework/Bai_nop/`, `Homework/Cham_bai/`.
 
 ## Văn phong báo cáo

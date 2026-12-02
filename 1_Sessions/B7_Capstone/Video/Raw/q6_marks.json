@@ -1,0 +1,38 @@
+{
+ "marks": [
+  {
+   "id": "q6_chart_slicer",
+   "start": 1.0005638599395752,
+   "caps": [
+    {
+     "t": 1.000699758529663,
+     "dur": 5,
+     "text": "Chọn một ô trong PivotTable, Insert → PivotChart → OK"
+    },
+    {
+     "t": 18.220306873321533,
+     "dur": 4,
+     "text": "PivotChart doanh thu và target theo tháng"
+    },
+    {
+     "t": 21.22057032585144,
+     "dur": 5,
+     "text": "Click vào PivotTable, PivotTable Analyze → Insert Slicer → tick Thang"
+    },
+    {
+     "t": 41.30314064025879,
+     "dur": 6,
+     "text": "Slicer thứ hai: Insert Slicer → tab All → tblBranch → Branch_Name"
+    },
+    {
+     "t": 74.90681338310242,
+     "dur": 6,
+     "text": "Có 2 Slicer: bấm chọn tháng hoặc chi nhánh thì PivotTable và biểu đồ cùng đổi"
+    }
+   ],
+   "fast": [],
+   "end": 78.90846300125122
+  }
+ ],
+ "total": 79.11734199523926
+}

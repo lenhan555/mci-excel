@@ -106,7 +106,7 @@ def tool(d, name, purpose, how=None, tip=None, protip=None, image=None, img=None
 d = base_doc()
 para(d, "MCI – MAGIC CODE INSTITUTE", bold=True, color=GREY, size=9)
 d.add_heading("Handout Buổi 1 — Excel nền tảng cho người làm BI", level=1)
-para(d, "Tài liệu tự học đi kèm Buổi 1. Nội dung ở đây KHÔNG giảng chi tiết trên lớp; hãy đọc sau buổi học và làm bài tập về nhà (bắt buộc) ở mục 10. "
+para(d, "Tài liệu tự học đi kèm Buổi 1. Nội dung này không giảng chi tiết trên lớp; hãy đọc sau buổi học và làm bài tập về nhà (bắt buộc) ở mục 10. "
         "Mọi ví dụ dùng file case MCI Mart (B1_MCI_Mart_Q1_2025_Answer.xlsx).", italic=True, color=GREY)
 para(d, "Lưu ý dấu phân cách: máy cài định dạng vùng Việt Nam thường dùng dấu chấm phẩy ( ; ) giữa các đối số, ví dụ =SUMIFS(C:C; A:A; \"Bắc\"). "
         "Tài liệu này viết theo dấu phẩy ( , ) như tài liệu tiếng Anh — hãy đổi nếu máy bạn dùng ( ; ).", color=RED)
@@ -137,7 +137,7 @@ figure(d, "dải Ribbon Excel 365, mỗi tab đóng khung và đánh số", "H01
 
 # 2 Shortcuts
 d.add_heading("2. Phím tắt Windows và tương đương trên Mac", level=2)
-para(d, "Bảng dưới chỉ gồm phím tắt dùng trong khóa học. Cột Mac theo tài liệu tham khảo (Excel Formulas & Functions, trang 13) và các tổ hợp Command tiêu chuẩn của macOS.")
+para(d, "Bảng dưới chỉ gồm phím tắt dùng trong khóa học. Cột Mac theo các tổ hợp phím Command tiêu chuẩn của macOS.")
 table(d, [
     ["Việc cần làm", "Windows", "Mac"],
     ["Nhảy tới mép vùng dữ liệu", "Ctrl + Mũi tên", "Command + Mũi tên"],
@@ -204,14 +204,14 @@ table(d, [
     ["9", "COUNTIFS", "Đếm có điều kiện", "=COUNTIFS(tblSales[Store_Code], \"ST07\")"],
     ["10", "XLOOKUP", "Tra cứu từ bảng khác", "=XLOOKUP([@Store_Code], tblStore[Store_Code], tblStore[City])"],
 ], [0.8, 3.2, 4.2, 7.8])
-rich(d, [("PRO TIP: ", {"bold": True, "color": GOLD}), ("Trong Table, [@Revenue] nghĩa là \"ô Revenue của chính dòng này\". Công thức đọc được bằng tên cột dễ kiểm tra hơn nhiều so với K2*J2.", {})])
+rich(d, [("PRO TIP: ", {"bold": True, "color": GOLD}), ("Trong Table, [@Revenue] nghĩa là \"ô Revenue của chính dòng này\". Công thức đọc được bằng tên cột dễ kiểm tra hơn nhiều so với I2*J2.", {})])
 
 # 7 Flash fill
 d.add_heading("7. Flash Fill", level=2)
 tool(d, "Flash Fill (Ctrl + E)",
      "Excel đoán quy luật từ 1–2 ví dụ bạn gõ tay rồi điền cho cả cột — tách, ghép, đổi dạng chuỗi mà không cần công thức.",
      how=["Ví dụ: cột Order_ID có dạng HD2501-00001. Ở cột bên cạnh gõ 2501 cho dòng đầu.",
-          "Chọn ô tiếp theo → Ctrl + E (hoặc Data → Flash Fill) → Excel điền kỳ \"năm-tháng\" cho mọi dòng."],
+          "Chọn ô tiếp theo → Ctrl + E (hoặc Data → Flash Fill) → Excel điền \"yymm\" (năm-tháng) cho mọi dòng."],
      image="cột mới được Flash Fill điền 2501, 2502, 2503", img="H05_flash_fill.png", height=10,
      tip="Flash Fill cho ra GIÁ TRỊ, không phải công thức: dữ liệu mới thêm vào sẽ không tự cập nhật. Việc lặp lại mỗi tháng nên làm bằng công thức (Buổi 2) hoặc Power Query (Buổi 4).")
 
@@ -221,7 +221,7 @@ tool(d, "Fill Series",
      "Tạo nhanh chuỗi số hoặc ngày theo quy luật — hữu ích khi dựng bảng tháng, bảng ngày làm việc.",
      how=["Gõ giá trị đầu (ví dụ 01/01/2025) → Home → Fill → Series.",
           "Chọn Series in (Rows/Columns), Type = Date, Date unit = Day / Weekday / Month / Year, Step value, Stop value.",
-          "Ví dụ: Date unit = Month, Step = 1, Stop = 01/12/2025 → 12 ngày đầu tháng của năm 2025.",
+          "Ví dụ: Date unit = Month, Step = 1, Stop = 01/12/2025 → 12 ngày mùng 1, từ tháng 1 đến tháng 12/2025.",
           "Date unit = Weekday → chỉ sinh ngày thứ Hai–thứ Sáu."],
      image="hộp thoại Series với Type = Date, Date unit = Month", img="H06_fill_series.png", width=15,
      protip="Ở Buổi 4 bạn sẽ tạo bảng Calendar tự động bằng Power Query — Fill Series là cách làm tay tương đương.")

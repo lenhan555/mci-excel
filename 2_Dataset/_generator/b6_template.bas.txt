@@ -304,7 +304,7 @@ Private Sub Stage4_DataDash()
     ws.Range("G13:H16").NumberFormat = "0.0%"
     ws.Range("I13:I16").NumberFormat = "#,##0"
     Chk "month block"
-    ws.Range("A19").Value = "Waterfall: chênh lệch doanh thu so với target theo cửa hàng (Tháng và Miền đang chọn)"
+    ws.Range("A19").Value = "Waterfall: chênh lệch doanh thu so với target theo cửa hàng (theo Slicer Tháng đang chọn)"
     ws.Range("A19").Font.Bold = True
     ws.Range("A20:C20").Value = Array("Mã", "Cửa hàng", "Chênh lệch vs target")
     Hdr ws.Range("A20:C20")
@@ -570,7 +570,7 @@ Private Sub Stage5_Dashboard()
     shp.AlternativeText = "Bản đồ doanh thu theo thành phố trong tháng đang chọn."
     Chk "map alt"
     ws.Range("B51").Value = "Quy tắc RAG: ✔ Đạt khi mức đạt ≥ 100% · ▲ Cảnh báo từ 80% đến dưới 100% · ✘ Không đạt khi dưới 80% (YoY: mức đạt = YoY ÷ 10%). Ngưỡng nằm ở sheet Cai_dat."
-    ws.Range("B52").Value = "Slicer Tháng và Miền điều khiển thẻ KPI, đường theo ngày, waterfall, Top 5 và thành phố. Combo Thực tế–Target luôn hiện cả 4 tháng, chỉ đổi theo Miền."
+    ws.Range("B52").Value = "Slicer Tháng và Miền điều khiển thẻ KPI, đường theo ngày, Top 5 và thành phố; waterfall chỉ đổi theo Tháng. Combo Thực tế–Target luôn hiện cả 4 tháng, chỉ đổi theo Miền."
     ws.Range("B51:B52").Font.Size = 8
     ws.Range("B51:B52").Font.Color = RGB(88, 88, 88)
     L "stage5 ok"

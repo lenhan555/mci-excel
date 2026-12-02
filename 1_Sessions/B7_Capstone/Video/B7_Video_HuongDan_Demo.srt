@@ -1,0 +1,243 @@
+1
+00:00:00,300 --> 00:00:01,234
+Chào các bạn.
+
+2
+00:00:01,234 --> 00:00:06,338
+Video này đi qua bài capstone buổi bảy, từ lúc mở file đến lúc nộp bài.
+
+3
+00:00:06,338 --> 00:00:10,939
+Khách hàng là Lan Phương, Giám đốc Vận hành của Hạt Việt Coffee.
+
+4
+00:00:10,939 --> 00:00:17,122
+Việc cần làm là một dashboard cho Ban điều hành, và mỗi tháng chỉ cần bấm Refresh All.
+
+5
+00:00:17,122 --> 00:00:20,788
+Bài có sáu chặng, mỗi chặng kết thúc ở một số khóa.
+
+6
+00:00:20,788 --> 00:00:26,108
+Ra đúng số thì đi tiếp, ra khác thì tìm nguyên nhân, đừng sửa số cho khớp.
+
+7
+00:00:30,808 --> 00:00:32,778
+Chặng âm một, làm ở nhà.
+
+8
+00:00:32,778 --> 00:00:39,673
+Mở Power Pivot, vào Diagram View, rồi kéo từng cột khóa từ bảng nhiều sang bảng một.
+
+9
+00:00:39,673 --> 00:00:41,807
+Sales SKU sang tblProduct.
+
+10
+00:00:41,807 --> 00:00:44,023
+Branch_Code sang tblBranch.
+
+11
+00:00:44,023 --> 00:00:46,403
+Channel_Code sang tblChannel.
+
+12
+00:00:46,403 --> 00:00:48,784
+Customer_ID sang tblCustomer.
+
+13
+00:00:48,784 --> 00:00:51,903
+Order_Date sang cột Date của Calendar.
+
+14
+00:00:51,903 --> 00:00:54,529
+Rồi hai quan hệ của bảng Target.
+
+15
+00:00:54,529 --> 00:00:55,760
+Đủ bảy quan hệ.
+
+16
+00:00:55,760 --> 00:01:00,849
+Nhớ đánh dấu Calendar là Date Table và viết sáu measure cơ sở.
+
+17
+00:01:26,975 --> 00:01:28,954
+Chặng không, kiểm nhanh mô hình.
+
+18
+00:01:28,954 --> 00:01:33,406
+Mở sheet Kiem_tra_KhoiDau, cột Khớp phải là dấu tích ở cả mười lăm dòng.
+
+19
+00:01:33,406 --> 00:01:42,000
+Số dòng Sales là một trăm mười nghìn không trăm hai mươi tám, tổng doanh thu năm tỷ bảy trăm ba mươi ba triệu năm trăm linh tám nghìn đồng.
+
+20
+00:01:42,000 --> 00:01:45,339
+Dòng nào còn dấu x là chỉ thẳng vào quan hệ còn thiếu.
+
+21
+00:01:58,842 --> 00:02:00,403
+Chặng một, viết brief.
+
+22
+00:02:00,403 --> 00:02:05,938
+Sheet Brief gồm người xem, tần suất refresh và quyết định mà dashboard hỗ trợ.
+
+23
+00:02:05,938 --> 00:02:10,763
+Rồi bốn câu hỏi, mỗi câu đủ chỉ số, chiều, thời gian và mốc so sánh.
+
+24
+00:02:10,763 --> 00:02:17,363
+Cuối cùng là mục dữ liệu chưa trả lời được, ví dụ gần hai phần ba dòng bán không có mã khách.
+
+25
+00:02:34,342 --> 00:02:36,403
+Chặng hai, measure dẫn xuất.
+
+26
+00:02:36,403 --> 00:02:39,273
+Từ năm measure cơ sở, viết sáu measure:
+
+27
+00:02:39,273 --> 00:02:45,676
+AOV, GM phần trăm, Net GM phần trăm, Revenue vs Target, Revenue YoY và Revenue LFL YoY.
+
+28
+00:02:45,676 --> 00:02:50,386
+Công thức nằm ở sheet Ghi_chu_DAX, tỷ lệ luôn là tổng chia tổng.
+
+29
+00:02:50,386 --> 00:02:53,036
+Sheet KPI_Cards đối chiếu tháng một:
+
+30
+00:02:53,036 --> 00:03:07,020
+doanh thu hai trăm ba mươi sáu triệu bảy trăm năm mươi mốt nghìn tám trăm, hai nghìn bảy trăm bảy mươi hai đơn, AOV tám mươi lăm nghìn bốn trăm linh tám, GM sáu mươi sáu phẩy chín phần trăm.
+
+31
+00:03:07,020 --> 00:03:10,626
+Lệch ở đâu thì khoanh ở đó, đừng sửa số cho khớp.
+
+32
+00:03:23,275 --> 00:03:24,781
+Chặng ba, dashboard.
+
+33
+00:03:24,781 --> 00:03:28,095
+Bố cục đi từ thẻ KPI, xu hướng đến chi tiết.
+
+34
+00:03:28,095 --> 00:03:32,012
+Bấm xóa bộ lọc ở Slicer Chi nhánh để xem toàn chuỗi.
+
+35
+00:03:32,012 --> 00:03:32,765
+Tháng một:
+
+36
+00:03:32,765 --> 00:03:42,180
+doanh thu hai trăm ba mươi sáu triệu bảy trăm năm mươi mốt nghìn tám trăm, đạt tám mươi sáu phẩy sáu phần trăm target, dấu x.
+
+37
+00:03:42,180 --> 00:03:43,310
+Chọn tháng hai:
+
+38
+00:03:43,310 --> 00:03:46,850
+một trăm linh năm phẩy bốn phần trăm, dấu tích.
+
+39
+00:03:46,850 --> 00:03:47,528
+Tháng ba:
+
+40
+00:03:47,528 --> 00:03:50,842
+chín mươi bảy phẩy chín phần trăm, tam giác.
+
+41
+00:03:50,842 --> 00:03:56,189
+Mọi biểu đồ đổi theo Slicer, vì Slicer được nối với mọi visual cần lọc.
+
+42
+00:04:25,042 --> 00:04:27,738
+Chặng bốn, insight theo khung S, C, R.
+
+43
+00:04:27,738 --> 00:04:36,534
+Mỗi câu chuyện có con số kèm mốc so sánh, nguyên nhân đã kiểm chứng bằng cách lọc trên dashboard, và đề xuất gửi đúng người.
+
+44
+00:04:36,534 --> 00:04:37,670
+Phép thử là câu:
+
+45
+00:04:37,670 --> 00:04:38,521
+vậy thì sao?
+
+46
+00:04:56,408 --> 00:04:58,244
+Chặng năm, kiểm tra Refresh.
+
+47
+00:04:58,244 --> 00:05:05,325
+Cột C của sheet Doi_soat đọc thẳng từ Data Model nên sẽ đổi sau Refresh, vì vậy ghi ngay số trước vào cột D:
+
+48
+00:05:05,325 --> 00:05:12,800
+một trăm mười nghìn không trăm hai mươi tám dòng và năm tỷ bảy trăm ba mươi ba triệu năm trăm linh tám nghìn đồng.
+
+49
+00:05:12,800 --> 00:05:15,488
+Giảng viên đưa file Sales tháng mười hai.
+
+50
+00:05:15,488 --> 00:05:18,832
+Thả vào thư mục Sales, mười hai file thành mười ba.
+
+51
+00:05:18,832 --> 00:05:23,028
+Bấm Data, Refresh All, không mở Power Query, không sửa bước nào.
+
+52
+00:05:23,028 --> 00:05:33,781
+Sau Refresh, Sales có một trăm mười sáu nghìn một trăm hai mươi bảy dòng, doanh thu sáu tỷ không trăm bảy mươi mốt triệu năm trăm tám mươi chín nghìn năm trăm đồng.
+
+53
+00:05:33,781 --> 00:05:34,698
+Ghi vào cột E.
+
+54
+00:05:34,698 --> 00:05:39,026
+Sheet Kiem_tra_KhoiDau lúc này có các dòng tổng chuyển sang dấu x.
+
+55
+00:05:39,026 --> 00:05:42,697
+Đúng như vậy, vì đáp án ở đó là số trước tháng mười hai.
+
+56
+00:06:04,842 --> 00:06:06,727
+Trước khi nộp, tự hỏi ba câu.
+
+57
+00:06:06,727 --> 00:06:10,823
+Thả thêm một file rồi bấm Refresh, pipeline có chạy sạch không?
+
+58
+00:06:10,823 --> 00:06:14,984
+Nhìn dashboard năm giây, có thấy ngay điều cần quyết định không?
+
+59
+00:06:14,984 --> 00:06:18,235
+Mỗi insight có trả lời được câu vậy thì sao không?
+
+60
+00:06:18,235 --> 00:06:20,771
+Chặng nào chưa xong thì nộp phần đã có.
+
+61
+00:06:20,771 --> 00:06:22,396
+Chúc các bạn làm bài tốt.

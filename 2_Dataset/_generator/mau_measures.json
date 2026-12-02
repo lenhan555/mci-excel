@@ -1,0 +1,183 @@
+[
+ {
+  "name": "Total Revenue",
+  "table": "Sales",
+  "formula": "SUMX(Sales, Sales[Qty] * Sales[Unit_Price] * (1 - Sales[Discount_Pct] / 100))",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Doanh thu = Qty x Unit_Price x (1 - Discount_Pct/100). Unit_Price lay tu Sales, khong lay tu tblProduct."
+ },
+ {
+  "name": "Total COGS",
+  "table": "Sales",
+  "formula": "SUMX(Sales, Sales[Qty] * RELATED(tblProduct[Unit_Cost]))",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Gia von = Qty x Unit_Cost (tblProduct)."
+ },
+ {
+  "name": "Total Commission",
+  "table": "Sales",
+  "formula": "SUMX(Sales, Sales[Qty] * Sales[Unit_Price] * (1 - Sales[Discount_Pct] / 100) * RELATED(tblChannel[Commission_Rate]))",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Hoa hong nen tang = doanh thu x Commission_Rate cua kenh."
+ },
+ {
+  "name": "Orders",
+  "table": "Sales",
+  "formula": "DISTINCTCOUNT(Sales[Order_ID])",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "So don = dem Order_ID khac nhau."
+ },
+ {
+  "name": "Total Target",
+  "table": "Target_2025",
+  "formula": "SUM(Target_2025[Target])",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Target doanh thu, grain thang x chi nhanh; khong co chieu san pham."
+ },
+ {
+  "name": "Sales Rows",
+  "table": "Sales",
+  "formula": "COUNTROWS(Sales)",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "So dong bang Sales (dung cho doi soat). Khong phai KPI."
+ },
+ {
+  "name": "Revenue PY",
+  "table": "Sales",
+  "formula": "CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Calendar[Date]))",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Doanh thu cùng kỳ năm trước: dời bộ lọc Calendar[Date] lùi một năm."
+ },
+ {
+  "name": "Revenue LFL",
+  "table": "Sales",
+  "formula": "CALCULATE([Total Revenue], tblBranch[Open_Date] < DATE(2025, 1, 1))",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Doanh thu chỉ tính chi nhánh khai trương trước 01/01/2025 (bỏ HV10, mở 01/09/2025)."
+ },
+ {
+  "name": "Revenue LFL PY",
+  "table": "Sales",
+  "formula": "CALCULATE([Revenue PY], tblBranch[Open_Date] < DATE(2025, 1, 1))",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Doanh thu cùng kỳ năm trước của đúng nhóm chi nhánh like-for-like."
+ },
+ {
+  "name": "Target Guard",
+  "table": "Target_2025",
+  "formula": "IF(ISCROSSFILTERED(tblChannel[Channel_Code]) || ISCROSSFILTERED(tblProduct[SKU]) || ISCROSSFILTERED(tblCustomer[Customer_ID]), BLANK(), [Total Target])",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Total Target, trả BLANK khi đang lọc theo kênh, sản phẩm hoặc khách (Target_2025 không có các chiều này)."
+ },
+ {
+  "name": "AOV",
+  "table": "Sales",
+  "formula": "DIVIDE([Total Revenue], [Orders])",
+  "fmt": "CDispatch",
+  "info": {
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Doanh thu chia số đơn."
+ },
+ {
+  "name": "GM %",
+  "table": "Sales",
+  "formula": "DIVIDE([Total Revenue] - [Total COGS], [Total Revenue])",
+  "fmt": "CDispatch",
+  "info": {
+   "DecimalPlaces": 1,
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Biên lợi nhuận gộp, tổng chia tổng."
+ },
+ {
+  "name": "Net GM %",
+  "table": "Sales",
+  "formula": "DIVIDE([Total Revenue] - [Total COGS] - [Total Commission], [Total Revenue])",
+  "fmt": "CDispatch",
+  "info": {
+   "DecimalPlaces": 1,
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Biên sau hoa hồng nền tảng."
+ },
+ {
+  "name": "Revenue vs Target %",
+  "table": "Sales",
+  "formula": "DIVIDE([Total Revenue], [Target Guard])",
+  "fmt": "CDispatch",
+  "info": {
+   "DecimalPlaces": 1,
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Doanh thu chia Target; BLANK khi lọc kênh, sản phẩm hoặc khách vì Target không có các chiều đó."
+ },
+ {
+  "name": "Revenue YoY %",
+  "table": "Sales",
+  "formula": "DIVIDE([Total Revenue] - [Revenue PY], [Revenue PY])",
+  "fmt": "CDispatch",
+  "info": {
+   "DecimalPlaces": 1,
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Tăng trưởng so với cùng kỳ năm trước, toàn chuỗi."
+ },
+ {
+  "name": "Revenue LFL YoY %",
+  "table": "Sales",
+  "formula": "DIVIDE([Revenue LFL] - [Revenue LFL PY], [Revenue LFL PY])",
+  "fmt": "CDispatch",
+  "info": {
+   "DecimalPlaces": 1,
+   "UseThousandSeparator": true
+  },
+  "vis": null,
+  "desc": "Như YoY nhưng chỉ tính chi nhánh có mặt ở cả hai kỳ."
+ }
+]

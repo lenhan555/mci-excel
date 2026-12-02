@@ -24,6 +24,8 @@
 
 Loại slide và nguồn ảnh giống `Slide_Script_B4.md`: BÌA · CHIA PHẦN · KHÁI NIỆM · CÔNG CỤ · THỰC HÀNH · QUIZ · TỔNG KẾT; **[CHỤP]** ảnh chụp Excel 365 Windows trên file của khóa, **[PQ PDF pX]** trang PDF nguồn (`4_Reference/PowerQuery_PowerPivot_DAX.pdf`, chỉ để trong kịch bản, không ghi lên slide), **[VẼ]** vẽ bằng shape, chỉ cho sơ đồ khái niệm và thẻ số (theo `CLAUDE.md`, mục Ảnh minh họa).
 
+- **Dải dòng chảy [VẼ]** ở chân các slide khái niệm, công cụ và thực hành từ slide 5 (như B4): chuỗi `6 bảng` › `Nối Sales` › `Nối Target` › `Cột COGS` › `Measure` › `Filter context` › `CALCULATE` › `Target %` › `YTD · YoY` › `KPI dictionary` › `Đối soát B2`; ô đang học tô đậm, ô đã qua tô nhạt, ô sắp tới để viền. Ô đậm theo slide: 5–8 `6 bảng` · 10–11 `Nối Sales` · 12 `Nối Target` · 15 `Cột COGS` · 16–17 `Measure` · 19–20 `Filter context` · 22–23 `CALCULATE` · 24–25 `Target %` · 27–28 `YTD · YoY` · 30 `KPI dictionary` · 31 `Measure` + `KPI dictionary` · 32 `Đối soát B2`.
+
 **File dùng trong buổi** (đường dẫn tính từ thư mục buổi; `../B4_Power_Query/` là thư mục Buổi 4):
 
 | File | Công dụng | Slide |
@@ -34,7 +36,7 @@ Loại slide và nguồn ảnh giống `Slide_Script_B4.md`: BÌA · CHIA PHẦN
 | `Demo/B5_Demo_DAX.xlsx` (+ `_HocVien`) | **Đã dựng 02/10/2026.** File mốc đúng trạng thái cuối Slide 12: mô hình ngôi sao đã nối (6 relationship), **chưa có measure**, chưa Mark as Date Table, chưa cột COGS; có sẵn sheet trống `PV_Loc` (ô A1 ghi "Đặt PivotTable tại ô A3"). Giảng viên đổi sang file này từ Slide 15; học viên tụt lại mở bản `_HocVien` làm tiếp tới hết buổi. Demo calculated column, measure, filter context, CALCULATE/ALL, Target, YTD/YoY, KPI dictionary. Giới thiệu ở Slide 3 và 15 | 3, 15–17, 19–20, 22–25, 27–28, 30 |
 | `../B4_Power_Query/Homework/B4_BTVN_MCI_Mart_T4_2025_Answer.xlsx` | Đáp án bài về nhà B4 (sheet `KetQua_T4`), chữa nhanh đầu buổi | 3 |
 | `Practice/B5_MCI_Mart_Answer.xlsx` | **Đáp án B5 - đã dựng 02/10/2026** (`_generator/build_b5.py`, chỉ Windows, Excel qua COM; `Kiem_tra_B5` 24/24 ✔): file khởi đầu + 6 relationship + 14 measure + 7 Pivot từ Data Model + `PV_KPI_Thang` (bảng kiểm tra Slide 31) + `PV_DoiSoat_B2` (Pivot Miền × Tháng ở A8:Q14; Slide 32 làm mẫu GETPIVOTDATA ở ô J11, N14) + `DoiSoat_B2` (64 ô CUBEVALUE − KPI_SUMIFS; Slide 32 mở sheet này) + `KPI_Dictionary` + `Kiem_tra_B5` (24 dòng). Ảnh S19, S22–S25, S27b, S28, S30 chụp trên bản sao file này. Excel không có API cho calculated column, nên Total COGS trong đáp án viết bằng `SUMX(Sales, Sales[Quantity] * RELATED(Product[Unit_Cost]))` - cùng kết quả với cột COGS làm trên lớp. Mark as Date Table, Hide from Client Tools: làm tay sau khi dựng (chưa xác nhận đã làm). **File khởi đầu Buổi 6** | 3, 31, 32, 39 |
-| `Homework/B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx` (+ `_Answer`) | **Bài tập về nhà bắt buộc - đã dựng 02/10/2026** (`build_b5_homework.py`, chỉ Windows; đáp án `Kiem_tra` 24/24 ✔): kiểm toán báo cáo cũ của phòng Kinh doanh, tập dượt C3, C4 của capstone. Mô tả ở Phụ lục kịch bản | 39 |
+| `Homework/B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx` (+ `_Answer`) | **Bài tập về nhà bắt buộc - đã dựng 02/10/2026** (`build_b5_homework.py`, chỉ Windows; đáp án `Kiem_tra` 24/24 ✔): kiểm toán báo cáo cũ của phòng Kinh doanh, tập dượt C3, C4 của capstone (việc 6 thêm C1, C6). Mô tả ở Phụ lục kịch bản | 39 |
 | `Handout/B5_Handout.docx` / `.pdf` | Handout tự học - `.docx` đã dựng 03/10/2026 (`_generator/build_docs_b5.py`, 9 mục, 5 ảnh); `.pdf` xuất bằng Word 03/10/2026 (8 trang, không còn [CHỤP]) | 39 |
 | `Handout/B5_Infographic_TomTat.png` | Infographic tóm tắt buổi - đã dựng 02/10/2026 (nguồn `_generator/infographic_b5.html`); rà lại khi chốt kịch bản | 39 |
 
@@ -254,6 +256,7 @@ KPI theo tháng (Thực hành 1, lọc `Calendar[Nam]` = 2025):
 ### Slide 11 · KHÁI NIỆM · Cardinality 1-* · Filter direction · 3.5'
 - **Trên slide:** [PQ PDF p50, 54–55]
   - **Cardinality** = mức độ duy nhất của khóa ở hai đầu: **1** (lookup, duy nhất) – **\*** (fact, lặp lại). Data Model chỉ nhận 1-1 và 1-\*; khóa trùng ở cả hai đầu (nhiều–nhiều) thì không tạo được (handout).
+  - (1 dòng bảng này khớp bao nhiêu dòng ở bảng kia)
   - **Filter direction:** bộ lọc chảy **từ lookup xuống fact**, chọn Region = Nam ở Store thì Sales chỉ còn dòng của cửa hàng miền Nam. Chiều ngược lại không có.
   - **Không bao giờ nối thẳng hai bảng fact.** Hai fact gặp nhau qua lookup chung.
 - **Ảnh:** [VẼ] Store ở trên, Sales ở dưới, mũi tên chảy xuống; Store_Code = "ST07" lọc ra các dòng ST07.
@@ -275,7 +278,7 @@ KPI theo tháng (Thực hành 1, lọc `Calendar[Nam]` = 2025):
 - **Chân slide:** Ảnh: Demo/B5_Demo_Model.xlsx, sheet PV_Grain (Insert → PivotTable → From Data Model); Power Pivot → Diagram View.
 
 **Lời giảng:**
-> Giờ đưa Target vào báo cáo. Mình cố ý làm "sai" trước. *(→ Insert → PivotTable ▾ → From Data Model → New Worksheet; đổi tên sheet thành `PV_Grain`)* PivotTable From Data Model đọc thẳng mô hình, nên danh sách trường có đủ sáu bảng. *(→ Rows: Product → Category; Values: tick Target → Target)*
+> Giờ đưa Target vào báo cáo. Mình cố ý làm "sai" trước. *(→ Insert → PivotTable ▾ → From Data Model → Existing Worksheet, Location `PV_Grain!$A$3` (sheet có sẵn trong file demo, đang trống))* PivotTable From Data Model đọc thẳng mô hình, nên danh sách trường có đủ sáu bảng. *(→ Rows: Product → Category; Values: tick Target → Target)*
 >
 > **Câu hỏi cho lớp: sáu ngành hàng, sáu dòng, mà dòng nào cũng 3.665.000.000. Vì sao?** *(→ chờ)* Thanh vàng phía trên danh sách trường gợi ý: thiếu relationship. Target chưa nối với bảng nào. Nhưng sâu hơn: bảng Target **không có cột sản phẩm**, kế hoạch chỉ lập tới cửa hàng và tháng. Nên dù nối thế nào, ngành hàng cũng không lọc được Target. Pivot không biết chia, nên đưa cả tổng vào mọi dòng.
 >
@@ -343,12 +346,16 @@ KPI theo tháng (Thực hành 1, lọc `Calendar[Nam]` = 2025):
 
 ### Slide 17 · CÔNG CỤ · Implicit vs Explicit measure · 5.5'
 
-| Tên (đỏ) | Mục đích |
-|---|---|
-| **Implicit measure** | Tick một cột số vào Values → Excel tự tạo "Sum of …" - không đặt tên, không định dạng, **không dùng lại được** |
-| **Power Pivot → Measures → New Measure…** (hoặc chuột phải bảng trong PivotTable Fields → **Add Measure…**) | **Explicit measure**: tự đặt tên, viết DAX, chọn định dạng; dùng lại trong measure khác và trong CUBEVALUE (Buổi 6) |
-| **DIVIDE(**`tử, mẫu`**)** | Phép chia an toàn: mẫu bằng 0 hoặc trống thì trả về ô trống thay vì lỗi |
+Cả hai đều là measure. Khác nhau ở chỗ **ai viết công thức**: Excel viết ngầm, hay mình viết ra và đặt tên.
 
+| | Implicit (ngầm) | Explicit (tự viết) |
+|---|---|---|
+| Cách tạo | Tick cột số, kéo vào **Values** | **Power Pivot → Measures → New Measure…** (hoặc chuột phải bảng trong PivotTable Fields → **Add Measure…**) |
+| Tên | Excel đặt, ví dụ "Sum of Revenue" | Mình đặt, ví dụ `Total Revenue` |
+| Định dạng | Phải chỉnh riêng, không gắn với một công thức có tên | Chọn một lần ngay trong measure |
+| Dùng lại trong công thức khác | Không | Có: trong measure khác và CUBEVALUE (Buổi 6) |
+
+- **DIVIDE(**`tử, mẫu`**):** phép chia an toàn, mẫu bằng 0 hoặc trống thì trả về ô trống thay vì lỗi.
 - **Ba measure đầu tiên** (Table name: Sales):
   - `Total Revenue := SUM(Sales[Revenue])`, Number, dấu ngăn nghìn, 0 chữ số thập phân
   - `Total COGS := SUM(Sales[COGS])`
@@ -359,9 +366,9 @@ KPI theo tháng (Thực hành 1, lọc `Calendar[Nam]` = 2025):
 - **Chân slide:** Ảnh: Demo/B5_Demo_DAX.xlsx, Power Pivot → Measures → New Measure (Gross Margin %).
 
 **Lời giảng:**
-> *(→ trên PV_Loc, hai trường GM_Dong đã tự biến mất khi xóa cột: tick Sales → Revenue)* Tick cột Revenue, Pivot tự hiện "Sum of Revenue". Đây là **implicit measure**, measure ngầm. Tiện, nhưng không tên, không định dạng, và không dùng lại được trong công thức khác. *(→ bỏ tick Revenue)*
+> *(→ trên PV_Loc, hai trường GM_Dong đã tự biến mất khi xóa cột: tick Sales → Revenue)* Tick cột Revenue, Pivot tự hiện "Sum of Revenue". Đây là **implicit measure**, measure ngầm. Nó cũng là measure, chỉ là Excel viết công thức thay mình và tự đặt tên. Tiện, nhưng định dạng phải chỉnh riêng, và không dùng lại được trong công thức khác. *(→ bỏ tick Revenue)*
 >
-> Mình viết **explicit measure**. *(→ Power Pivot → Measures → New Measure…; Table name: Sales; Measure name: `Total Revenue`; Formula: `=SUM(Sales[Revenue])`; bấm Check formula; Category: Number, tick Use 1000 separator, Decimal places 0 → OK)* Có tên rõ ràng, có định dạng. Nó xuất hiện trong danh sách trường với biểu tượng fx. *(→ tick Total Revenue vào Values)* 941.454.000, khớp Quý 1.
+> Mình viết **explicit measure**. *(→ Power Pivot → Measures → New Measure…; Table name: Sales; Measure name: `Total Revenue`; Formula: `=SUM(Sales[Revenue])`; bấm Check formula; Category: Number, tick Use 1000 separator, Decimal places 0 → OK)* Tên mình đặt, định dạng chọn một lần ngay trong measure; bảng trên slide so hai loại theo bốn điểm đó. Nó xuất hiện trong danh sách trường với biểu tượng fx. *(→ tick Total Revenue vào Values)* 941.454.000, khớp Quý 1.
 >
 > *(→ New Measure: `Total COGS` = `SUM(Sales[COGS])`, định dạng như trên; tick vào Values)* Tổng giá vốn Quý 1/2025: 619.663.000. *(→ New Measure: `Gross Margin %` = `DIVIDE([Total Revenue]-[Total COGS],[Total Revenue])`, Category: Number, Format: Percentage, Decimal places 1 → OK; tick vào Values)* Và đây là điều hay nhất: measure **gọi lại measure**. Gross Margin % không cần biết doanh thu tính thế nào, nó dùng Total Revenue. Ra **34,2%**, khớp KPI_SUMIFS. Từ giờ ai cần biên lợi nhuận chỉ kéo measure này vào; không ai phải tự nghĩ công thức nữa.
 >
@@ -407,7 +414,7 @@ KPI theo tháng (Thực hành 1, lọc `Calendar[Nam]` = 2025):
 **Lời giảng:**
 > Một cái bẫy rất hay gặp. Bảng Sales có sẵn cột Nam và Thang từ Buổi 4. Calendar cũng có Nam và Thang. Dùng cột nào cũng được chứ?
 >
-> *(→ Insert → PivotTable ▾ → From Data Model → New Worksheet, đổi tên sheet `PV_Lookup_vs_Fact`; Filters: Calendar → Nam = 2025; Rows: Calendar → Thang; Values: Total Revenue, Target → Target)* Pivot bên trái lấy tháng từ Calendar: tháng 1 doanh thu 425 triệu 850, target 353 triệu; tháng 2 doanh thu 246 triệu, target 298 triệu. Từ tháng 5 trở đi chỉ có target, vì dữ liệu bán hàng mới tới tháng 4.
+> *(→ Insert → PivotTable ▾ → From Data Model → Existing Worksheet, Location `PV_Lookup_vs_Fact!$A$3` (sheet có sẵn trong file demo, đang trống); Filters: Calendar → Nam = 2025; Rows: Calendar → Thang; Values: Total Revenue, Target → Target)* Pivot bên trái lấy tháng từ Calendar: tháng 1 doanh thu 425 triệu 850, target 353 triệu; tháng 2 doanh thu 246 triệu, target 298 triệu. Từ tháng 5 trở đi chỉ có target, vì dữ liệu bán hàng mới tới tháng 4.
 >
 > *(→ chép Pivot sang bên phải: chọn cả Pivot, Ctrl+C, dán ở cột G; trong Pivot mới: bỏ Calendar[Thang] và Total Revenue, kéo Sales → Thang vào Rows; giữ Sum of Target)* Pivot bên phải lấy tháng từ bảng Sales. Cột target, 3.665.000.000 ở mọi dòng, tháng nào cũng bằng cả năm.
 >
@@ -474,7 +481,7 @@ KPI theo tháng (Thực hành 1, lọc `Calendar[Nam]` = 2025):
 **Lời giảng:**
 > Giờ trả lời nửa đầu câu hỏi mở buổi. *(→ New Measure, Table name: Target: `Total Target` = `SUM(Target[Target])`, định dạng số như Total Revenue (Number, Use 1000 separator, 0 chữ số thập phân) → OK)* Measure target nằm ở bảng Target cho dễ tìm. *(→ New Measure, Table name: Sales: `Revenue vs Target %` = `DIVIDE([Total Revenue],[Total Target])`, Format Percentage → OK)*
 >
-> *(→ Insert → PivotTable ▾ → From Data Model → New Worksheet, đổi tên `PV_Target`; Filters: Calendar → Nam = 2025; Rows: Calendar → Thang; Values: Total Revenue, Total Target, Revenue vs Target %)* Tháng 1: 120,6%. Tháng 2: 82,5%. Tháng 3: 94,6%. Tháng 4: 103,1%.
+> *(→ Insert → PivotTable ▾ → From Data Model → Existing Worksheet, Location `PV_Target!$A$3` (sheet có sẵn trong file demo, đang trống); Filters: Calendar → Nam = 2025; Rows: Calendar → Thang; Values: Total Revenue, Total Target, Revenue vs Target %)* Tháng 1: 120,6%. Tháng 2: 82,5%. Tháng 3: 94,6%. Tháng 4: 103,1%.
 >
 > Thêm chênh lệch tuyệt đối. *(→ New Measure: `Variance` = `[Total Revenue]-[Total Target]`, định dạng số như Total Revenue → OK; tick vào Values)* Tháng 1 vượt 72 triệu 850. Nhưng nhìn tháng 5: **âm 288 triệu**. **Câu hỏi cho lớp: tháng 5 bán kém đến vậy sao?** *(→ chờ)* Tháng 5 chưa có dữ liệu. Doanh thu trống, trừ đi target thì ra số âm. Một con số như vậy mà lên báo cáo thì cả phòng kinh doanh bị gọi lên. *(→ Manage Measures → Edit Variance: `=IF(ISBLANK([Total Revenue]), BLANK(), [Total Revenue]-[Total Target])` → OK)* Chưa có doanh thu thì để trống. Tháng 5 trở đi giờ chỉ còn target. Dòng Grand Total ở đáy thì đừng đọc: 33,8% và âm 2 tỷ 426 triệu là doanh thu 4 tháng đem so với target cả năm, hai kỳ không cùng độ dài.
 >
@@ -526,7 +533,7 @@ KPI theo tháng (Thực hành 1, lọc `Calendar[Nam]` = 2025):
 >
 > *(→ New Measure: `Revenue YTD` = `CALCULATE([Total Revenue], DATESYTD(Calendar[Date]))`, định dạng số như Total Revenue → OK)* Lại là CALCULATE: giữ năm của ô, nhưng thay bộ lọc ngày bằng "từ 1/1 tới ngày cuối của ô". *(→ New Measure: `Revenue LY` = `CALCULATE([Total Revenue], DATEADD(Calendar[Date], -1, YEAR))`, định dạng số như Total Revenue → OK)* Và cùng kỳ năm trước: dịch các ngày của ô lùi một năm.
 >
-> *(→ Insert → PivotTable ▾ → From Data Model → New Worksheet, đổi tên `PV_YoY`; Filters: Calendar → Nam = 2025; Rows: Calendar → Thang; Values: Total Revenue, Revenue LY, Revenue YTD)* Tháng 1/2025: 425 triệu 850; cùng kỳ năm trước 298 triệu 203. Lũy kế tới tháng 4: 1 tỷ 238 triệu.
+> *(→ Insert → PivotTable ▾ → From Data Model → Existing Worksheet, Location `PV_YoY!$A$3` (sheet có sẵn trong file demo, đang trống); Filters: Calendar → Nam = 2025; Rows: Calendar → Thang; Values: Total Revenue, Revenue LY, Revenue YTD)* Tháng 1/2025: 425 triệu 850; cùng kỳ năm trước 298 triệu 203. Lũy kế tới tháng 4: 1 tỷ 238 triệu.
 >
 > *(→ New Measure: `Revenue YoY %` = `DIVIDE([Total Revenue]-[Revenue LY],[Revenue LY])`, Format Percentage → OK; tick vào Values)* Tháng 1 tăng 42,8%, tháng 2 giảm 0,9%. **Câu hỏi cho lớp: tháng 1 tăng gần 43% so với năm ngoái, có đáng mở tiệc không?** *(→ chờ)* Cũng là Tết: tháng 1 năm nay có Tết, tháng 1 năm ngoái thì không. So tháng 1 với tháng 1 là so hai thứ khác nhau. Gộp lũy kế tới tháng 4 cho bức tranh công bằng hơn: tăng 21%.
 >
@@ -539,13 +546,14 @@ KPI theo tháng (Thực hành 1, lọc `Calendar[Nam]` = 2025):
   - Tổng YTD +21,0% **gồm cả** 79.399.000 không có kỳ gốc → **like-for-like** (11 cửa hàng có đủ hai kỳ): **+13,3%**.
 - **Ảnh:** [CHỤP] S28: PV_YoY, Rows Store_Code, Filters Nam = 2025 và Thang 1–4, Values Total Revenue, Revenue LY, Revenue YoY %; dòng ST12 có hai ô trống.
 - **TIP:** D2: thấy ô trống, hỏi vì sao; thấy tổng đẹp, hỏi tổng gồm những gì. ST10 +37,9% · ST07 −3,2% · ST04 −1,5%.
-- **PRO TIP (bài về nhà):** like-for-like thành measure, không cần lọc tay: `Revenue LFL := CALCULATE([Total Revenue], Store[Open_Date] < DATE(2024,1,1))`.
+- **PRO TIP (bài về nhà):** like-for-like thành measure, không cần lọc tay:
+  - **Revenue LFL**: `=CALCULATE([Total Revenue],Store[Open_Date]<DATE(2024,1,1))`
 - **Chân slide:** Ảnh: bản sao Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_YoY (trên lớp: Demo/B5_Demo_DAX.xlsx).
 
 **Lời giảng:**
 > *(→ trên PV_YoY: Rows đổi thành Store → Store_Code; Filters: Calendar → Thang chọn 1, 2, 3, 4; Values: Total Revenue, Revenue LY, Revenue YoY %)* YoY bốn tháng đầu năm, theo cửa hàng. ST10 tăng mạnh nhất, gần 38%. ST07 giảm 3%, tháng cải tạo kéo xuống. Và ST12: **hai ô trống**.
 >
-> **Câu hỏi cho lớp: ST12 mất dữ liệu năm ngoái à?** *(→ chờ)* Buổi 4 các bạn đã có câu trả lời: ST12 khai trương 01/06/2024. Bốn tháng đầu năm 2024 nó chưa tồn tại. Revenue LY trống, DIVIDE gặp mẫu số trống thì trả về trống, không phải lỗi, mà là sự thật.
+> **Câu hỏi cho lớp: ST12 mất dữ liệu năm ngoái à?** *(→ chờ)* Buổi 4 các bạn đã có câu trả lời: ST12 khai trương 01/06/2024. Bốn tháng đầu năm 2024 nó chưa tồn tại. Revenue LY trống, DIVIDE gặp mẫu số trống thì trả về trống. Ô trống ấy đúng với dữ liệu, công thức không có lỗi.
 >
 > Nhưng chuyện chưa hết. Dòng tổng ghi tăng 21%. Trong đó có 79 triệu của ST12, doanh thu năm nay **không có kỳ gốc**. Cộng nó vào là so một chuỗi mười hai cửa hàng với một chuỗi mười một cửa hàng. *(→ bấm nút lọc ở ô Store_Code (Row Labels) của Pivot, bỏ tick ST12 → OK; đọc dòng Grand Total)* So **like-for-like**, chỉ các cửa hàng có đủ hai kỳ: tăng **13,3%**. Khác 21% rất nhiều.
 >
@@ -581,7 +589,7 @@ KPI theo tháng (Thực hành 1, lọc `Calendar[Nam]` = 2025):
 - **Chân slide:** Course Plan, Phụ lục C · Ảnh: bản sao Practice/B5_MCI_Mart_Answer.xlsx, sheet PV_GM_Nam (trên lớp: sheet PV_YoY, Demo/B5_Demo_DAX.xlsx).
 
 **Lời giảng:**
-> Quay lại hai con số đầu buổi: 34,18% và 33,77%. Hai báo cáo khác nhau vì **mỗi người tự viết công thức**. Cách chữa không phải là họp để chọn một công thức, mà là đặt công thức vào **một chỗ duy nhất**: measure trong Data Model. Từ nay ai cần biên lợi nhuận đều kéo measure Gross Margin %; không ai có cơ hội tính trung bình của trung bình nữa.
+> Quay lại hai con số đầu buổi: 34,18% và 33,77%. Hai báo cáo khác nhau vì **mỗi người tự viết công thức**. Cách chữa là đặt công thức vào **một chỗ duy nhất**: measure trong Data Model, khỏi phải họp để chọn một công thức. Từ nay ai cần biên lợi nhuận đều kéo measure Gross Margin %; không ai có cơ hội tính trung bình của trung bình nữa.
 >
 > Bảng trên slide gọi là **KPI dictionary**, từ điển KPI. Các bạn đã làm KPI Definition Card ở Buổi 2; giờ mỗi card có thêm một dòng quan trọng nhất: **measure nào** thực hiện định nghĩa đó. Để ý cột Dimensions: Revenue vs Target % ghi rõ không theo ngành, bài học của Slide 25. *(→ Manage Measures → Edit Gross Margin % → ô Description gõ: "(Doanh thu − giá vốn) ÷ doanh thu. Giá vốn: một bảng Product[Unit_Cost] cho mọi năm." → OK)* Định nghĩa và giới hạn nằm ngay trong mô hình.
 >
@@ -593,7 +601,10 @@ KPI theo tháng (Thực hành 1, lọc `Calendar[Nam]` = 2025):
 
 ### Slide 31 · THỰC HÀNH 1 · Hoàn thành bộ 6 KPI (10 phút)
 - **Trên slide:**
-  1. Viết 3 measure còn lại (Table name: Sales): `Total Orders := DISTINCTCOUNT(Sales[Order_ID])` · `Avg Order Value := DIVIDE([Total Revenue], [Total Orders])` · `Active Customers := DISTINCTCOUNT(Sales[Customer_ID])`, định dạng số, dấu ngăn nghìn.
+  1. Viết 3 measure còn lại (Table name: Sales), định dạng số có dấu ngăn nghìn:
+     - **Total Orders**: `=DISTINCTCOUNT(Sales[Order_ID])`
+     - **Avg Order Value**: `=DIVIDE([Total Revenue],[Total Orders])`
+     - **Active Customers**: `=DISTINCTCOUNT(Sales[Customer_ID])`
   2. Sheet mới **PV_KPI_Thang** (PivotTable From Data Model): Filters `Calendar[Nam]` = 2025 · Rows `Calendar[Thang]` (lọc 1–4) · Values: Total Revenue, Total Orders, Avg Order Value, Gross Margin %, Revenue YoY %, Active Customers.
   3. Kiểm tay AOV: Filters thêm `Product[Category]` = Bánh kẹo, `Calendar[Quy]` = 1 → đọc dòng Grand Total: Total Revenue ÷ Total Orders = Avg Order Value?
 - **Kiểm tra:**
@@ -778,11 +789,11 @@ Phần 9 cộng từng slide đúng 5 phút (slide 33: 0,2'; 4 câu × khoảng 
 | `Demo/B5_Demo_DAX.xlsx` | Cùng 6 bảng, **6 relationship** (Sales và Target cùng nối Store và Calendar), **0 measure**, chưa Mark as Date Table, chưa cột COGS; `KPI_SUMIFS` giữ nguyên địa chỉ ô (D6, E9, E16, E30) để lời giảng không đổi; sheet trống `PV_Loc` (ô A1 ghi "Đặt PivotTable tại ô A3") cho Pivot của Slide 16 | 15–17, 19–20, 22–25, 27–28, 30 | COGS = Quantity × RELATED(Unit_Cost). `GM_Dong` trung bình Quý 1/2025 = 33,77% (KPI_SUMIFS!E30 = 34,18%). Total Revenue Bắc × 3 = 90.210.000; Quý 1 = 941.454.000. Revenue Mien Nam = 427.663.000 ở cả 3 dòng. % Revenue Share 34,4% · 45,4% · 20,2% (Bắc · Nam · Trung). Revenue vs Target % T1 120,6% · T2 82,5%; ST07 × T3 44,9%. YoY T1 +42,8% · T2 −0,9%; Revenue YTD T4 1.238.419.000; ST12 trống T1–T4. Gross Margin % 2024 31,2% · 2025 34,1% |
 
 - **Bản `_HocVien`:** bỏ câu dành cho giảng viên, tiêu đề "DEMO" → "VÍ DỤ", `Huong_dan` đứng đầu; bản giảng viên mở ở sheet làm việc, `Huong_dan` ở cuối (như B3).
-- **`Huong_dan`:** cột Slide · Thao tác · Kết quả mong đợi, soạn từ các dòng *(→ …)* của kịch bản, số liệu từ `build_b5_meta.json`.
+- **`Huong_dan`:** bảng 5 cột # · Bước · Yêu cầu · Kết quả kỳ vọng · Tự kiểm tra nhanh, soạn từ các dòng *(→ …)* của kịch bản, số liệu từ `build_b5_meta.json`.
 - **Dựng (đã chạy 02/10/2026, ~2 phút, `--check` đạt):** `_generator/build_b5_demos.py`, **CHỈ WINDOWS** (Data Model và relationship chỉ tạo được bằng Excel qua COM; dùng lại `datamodel_com.py` của `build_b5.py`). Quy trình: chép đáp án B4 → bỏ sheet Pivot, `Kiem_tra*`, `ST07_T3_ChiTiet` → giữ Data Model nguyên 6 bảng (không Refresh) → với `Demo_DAX` thêm 6 relationship → ghi `Huong_dan` → lưu bằng Excel. `--check` mở file, đối chiếu số dòng 6 bảng, số relationship (0 và 6), số measure (0), rồi trên bản sao tạm thêm đúng các measure của lời giảng và so các con số ở cột "Kết quả mong đợi". Kết quả `--check`: Data Model đủ 6 bảng (Sales 30.247, Product 40, Store 12, Customer 1.500, Target 144, Calendar 731); Demo_Model 0 relationship, Demo_DAX 6; cả hai 0 measure, 0 Pivot. Sheet: `Sales`, `Product`, `Store`, `KPI_SUMIFS`, `Sales_PQ`, `Huong_dan` (đã giữ `Sales_PQ`). Các bước cần giao diện (cột COGS, GM_Dong, Mark as Date Table, Hide from Client Tools) làm trên lớp theo `Huong_dan`.
 - **Việc đi kèm (02/10/2026):** đã đổi chân slide và dòng *(→ mở …)* ở Slide 5 và 15 sang `Demo/…`; bảng "File dùng trong buổi", `_DANH_SACH_ANH.md`, `2_Dataset/README.md` đã cập nhật. **Còn:** chạy lại `build_slides_b5.py` và `build_student_slides.py B5` (đóng PowerPoint trước) để speaker notes và chân slide trong `.pptx` khớp kịch bản.
 
-### Bài tập về nhà (bắt buộc): tập dượt capstone C3, C4
+### Bài tập về nhà (bắt buộc): tập dượt capstone C3, C4 (việc 6 thêm C1, C6)
 
 Ghi vào `Course_Plan.md` (B5, mục Chuẩn bị; Nguyên tắc 11) ngày 01/10/2026. Số liệu trong mục này lấy từ `build_b5_meta.json` (khóa `hw`).
 
@@ -803,12 +814,12 @@ Ghi vào `Course_Plan.md` (B5, mục Chuẩn bị; Nguyên tắc 11) ngày 01/10
 | 3 | GM% = trung bình biên từng dòng (measure AVERAGEX) | 34,62% · 33,25% · 32,97% · 33,54% | 35,16% · 33,70% · 33,07% · 33,80% | C4 |
 | 4 | Số đơn = đếm dòng | 2.725 · 1.595 · 1.867 · 1.919 đơn → AOV 156.275 · 154.229 · 144.407 · 154.750 | 1.398 · 823 · 923 · 966 đơn → AOV 304.614 · 298.902 · 292.100 · 307.417 | C4 |
 
-Lỗi 3 là lỗi khó thấy nhất (lệch 0,1–0,5 điểm), chỉ ai đối soát từng ô mới bắt được. Đúng ý D2: số trông hợp lý chưa chắc đúng.
+Lỗi 3 là lỗi khó thấy nhất (lệch 0,11–0,54 điểm), chỉ ai đối soát từng ô mới bắt được. Đúng ý D2: số trông hợp lý chưa chắc đúng.
 
-**Việc phải làm** (De_bai; sheet có 5 cột: # · Việc cần làm · Yêu cầu · Kết quả kỳ vọng · Tự kiểm tra nhanh, theo mẫu đề B4):
+**Việc phải làm** (De_bai; sheet có 5 cột: # · Bước · Yêu cầu · Kết quả kỳ vọng · Tự kiểm tra nhanh, dòng nhóm 1–6 và dòng bước 1.1, 1.2…, theo mẫu đề B2, B4):
 1. **Đối soát** báo cáo cũ với `So_lieu_Tai_chinh`; ghi `Nhat_ky_doi_soat` đủ 4 lỗi gốc, mỗi lỗi một dòng (chỉ tiêu bị kéo theo, như AOV theo số đơn, ghi chung dòng): chỉ tiêu, số hai bên, nguyên nhân, cách sửa. *(D2)*
 2. **Sửa mô hình** thành hình ngôi sao: nối Target vào Calendar, ẩn cột kỹ thuật của hai fact, Mark as Date Table; dán ảnh Diagram View vào `Brief_Insight`. *(C3)*
-3. **Viết lại KPI bằng explicit measure** theo tầng (measure cơ sở → measure dẫn xuất): 6 KPI của lớp, Total Target, Revenue vs Target %, Variance; thêm **like-for-like**: `Revenue LFL := CALCULATE([Total Revenue], Store[Open_Date] < DATE(2024, 1, 1))`, `Revenue LFL LY`, `YoY LFL %`; xóa 6 measure `KD …`. *(C4)*
+3. **Viết lại KPI bằng explicit measure** theo tầng (measure cơ sở → measure dẫn xuất): 13 measure (cơ sở: Total Revenue, Total Orders, Active Customers, Total Target; dẫn xuất: Avg Order Value, Gross Margin %, Revenue vs Target %, Variance; Revenue LY, Revenue YoY %), thêm cột COGS và measure phụ Total COGS; thêm **like-for-like**: `Revenue LFL := CALCULATE([Total Revenue], Store[Open_Date] < DATE(2024, 1, 1))`, `Revenue LFL LY`, `YoY LFL %`; xóa 6 measure `KD …`. *(C4)*
 4. **Dựng lại báo cáo:** `BaoCao_KinhDoanh` từ measure của bạn (tháng lấy từ `Calendar[Thang]`, Filters Nam = 2025), thêm Pivot cửa hàng × tháng cho Revenue vs Target %; sheet mới `BaoCao_LFL` (YoY cả chuỗi và YoY like-for-like theo tháng); đối soát lại với `So_lieu_Tai_chinh`, chênh lệch bằng 0. *(C3, C4)*
 5. **KPI_Dictionary:** một dòng cho mỗi measure ở việc 3, gồm DAX, grain, dimensions, owner, target, ngưỡng và **giới hạn** (Revenue vs Target % không theo ngành; GM% dùng một bảng giá vốn; YoY cả chuỗi gồm ST12 chưa có kỳ gốc). *(C4)*
 6. **Brief_Insight:** 3 câu hỏi đo lường được cho Sales Director (chỉ số, chiều, thời gian, mốc so sánh; đề có một câu ví dụ), mỗi câu trả lời bằng một Pivot từ measure; 1 câu insight (con số có so sánh, nguyên nhân khả dĩ, hàm ý). *(tập trước C1, C6)*

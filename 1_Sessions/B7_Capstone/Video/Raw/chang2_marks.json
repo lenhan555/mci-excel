@@ -1,0 +1,28 @@
+{
+ "marks": [
+  {
+   "id": "chang2",
+   "start": 1.0001120567321777,
+   "caps": [
+    {
+     "t": 4.044034242630005,
+     "dur": 4,
+     "text": "Sáu measure dẫn xuất viết từ năm measure cơ sở"
+    },
+    {
+     "t": 23.362685680389404,
+     "dur": 4,
+     "text": "Sheet KPI_Cards: mỗi KPI một thẻ, tính tay so với measure"
+    },
+    {
+     "t": 34.13948321342468,
+     "dur": 5,
+     "text": "Tháng 1/2025: 236.751.800 · 2.772 đơn · AOV 85.408 · GM 66,9%"
+    }
+   ],
+   "fast": [],
+   "end": 44.50589156150818
+  }
+ ],
+ "total": 45.09058737754822
+}

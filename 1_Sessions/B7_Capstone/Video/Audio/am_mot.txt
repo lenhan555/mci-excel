@@ -1,0 +1,1 @@
+Chặng âm một, làm ở nhà. Mở Power Pivot, vào Diagram View, rồi kéo từng cột khóa từ bảng nhiều sang bảng một. Sales SKU sang tblProduct. Branch_Code sang tblBranch. Channel_Code sang tblChannel. Customer_ID sang tblCustomer. Order_Date sang cột Date của Calendar. Rồi hai quan hệ của bảng Target. Đủ bảy quan hệ. Nhớ đánh dấu Calendar là Date Table và viết sáu measure cơ sở.

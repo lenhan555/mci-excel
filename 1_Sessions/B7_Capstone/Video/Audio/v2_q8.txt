@@ -1,0 +1,1 @@
+Bước sáu, sheet Insight. Mỗi câu chuyện đủ ba phần: Situation là con số có mốc so sánh, Complication là nguyên nhân đã kiểm chứng, Resolution là đề xuất gửi đúng người. Ví dụ: kênh giao hàng tăng nhanh, hoa hồng kéo biên xuống. Phép thử là câu: vậy thì sao?
