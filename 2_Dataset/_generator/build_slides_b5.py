@@ -825,9 +825,9 @@ s = content("Buổi sau: Dashboard", R9)
 tb(s, L, 1.65, 7.0, 0.9, "\"Giám đốc bán hàng có 5 giây. Họ cần thấy gì đầu tiên?\"", size=20, color=NAVY, bold=True)
 tb(s, L, 2.55, 7.0, 1.0, [[("Hôm nay số đã đúng và thống nhất. ", {"b": True}), "Buổi 6: trình bày cho người ra quyết định, KPI card bằng CUBEVALUE đọc thẳng các measure hôm nay."]], size=15)
 tb(s, L, 3.6, 7.0, 3.1, [[("Về nhà", {"b": True, "color": NAVY})],
-                          [("Bài tập về nhà (bắt buộc): ", {"b": True}), "B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx: báo cáo tháng 1–4 của phòng Kinh doanh lệch số Tài chính: đối soát, tìm 4 lỗi, sửa mô hình và measure, KPI dictionary, 3 câu hỏi cho Sales Director, 1 câu insight"],
-                          [("Tập trước capstone: ", {"b": True}), "C3 Mô hình · C4 KPI"],
-                          "Nộp trước Buổi 6 tại hocvien.mcivietnam.com · đọc handout B5 · tick \"Checklist trước Buổi 6\""], size=14, space=6)
+                          [("Bài tập về nhà (bắt buộc): ", {"b": True}), "B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx: báo cáo tháng 1–4 của phòng Kinh doanh lệch số Tài chính, đối soát, tìm 4 lỗi, sửa mô hình và measure, điền KPI dictionary, 3 câu hỏi cho Sales Director, 1 câu insight"],
+                          [("Tập trước capstone: ", {"b": True}), "C3 Mô hình · C4 KPI; việc 6 tập thêm C1 Câu hỏi · C6 Insight"],
+                          "Nộp B5_BTVN_<HoTen>.xlsx trước Buổi 6 tại hocvien.mcivietnam.com · đọc handout B5 · tick \"Checklist trước Buổi 6\""], size=14, space=6)
 bricks(s, "B5 · Star schema + DAX", "B6 · Dashboard")
 tb(s, 9.07, 5.7, 3.67, 0.5, "File đáp án B5 (Practice/B5_MCI_Mart_Answer.xlsx) là file khởi đầu Buổi 6.", size=13, color=INK2)
 notes(s, 39)

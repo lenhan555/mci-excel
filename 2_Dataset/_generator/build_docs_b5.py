@@ -303,11 +303,11 @@ rich(d, [("PRO TIP: ", {"bold": True, "color": GOLD}),
 d.add_heading("9. Bài tập về nhà (bắt buộc) và checklist trước Buổi 6", level=2)
 rich(d, [("Tình huống: ", {"bold": True}), ("Phòng Kinh doanh gửi Sales Director báo cáo tháng 1–4/2025; Phòng Tài chính báo số khác. Bạn là BI analyst được giao kiểm tra số nào đúng, "
                                               "vì sao lệch và sửa để hai phòng dùng chung một định nghĩa.", {})])
-rich(d, [("File đề: ", {"bold": True}), ("Homework/B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx. Làm ngay trên file đề, nộp trước Buổi 6, tên file B5_BTVN_<HoTen>.xlsx. Sheet De_bai ghi đủ yêu cầu.", {})])
-rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/ — Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678", {})])
+rich(d, [("File đề: ", {"bold": True}), ("Homework/B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx. Làm ngay trên file đề, nộp trước Buổi 6, tên file B5_BTVN_<HoTen>.xlsx. Sheet De_bai ghi đủ yêu cầu. Bài tập dượt tiêu chí C3 (Mô hình dữ liệu) và C4 (KPI) của capstone B7; việc 6 (câu hỏi, insight) dượt thêm C1 và C6.", {})])
+rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/. Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678", {})])
 for s in ["Đối soát: so BaoCao_KinhDoanh với So_lieu_Tai_chinh; ghi Nhat_ky_doi_soat đủ 4 lỗi gốc, mỗi lỗi một dòng: chỉ tiêu, số hai bên, nguyên nhân, cách sửa.",
           "Sửa mô hình thành hình ngôi sao: nối Target vào Calendar, ẩn cột kỹ thuật của hai bảng fact (mục 1), Mark as Date Table; dán ảnh Diagram View vào Brief_Insight.",
-          "Viết lại KPI bằng explicit measure theo tầng (measure cơ sở → measure dẫn xuất); thêm like-for-like: Revenue LFL, Revenue LFL LY, YoY LFL %; xóa 6 measure KD.",
+          "Viết lại KPI bằng explicit measure theo tầng (measure cơ sở → measure dẫn xuất); thêm like-for-like: Revenue LFL, Revenue LFL LY, YoY LFL %; xóa 6 measure KD. Bài về nhà có bộ measure riêng: 13 measure KPI và Total COGS (De_bai, bước 3), khác bộ 14 measure của lớp.",
           "Dựng lại BaoCao_KinhDoanh từ measure của bạn (tháng lấy từ Calendar[Thang]); tạo sheet BaoCao_LFL; đối soát lại với So_lieu_Tai_chinh, chênh lệch phải bằng 0.",
           "KPI_Dictionary: một dòng cho mỗi measure, đủ DAX, grain, dimensions, owner, target và giới hạn của chỉ số.",
           "Brief_Insight: 3 câu hỏi đo lường được cho Sales Director (chỉ số, chiều, thời gian, mốc so sánh), mỗi câu trả lời bằng một Pivot từ measure; 1 câu insight (con số, nguyên nhân khả dĩ, hàm ý)."]:
@@ -318,7 +318,7 @@ rich(d, [("Tự kiểm tra trước khi nộp: ", {"bold": True, "color": NAVY})
 h = d.add_heading("Checklist trước Buổi 6", level=3); h.paragraph_format.keep_with_next = True
 for s in [f"Mô hình 6 bảng, 6 relationship hình ngôi sao: Sales nối Product, Store, Customer, Calendar; Target nối Store và Calendar.",
           "Calendar đã Mark as Date Table; cột khóa và cột ngày của Sales và Target đã Hide from Client Tools.",
-          f"14 measure chạy đúng: Quý 1/2025 doanh thu {vn(I['q1_rev'])}, GM {pct(I['q1_gm'])}; % đạt target tháng 1–4 {pm('t1_pct')} · {pm('t2_pct')} · {pm('t3_pct')} · {pm('t4_pct')}.",
+          f"14 measure của lớp (file Practice) chạy đúng: Quý 1/2025 doanh thu {vn(I['q1_rev'])}, GM {pct(I['q1_gm'])}; % đạt target tháng 1–4 {pm('t1_pct')} · {pm('t2_pct')} · {pm('t3_pct')} · {pm('t4_pct')}.",
           "Pivot đúng khi đổi bộ lọc: hàng / cột / slicer luôn lấy cột của bảng lookup.",
           "Đã thử các mục 1–8 trên bản sao file đáp án (hierarchy, quan hệ inactive, SUMX, SWITCH, disconnected slicer).",
           "Đã làm và nộp bài tập về nhà (B5_BTVN_<HoTen>.xlsx).",

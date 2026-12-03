@@ -703,13 +703,13 @@ Quiz kiểu hỏi nhanh, khoảng 35 giây mỗi câu. Buổi này chỉ còn 5 
 - **Trên slide:**
   - *Buổi sau:* "Giám đốc bán hàng có 5 giây. Họ cần thấy gì đầu tiên?" (Dashboard)
   - Hôm nay số đã đúng và thống nhất. Buổi 6: **trình bày** cho người ra quyết định, KPI card bằng CUBEVALUE đọc thẳng các measure hôm nay.
-  - *Về nhà:* **Bài tập về nhà (bắt buộc)** `B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx`: báo cáo tháng 1–4 của phòng Kinh doanh lệch số Tài chính, đối soát, tìm 4 lỗi, sửa mô hình và measure, điền KPI dictionary, 3 câu hỏi cho Sales Director, 1 câu insight. Đây là phần **C3 Mô hình** và **C4 KPI** của bài capstone. Nộp trước Buổi 6 tại hocvien.mcivietnam.com · đọc handout B5 · tick "Checklist trước Buổi 6".
+  - *Về nhà:* **Bài tập về nhà (bắt buộc)** `B5_BTVN_MCI_Mart_KPI_T1_T4_2025.xlsx`: báo cáo tháng 1–4 của phòng Kinh doanh lệch số Tài chính, đối soát, tìm 4 lỗi, sửa mô hình và measure, điền KPI dictionary, 3 câu hỏi cho Sales Director, 1 câu insight. Đây là phần **C3 Mô hình** và **C4 KPI** của bài capstone; việc 6 tập thêm C1 Câu hỏi và C6 Insight. Nộp `B5_BTVN_<HoTen>.xlsx` trước Buổi 6 tại hocvien.mcivietnam.com · đọc handout B5 · tick "Checklist trước Buổi 6".
 - **Ảnh:** [VẼ] viên gạch B5 (đã xong) → viên gạch B6 (sáng lên).
 
 **Lời giảng:**
 > Hôm nay các bạn đã nối sáu bảng thành một mô hình ngôi sao, viết bộ KPI một lần, và chứng minh nó khớp từng đồng với Buổi 2. Năng lực D2, đối soát, kiểm giả định, giờ ở mức Competent.
 >
-> Bài về nhà là chính câu hỏi mở buổi, ở ngoài đời: phòng Kinh doanh gửi một báo cáo, số lệch với Tài chính. Các bạn đối soát, tìm ra **bốn** lý do khiến báo cáo đó sai, sửa mô hình và measure, rồi viết KPI dictionary. Đây cũng là hai tiêu chí C3 Mô hình và C4 KPI của bài capstone Buổi 7, cộng lại 35% số điểm, làm tốt bài này là các bạn đã tập trước phần đó.
+> Bài về nhà là chính câu hỏi mở buổi, ở ngoài đời: phòng Kinh doanh gửi một báo cáo, số lệch với Tài chính. Các bạn đối soát, tìm ra **bốn** lý do khiến báo cáo đó sai, sửa mô hình và measure, rồi viết KPI dictionary. Đây cũng là hai tiêu chí C3 Mô hình và C4 KPI của bài capstone Buổi 7, cộng lại 35% số điểm, làm tốt bài này là các bạn đã tập trước phần đó. Ba câu hỏi và câu insight cuối bài tập thêm hai tiêu chí C1 và C6.
 >
 > Số đã đúng. Nhưng một bảng Pivot dày đặc phần trăm không phải thứ giám đốc muốn đọc. Buổi 6 mình biến các measure hôm nay thành một dashboard một trang, mỗi con số trên đó vẫn đến từ đúng các measure này. Cảm ơn cả lớp, hẹn gặp lại!
 
@@ -803,7 +803,7 @@ Ghi vào `Course_Plan.md` (B5, mục Chuẩn bị; Nguyên tắc 11) ngày 01/10
 - Data Model 6 bảng (cùng dữ liệu của lớp, tới 04/2025) do "phòng Kinh doanh" dựng: Sales nối đủ 4 lookup, **Target chỉ nối Store, chưa nối Calendar**; 6 measure `KD …` do phòng Kinh doanh viết: `KD Doanh thu`, `KD Target`, `KD % dat`, `KD So don` (= COUNTROWS), `KD AOV`, `KD GM %` (= AVERAGEX, trung bình biên từng dòng). Excel không cho script tạo calculated column, nên cột `GM_Dong` trong bản nháp được thay bằng measure AVERAGEX cho cùng kết quả.
 - Sheet `BaoCao_KinhDoanh`: Pivot tháng 1–4 lấy tháng từ **`Sales[Thang]`**, cột Doanh thu, Target, % đạt, Số đơn (**`KD So don`** = đếm dòng), AOV (doanh thu ÷ số đơn đó), GM% (**`KD GM %`** = trung bình biên từng dòng).
 - Sheet `So_lieu_Tai_chinh`: số chính thức theo tháng, doanh thu, số đơn, GM%, target.
-- Sheet `De_bai`, `Nhat_ky_doi_soat` (mẫu: chỉ tiêu · số báo cáo cũ · số Tài chính · chênh lệch · nguyên nhân · cách sửa), `KPI_Dictionary` (mẫu trống 10 trường của KPI Definition Card + cột Measure DAX), `Brief_Insight`.
+- Sheet `De_bai`, `Nhat_ky_doi_soat` (mẫu: chỉ tiêu · số báo cáo cũ · số Tài chính · chênh lệch · nguyên nhân · cách sửa), `KPI_Dictionary` (mẫu trống 10 cột: KPI · Measure · DAX · Định dạng · Grain · Dimensions · Owner · Target · Warning / Critical · Giới hạn / ghi chú), `Brief_Insight`.
 
 **Bốn lỗi cài sẵn** (mỗi lỗi lộ ra khi đối soát với `So_lieu_Tai_chinh`):
 
