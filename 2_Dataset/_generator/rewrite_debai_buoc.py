@@ -209,14 +209,19 @@ def rewrite(xl, key, dry):
     wb = xl.Workbooks.Open(path, 0, dry)
     try:
         wait_ready(xl)
-        ws = wb.Worksheets("De_bai")
-        used = ws.UsedRange.Value
-        h = next(r for r in range(1, 12) if ws.Cells(r, 1).Value == "#")
-        if ws.Cells(h, 2).Value == "Bước":
+        ok = 0   # Ready có thể báo rảnh khi Data Model vẫn đang nạp: chờ tới khi 20 lần đọc liên tiếp (20 giây) đều thành công
+        for _ in range(600):
+            try: ws = wb.Worksheets("De_bai"); used = ws.UsedRange.Value2; ws.Cells(1, 1).Value2; ok += 1
+            except Exception: ok = 0
+            if ok >= 20: break
+            time.sleep(1)
+        else: raise RuntimeError("Excel từ chối lệnh quá lâu")
+        h = next(r for r in range(1, 12) if ws.Cells(r, 1).Value2 == "#")
+        if ws.Cells(h, 2).Value2 == "Bước":
             print(key, "đã chia bước rồi, bỏ qua."); return
         n_old = 0
-        while ws.Cells(h + 1 + n_old, 1).Value not in (None, ""): n_old += 1
-        old_titles = [ws.Cells(h + 1 + i, 2).Value for i in range(n_old)]
+        while ws.Cells(h + 1 + n_old, 1).Value2 not in (None, ""): n_old += 1
+        old_titles = [ws.Cells(h + 1 + i, 2).Value2 for i in range(n_old)]
         assert old_titles == [t for t, _ in tasks], (key, old_titles)
         old_text = " ".join(str(v) for row in used for v in row if isinstance(v, str))
         new_text = " ".join(v for _, row in rows for v in row[1:])
@@ -231,15 +236,15 @@ def rewrite(xl, key, dry):
         reg.Clear()
         reg.Font.Name = fname; reg.Font.Size = fsize
         reg.Columns(1).NumberFormat = "@"
-        reg.Value = [r for _, r in rows]
+        reg.Value2 = [r for _, r in rows]
         reg.WrapText = True; reg.VerticalAlignment = -4160; reg.HorizontalAlignment = -4131   # xlTop, xlLeft
         for i, (is_group, _) in enumerate(rows):
             if is_group:
                 g = ws.Range(f"A{h + 1 + i}:E{h + 1 + i}")
                 g.Font.Bold = True; g.Interior.Color = 0xF3E2D9; g.WrapText = False               # D9E2F3
-        ws.Cells(h, 2).Value = "Bước"
+        ws.Cells(h, 2).Value2 = "Bước"
         reg.Rows.AutoFit()
-        back = reg.Value
+        back = reg.Value2
         assert [list(r) for r in back] == [[v if v != "" else None for v in r] for _, r in rows], f"{key}: đọc lại không khớp"
         wait_ready(xl); wb.Save()
         print("   đã ghi:", path)
