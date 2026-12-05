@@ -424,8 +424,8 @@ guide_table(g, "DEMO B6: DỰ BÁO NHẬP MÔN (slide 23–24)", [
          "Trong sheet mới, cột Lower luôn nhỏ hơn Forecast, cột Upper luôn lớn hơn."),
         ("Hàm FORECAST.ETS", "Sheet Demo_ETS, ngày dự báo ở B3. Gõ B4: =FORECAST.ETS(B3,tblNgay[Doanh thu],tblNgay[Ngay],7); B5: =FORECAST.ETS.CONFINT(B3,tblNgay[Doanh thu],tblNgay[Ngay],0.95,7); "
          "B6: =FORECAST.ETS.SEASONALITY(tblNgay[Doanh thu],tblNgay[Ngay]); B7: =B4-B5; B8: =B4+B5.",
-         "B4 là điểm dự báo ngày 01/05/2025; B5 là nửa chiều rộng dải 95%; B6 là chu kỳ Excel tự phát hiện. Ghi lại các số này để so với thực tế.",
-         "B7 < B4 < B8; B6 ra 7 nếu Excel nhận ra chu kỳ tuần."),
+         "B4 = 6.731.497 (dự báo ngày 01/05/2025); B5 = 6.644.736 (nửa chiều rộng dải 95%); B6 = 121 (chu kỳ Excel tự phát hiện, không phải 7); B7 = 86.762; B8 = 13.376.233.",
+         "B7 < B4 < B8; B6 ra 121 chứ không ra 7: vì vậy ở Forecast Sheet phải chọn Set Manually 7."),
         ("Kiểm chứng ngược", "Trong hộp Forecast Sheet, đặt Forecast Start = 01/04/2025 (trước ngày cuối dữ liệu), so đường Forecast với thực tế.",
          "Thực tế tháng 4/2025 = 296.965.000 (trung bình 9.898.833 mỗi ngày). Ghi tổng 30 ngày dự báo để so sánh.",
          "Tổng 30 ngày dự báo của bạn so với 296.965.000: chênh bao nhiêu phần trăm?"),
