@@ -328,7 +328,7 @@ def flow(s, *active):
 def fill_line(s, x, y, w, h, label, examples, size=13):
     """Ô 'Lỗi hay gặp lúc đi vòng': slide chỉ gợi ví dụ, viết cho người học (bản _HocVien giữ ô này);
     lỗi thật giảng viên đọc từ phiếu đi vòng, nằm trong notes, không ghi lên slide."""
-    box(s, x, y, w, h, fill=WHITE, line=GOLD, lw=1.5, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06, name="Walkround box")
+    box(s, x, y, w, h, fill=WHITE, line=NAVY, lw=1.5, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06, name="Walkround box")
     tb(s, x + 0.15, y + 0.08, w - 0.3, h - 0.16, [[B(label, BAD_TXT)], [(examples, {"color": INK2})]], size=size, space=3, anchor="ctr")
 
 # =====================================================================
@@ -389,7 +389,7 @@ gw = (W - 6 * 0.1) / 7
 for k, t in enumerate(BRICKS):
     x = L + k * (gw + 0.1)
     last = k == 6
-    box(s, x, 1.55, gw, 1.0, fill=GOLD if last else NAVY, line=None, name=f"Brick B{k + 1}")
+    box(s, x, 1.55, gw, 1.0, fill=WHITE if last else NAVY, line=BLUE if last else None, lw=2.25, name=f"Brick B{k + 1}")   # viên gạch đang học: nền trắng viền xanh như B2–B6
     tb(s, x + 0.06, 1.55, gw - 0.12, 1.0, [[(("" if last else "✓ ") + t[:2], {"b": True, "size": 14})], t[3:]],
        size=10, color=INK if last else WHITE, bold=True, anchor="ctr", align="ctr", space=1)
 table(s, L, 2.85, [2.45, 1.39, 1.5, 1.2, 1.2, 1.95, 1.38], [
@@ -524,7 +524,7 @@ s = content("Chặng 0: kiểm nhanh Data Model đã dựng ở nhà", R2)
 tb(s, L, 1.42, 6.65, 1.55, [
     [B("B7_<HoTen>.xlsx: "), "file khởi đầu B7_KhoiDau_HatViet.xlsx nhận cuối B6 (Power Query + Calendar), bạn đã dựng thêm Data Model ở nhà. Mọi chặng hôm nay làm và nộp trên file này."],
     [B("Ba sheet có sẵn: "), "Huong_dan (các bước làm ở nhà) · Kiem_tra_KhoiDau (15 dòng tự kiểm mô hình, mỗi quan hệ một dòng) · Doi_soat (đọc thẳng Data Model, dùng ở Chặng 5)."],
-    [B("Kiểm trong 2 phút: "), "Kiem_tra_KhoiDau 15/15 ✔ · 7 quan hệ 1-* · Calendar đã Mark as Date Table · DataFolder = thư mục Du_lieu_Capstone, có dấu \\ ở cuối; ", B("chưa Refresh.", BAD_TXT)],
+    [B("Kiểm trong 2,5 phút: "), "Kiem_tra_KhoiDau 15/15 ✔ · 7 quan hệ 1-* · Calendar đã Mark as Date Table · DataFolder = thư mục Du_lieu_Capstone, có dấu \\ ở cuối; ", B("chưa Refresh.", BAD_TXT)],
     [B("6 measure cơ sở: "), "5 KPI (Total Revenue · Total COGS · Total Commission · Orders · Total Target) + Sales Rows (đếm dòng đối soát)."],
     [B("Còn ✘ hoặc chưa dựng xong: ", BAD_TXT), "nhận B7_KhoiDau_DaCoMoHinh.xlsx, lưu thành tên mình, làm tiếp."],
 ], size=10, space=2)
@@ -759,7 +759,7 @@ for k in range(2):
 STORY = [
     ("Mẫu 1, kênh giao hàng (Q3)", [
         [B("S: "), "Tỷ trọng doanh thu kênh giao hàng tăng từ ", B("11,8%", INK), " (T1/2025) lên ", B("34,0%", INK), " (T11/2025)."],
-        [B("C: "), "GM % trước hoa hồng tăng từ ", B("66,9%", INK), " lên ", B("69,0%", INK), ", nhưng sau hoa hồng (22–25%) giảm từ ", B("64,0%", INK), " xuống ",
+        [B("C: "), "GM % toàn chuỗi trước hoa hồng tăng từ ", B("66,9%", INK), " lên ", B("69,0%", INK), ", nhưng sau hoa hồng (22–25%) giảm từ ", B("64,0%", INK), " xuống ",
          B("60,8%", BAD_TXT), ". AOV tháng 11: GRAB 106.030, SHOPEE 105.413, DINE 87.483, TAKE 81.580."],
         [B("R: "), "Đàm phán hoa hồng, giá menu riêng cho app, giới hạn voucher; theo dõi biên sau hoa hồng, không chỉ doanh thu. Gửi Giám đốc Vận hành."]]),
     ("Mẫu 2, HV10 khai trương (Q4)", [

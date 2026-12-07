@@ -168,12 +168,12 @@ para(d, "Tài liệu giữ lại sau buổi cuối. Mục 1–2 gom sáu buổi 
         "Số trong ảnh chụp theo định dạng en-US: dấu phẩy ngăn nghìn, dấu chấm thập phân (110,028 trong ảnh là 110.028 trong bảng).",
      italic=True, color=GREY)
 d.add_heading("Mục lục", level=2)
-for s in ["1. Ba chuỗi xương sống của khóa (một trang)",
-          "2. Ba điều cần nhớ mỗi buổi B1–B6 và thang 5 tầng",
+for s in ["1. Ba chuỗi xương sống của khóa",
+          "2. Ba điều cần nhớ mỗi buổi và thang 5 tầng",
           "3. File khởi đầu, việc dựng Data Model ở nhà, phiếu lý lịch các query và bài kiểm tra Refresh",
-          "4. Sáu tiêu chí chấm C1–C6: phép thử một phút và rubric tự đánh giá",
+          "4. Sáu tiêu chí chấm C1–C6",
           "5. Nhận xét cá nhân và nộp lại",
-          "6. Lộ trình tiếp theo: Power BI, thống kê, analytics"]:
+          "6. Lộ trình tiếp theo"]:
     bullet(d, s)
 
 # ---------------------------------------------------------------- 1 Ba chuỗi

@@ -56,7 +56,7 @@ Loại slide: BÌA · CHIA PHẦN · KHÁI NIỆM · CÔNG CỤ · THỰC HÀNH 
 | File tháng mới `Sales_2025-12.csv` | 6.100 dòng thô, **6.099** sau bỏ trùng (cùng 3 lỗi như các file 2025), doanh thu **338.081.500** VNĐ |
 | **Sau khi thêm tháng 12 và Refresh** | **116.127** dòng, **6.071.589.500** VNĐ |
 | Quy tắc RAG của brief | ✔ Đạt ≥ 100% · ▲ Cảnh báo 90% đến dưới 100% · ✘ Không đạt dưới 90% |
-| Câu chuyện ẩn #1 kênh giao hàng | Tỷ trọng doanh thu kênh giao hàng T1/2025 **11,8%** → T11 **34,0%**; GM% trước hoa hồng 66,9% → 69,0%, **sau hoa hồng 64,0% → 60,8%** |
+| Câu chuyện ẩn #1 kênh giao hàng | Tỷ trọng doanh thu kênh giao hàng T1/2025 **11,8%** → T11 **34,0%**; GM% toàn chuỗi trước hoa hồng 66,9% → 69,0%, **sau hoa hồng 64,0% → 60,8%** |
 | Câu chuyện ẩn #2 bão miền Trung 07–20/10/2025 | Đạt target tháng 10: HV04 **73,9%**, HV05 **86,1%**, HV06 **75,5%**; 6 chi nhánh còn lại (không tính HV10) 107,4%. Tháng 11: 106,2% · 107,6% · 100,9% |
 | Câu chuyện ẩn #3 HV10 Cần Thơ khai trương 01/09/2025 | YoY toàn chuỗi vs like-for-like: T9 **21,3% vs 15,5%** · T10 **15,7% vs 7,4%** · T11 **26,9% vs 16,4%**. HV10 đạt target T9 64,8% · T10 94,4% · T11 113,5% |
 | Câu chuyện ẩn #4 Cold Brew ra mắt 01/06/2025 | Tỷ trọng trong doanh thu Cà phê T6 **7,0%** → T11 **22,0%**; CF02 30,8% (T5) → 19,5% (T11); GM% nhóm Cà phê 71,7% (T6) → 73,6% (T11) |
@@ -268,7 +268,7 @@ B1 Dữ liệu tidy (Table) ─▶ B2 Bảng làm giàu + KPI bằng SUMIFS ─�
 - **Trên slide:**
   - **`B7_<HoTen>.xlsx`:** là file khởi đầu `B7_KhoiDau_HatViet.xlsx` nhận cuối B6 (Power Query theo kỹ thuật **B4** + Calendar, đã nạp vào Data Model), các bạn đã dựng thêm Data Model ở nhà (kỹ thuật **B5**). Mọi chặng hôm nay làm và nộp trên file này.
   - **Ba sheet có sẵn:** `Huong_dan` (các bước làm ở nhà) · `Kiem_tra_KhoiDau` (15 dòng tự kiểm mô hình, mỗi quan hệ một dòng) · `Doi_soat` (đọc thẳng Data Model, dùng ở Chặng 5).
-  - **Kiểm trong 2 phút:** `Kiem_tra_KhoiDau` **15/15 ✔** · **7 quan hệ** 1-\* · Calendar đã **Mark as Date Table** · `DataFolder` = thư mục `Du_lieu_Capstone`, **có dấu `\` ở cuối**; **chưa Refresh**.
+  - **Kiểm trong 2,5 phút:** `Kiem_tra_KhoiDau` **15/15 ✔** · **7 quan hệ** 1-\* · Calendar đã **Mark as Date Table** · `DataFolder` = thư mục `Du_lieu_Capstone`, **có dấu `\` ở cuối**; **chưa Refresh**.
   - **6 measure cơ sở:** 5 KPI (`Total Revenue` · `Total COGS` · `Total Commission` · `Orders` · `Total Target`) + `Sales Rows` (đếm dòng đối soát).
   - **Còn ✘ hoặc chưa dựng xong:** nhận `B7_KhoiDau_DaCoMoHinh.xlsx`, lưu thành tên mình, làm tiếp.
 - **Phiếu lý lịch các query (`Sales`, `tblProduct`, `Target`)** (bước · học ở · vì sao có · nếu thiếu, sau Refresh thấy gì). Các bước này đã nằm sẵn trong file khởi đầu, không ai phải làm lại. Bước 1–7 thuộc query `Sales`, bước 8 thuộc `tblProduct`, bước 9 thuộc `Target`. Applied Steps của `Sales` (ảnh S14a) có 14 dòng: 7 dòng đầu, từ `Source` đến `Removed Columns`, do From Folder tự sinh, gom thành bước 1; ba dòng `Changed Type` là bước 2–3; bốn dòng cuối là bước 4–7.
@@ -289,7 +289,7 @@ B1 Dữ liệu tidy (Table) ─▶ B2 Bảng làm giàu + KPI bằng SUMIFS ─�
 - **Chân slide:** Ảnh: B7_KhoiDau_HatViet.xlsx (Power Query Editor, query Sales) · Diagram View sau khi dựng đủ 7 quan hệ
 
 **Lời giảng:**
-> *(→ học viên mở `B7_<HoTen>.xlsx` đã dựng ở nhà, sheet Kiem_tra_KhoiDau; giảng viên chiếu slide)* Chặng 0, hai phút. File các bạn đang mở là file khởi đầu nhận cuối buổi 6, đã lưu tên mình và dựng thêm Data Model ở nhà. Kiểm ba điều. Sheet `Kiem_tra_KhoiDau` đủ mười lăm dòng ✔: mỗi quan hệ có một dòng chỉ đúng khi đã nối, nên dòng nào ✘ là chỉ thẳng vào quan hệ còn thiếu. Diagram View có bảy quan hệ. Calendar đã Mark as Date Table. Tham số `DataFolder` trỏ tới thư mục `Du_lieu_Capstone` trên máy các bạn, nhớ dấu gạch chéo ở cuối. **Chưa bấm Refresh.** Ba sheet này có sẵn trong file khởi đầu: `Huong_dan` là các bước các bạn đã làm ở nhà, quay lại khi cần dò bước nào sót; `Kiem_tra_KhoiDau` là bảng tự kiểm vừa nói; `Doi_soat` có hai ô đọc thẳng Data Model, mình dùng ở Chặng 5 để ghi số trước và sau Refresh.
+> *(→ học viên mở `B7_<HoTen>.xlsx` đã dựng ở nhà, sheet Kiem_tra_KhoiDau; giảng viên chiếu slide)* Chặng 0, hai phút rưỡi. File các bạn đang mở là file khởi đầu nhận cuối buổi 6, đã lưu tên mình và dựng thêm Data Model ở nhà. Kiểm ba điều. Sheet `Kiem_tra_KhoiDau` đủ mười lăm dòng ✔: mỗi quan hệ có một dòng chỉ đúng khi đã nối, nên dòng nào ✘ là chỉ thẳng vào quan hệ còn thiếu. Diagram View có bảy quan hệ. Calendar đã Mark as Date Table. Tham số `DataFolder` trỏ tới thư mục `Du_lieu_Capstone` trên máy các bạn, nhớ dấu gạch chéo ở cuối. **Chưa bấm Refresh.** Ba sheet này có sẵn trong file khởi đầu: `Huong_dan` là các bước các bạn đã làm ở nhà, quay lại khi cần dò bước nào sót; `Kiem_tra_KhoiDau` là bảng tự kiểm vừa nói; `Doi_soat` có hai ô đọc thẳng Data Model, mình dùng ở Chặng 5 để ghi số trước và sau Refresh.
 >
 > *(→ đi vòng nhanh; ai còn ✘ hoặc chưa dựng thì đưa `GiangVien/B7_KhoiDau_DaCoMoHinh.xlsx`, ghi tên vào phiếu đi vòng, chặng 0)* Bạn nào chưa xong, nhận file đã có mô hình, lưu thành tên mình và làm tiếp cùng lớp. Phần C3 của bạn mình ghi riêng, giảng viên chốt sau.
 >
@@ -505,7 +505,7 @@ B1 Dữ liệu tidy (Table) ─▶ B2 Bảng làm giàu + KPI bằng SUMIFS ─�
 - **Trên slide:** khung "Insight 1 / Insight 2 của bạn" (S · C · R để trống); hai mẫu dưới đây là shape `Answer …` đè lên khung, bản học viên chỉ còn khung.
   - **Mẫu 1, kênh giao hàng (Q3):**
     - S: Tỷ trọng doanh thu kênh giao hàng tăng từ **11,8%** (T1/2025) lên **34,0%** (T11/2025).
-    - C: GM % trước hoa hồng tăng từ **66,9%** lên **69,0%**, nhưng sau hoa hồng (22–25%) giảm từ **64,0%** xuống **60,8%**. AOV tháng 11: GRAB **106.030**, SHOPEE **105.413**, DINE **87.483**, TAKE **81.580**.
+    - C: GM % toàn chuỗi trước hoa hồng tăng từ **66,9%** lên **69,0%**, nhưng sau hoa hồng (22–25%) giảm từ **64,0%** xuống **60,8%**. AOV tháng 11: GRAB **106.030**, SHOPEE **105.413**, DINE **87.483**, TAKE **81.580**.
     - R: Đàm phán hoa hồng, giá menu riêng cho app, giới hạn voucher; theo dõi biên **sau** hoa hồng, không chỉ doanh thu. Gửi Giám đốc Vận hành.
   - **Mẫu 2, HV10 khai trương (Q4):**
     - S: YoY toàn chuỗi tháng 11 là **26,9%**, nhưng bỏ HV10 chỉ còn **16,4%**.
