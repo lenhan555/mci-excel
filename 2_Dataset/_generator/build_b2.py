@@ -85,6 +85,7 @@ def table_df(ws, df, name, formats=None, widths=None):
     if widths: set_widths(ws, widths)
 
 from guide_table import guide_table
+from pivot_xml import dynamic_array   # IFS: tránh Excel hiện =@IFS
 
 def guide(ws, title, steps):
     ws["A1"] = title; ws["A1"].font = TITLE
@@ -111,7 +112,7 @@ def save_both(wb, name, work_sheet, blank=()):
     if blank:
         g["A2"] = "Bản giảng viên: công thức đã có sẵn để chiếu kết quả. Khi làm mẫu, xóa vùng ô cần viết rồi gõ lại theo cột Thao tác."
         g["A2"].font = NOTE
-    wb.save(f"{DEMO}/{name}.xlsx")
+    wb.save(f"{DEMO}/{name}.xlsx"); dynamic_array(f"{DEMO}/{name}.xlsx")
     for sh, rng in blank:
         for row in wb[sh][rng]:
             for c in row:
@@ -138,7 +139,7 @@ def save_both(wb, name, work_sheet, blank=()):
     wb.move_sheet(g, offset=-wb.sheetnames.index("Huong_dan"))
     wb.active = 0
     for ws in wb.worksheets: ws.sheet_view.tabSelected = ws.title == "Huong_dan"
-    wb.save(f"{DEMO}/{name}_HocVien.xlsx")
+    wb.save(f"{DEMO}/{name}_HocVien.xlsx"); dynamic_array(f"{DEMO}/{name}_HocVien.xlsx")
 
 # ---------------------------------------------------------------------
 # Dữ liệu
@@ -336,7 +337,7 @@ kt["A16"] = (f"Tổng COGS ra {vn(meta['p021']['total_cogs_wrong'])} (thiếu {v
              f"(Unit_Cost {vn(OLD_COST)}) đứng trước trong Product. Doanh thu vẫn đúng vì Unit_Price lấy từ Sales.")
 kt["A16"].font = NOTE
 set_widths(kt, [46, 2, 20, 16, 8])
-wb.save(f"{PRACTICE}/B2_MCI_Mart_Q1_2025_Answer.xlsx")
+wb.save(f"{PRACTICE}/B2_MCI_Mart_Q1_2025_Answer.xlsx"); dynamic_array(f"{PRACTICE}/B2_MCI_Mart_Q1_2025_Answer.xlsx")
 
 # Product có khóa trùng (đề cho bài Laws of Lookups): dựng lại từ Master, bỏ ghi chú giảng viên ở G1
 p_dup = products.copy()
@@ -1223,7 +1224,7 @@ ins["A3"] = (f"\"Tháng 4/2025, {SN(LOW_S)} chỉ đạt {vn(lo.rev)} VNĐ, bằ
 ins["A3"].font = BODY; ins["A3"].alignment = Alignment(wrap_text=True, vertical="top")
 ins["A5"] = "Chấm: đủ 3 thành phần (con số có so sánh · nguyên nhân khả dĩ · hàm ý) và con số khớp dữ liệu."; ins["A5"].font = NOTE
 set_widths(ins, [120])
-wb.save(f"{HW}/B2_BTVN_MCI_Mart_T4_2025_Answer.xlsx")
+wb.save(f"{HW}/B2_BTVN_MCI_Mart_T4_2025_Answer.xlsx"); dynamic_array(f"{HW}/B2_BTVN_MCI_Mart_T4_2025_Answer.xlsx")
 
 
 json.dump(meta, open(os.path.join(os.path.dirname(__file__), "build_b2_meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=str)

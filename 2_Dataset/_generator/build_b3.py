@@ -26,7 +26,7 @@ from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guide_table import guide_table
-from pivot_xml import Cache, Pivot, Value, Slicer, Timeline, Chart, inject, excel_resave
+from pivot_xml import Cache, Pivot, Value, Slicer, Timeline, Chart, inject, excel_resave, dynamic_array
 
 for s_ in (sys.stdout, sys.stderr):                           # Windows: in được tiếng Việt, dấu ✔ kể cả khi chuyển hướng ra file
     if hasattr(s_, "reconfigure"): s_.reconfigure(encoding="utf-8", errors="replace")
@@ -134,7 +134,7 @@ def save_both(wb, name, work_sheet):
     wb.move_sheet(g, offset=len(wb.sheetnames) - 1 - wb.sheetnames.index("Huong_dan"))
     wb.active = wb.sheetnames.index(work_sheet)
     for ws in wb.worksheets: ws.sheet_view.tabSelected = ws.title == work_sheet
-    p1 = f"{DEMO}/{name}.xlsx"; wb.save(p1)
+    p1 = f"{DEMO}/{name}.xlsx"; wb.save(p1); dynamic_array(p1)
     for sh, addr in PV_EMPTY:
         if sh in wb.sheetnames: wb[sh][addr].fill = TODO_FILL
     PV_EMPTY.clear()
@@ -147,7 +147,7 @@ def save_both(wb, name, work_sheet):
     wb.move_sheet(g, offset=-wb.sheetnames.index("Huong_dan"))
     wb.active = 0
     for ws in wb.worksheets: ws.sheet_view.tabSelected = ws.title == "Huong_dan"
-    p2 = f"{DEMO}/{name}_HocVien.xlsx"; wb.save(p2)
+    p2 = f"{DEMO}/{name}_HocVien.xlsx"; wb.save(p2); dynamic_array(p2)
     return p1, p2
 
 # ---------------------------------------------------------------------
@@ -448,7 +448,7 @@ KT_ROWS = (5, 4 + len(checks))
 set_widths(kt, [50, 2, 20, 16, 8])
 wb.active = wb.sheetnames.index("PV_MienThang")
 for w_ in wb.worksheets: w_.sheet_view.tabSelected = w_.title == "PV_MienThang"
-wb.save(ANS)
+wb.save(ANS); dynamic_array(ANS)
 
 ITEMS = {"Region": REGIONS, "Thang": MONTHS, "Category": CATS_Q1, "Store_Code": STORES}
 c_ans = Cache("sales", "tblSales", SALES_COLS, calc_fields={"AOV": "=Revenue/So_don", "GM_pct": "=Gross_Margin/Revenue"},
