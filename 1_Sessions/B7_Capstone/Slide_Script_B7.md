@@ -1,6 +1,8 @@
 # Kịch bản slide: Buổi 7, Ôn tập & Thu hoạch (Capstone): "Tự làm trên lớp, sửa bài ngay tại lớp"
 
 > **Phiên bản 0.6 (2026-10-26), bản nháp chờ duyệt.** Soạn theo `Course_Plan.md` (mục Buổi 7, Phụ lục B, Phụ lục F), `Rubric_B7_Capstone.md` và khuôn mẫu `Slide_Script_B6.md`. Mô hình buổi theo quyết định 18/10/2026 (xem "Ghi chú so với Course Plan"): học viên **dựng Data Model ở nhà** trên file khởi đầu nhận cuối B6, **làm bài tại lớp 70 phút** trên chính file đó, rồi giảng viên **sửa bài chung tại lớp**; nhận xét chi tiết **gửi riêng từng học viên sau buổi** (chấm bằng Cowork). Không có phần thuyết trình. Số liệu Hạt Việt Coffee kiểm lại từ `Du_lieu_Capstone/Sales/*.csv`, `GiangVien/New_Month/Sales_2025-12.csv`, `GiangVien/Dap_an_Capstone_HatViet.xlsx` (12 file Sales sau bỏ trùng: 110.028 dòng, 5.733.508.000 VNĐ). Số liệu MCI Mart từ `build_b6_meta.json` và `Course_Plan.md` Phụ lục F.
+> **Trạng thái 07/12/2026:** mỗi buổi chỉ một deck `Slide_B7.pptx` (không dựng `_HocVien`); deck có notes (kể cả đường dẫn `GiangVien/…`) và lời giải, nên **không phát `.pptx` cho học viên trước buổi**. Shape `Answer …` ở slide 8–12, 21, 25, 26 hiện khi bấm. Sửa theo rà soát 07/12: số 116.139 / 12 dòng trùng (Slide 19), phiếu lý lịch ghi rõ ba query và nối với 14 dòng Applied Steps (Slide 14), bỏ chỉ dẫn `Ghi_chu_DAX` khỏi chữ trên Slide 23; dựng lại deck, handout, PDF bằng Word.
+>
 > **Trạng thái 26/10/2026:** đủ 8 ảnh deck và 4 ảnh handout trong `Materials/B7/Images/` (khớp `_DANH_SACH_ANH.md`), không còn khung [CHỤP]. Lượt 26/10 sửa nguồn: bỏ lời nhắc nội bộ khỏi chữ trên slide 20, 21, 22, 29 (bản `_HocVien` giữ các shape này), đưa ba video hướng dẫn vào bảng "File dùng trong buổi" và việc ở nhà, gom việc làm tay bằng Excel vào mục "Việc tay trước khi phát"; **chưa dựng lại deck**. Hai file giảng viên còn chờ Mark as Date Table (làm tay). Trạng thái 20/10/2026: có kịch bản, deck (`Slide_B7.pptx` + `_HocVien`, `build_slides_b7.py`), **file khởi đầu `B7_KhoiDau_HatViet.xlsx`** (dựng lại 18/10: chỉ có Power Query và Calendar nạp vào Data Model, chưa có quan hệ và measure) và **`GiangVien/B7_KhoiDau_DaCoMoHinh.xlsx`** (đủ 7 quan hệ và 6 measure cơ sở, `Kiem_tra_KhoiDau` 15/15 ✔). Bản mẫu giảng viên `GiangVien/B7_Mau_GiangVien.xlsx` đã dựng (`Kiem_tra_Mau` 38/38 ✔); kịch bản đã khớp sheet và ô của bản mẫu. Brief, rubric, handout và infographic đã có nguồn theo quyết định 18/10. Đã sửa N1 và C-1–C-6, dựng lại hai deck, brief, handout và infographic; đã rà phạm vi sửa. Hai deck 31 slide, không còn ảnh S17; bản học viên không notes, shape đáp án hoặc [CHỤP]. Brief PDF 6 trang; handout PDF 9 trang, đủ 4 ảnh. Hai PDF lượt này xuất bằng LibreOffice dự phòng do Word bị kẹt hộp quyền truy cập; đã kiểm bố cục từng trang. Các bản trước: `Slide_Script_B7.bak_80phut.md` (không có dựng mẫu), `Slide_Script_B7.bak_v02_dungmau.md` (giảng viên dựng mẫu 100 phút).
 
 ## Cách dùng kịch bản
@@ -269,7 +271,7 @@ B1 Dữ liệu tidy (Table) ─▶ B2 Bảng làm giàu + KPI bằng SUMIFS ─�
   - **Kiểm trong 2 phút:** `Kiem_tra_KhoiDau` **15/15 ✔** · **7 quan hệ** 1-\* · Calendar đã **Mark as Date Table** · `DataFolder` = thư mục `Du_lieu_Capstone`, **có dấu `\` ở cuối**; **chưa Refresh**.
   - **6 measure cơ sở:** 5 KPI (`Total Revenue` · `Total COGS` · `Total Commission` · `Orders` · `Total Target`) + `Sales Rows` (đếm dòng đối soát).
   - **Còn ✘ hoặc chưa dựng xong:** nhận `B7_KhoiDau_DaCoMoHinh.xlsx`, lưu thành tên mình, làm tiếp.
-- **Phiếu lý lịch query `Sales`** (bước · học ở · vì sao có · nếu thiếu, sau Refresh thấy gì). Các bước này đã nằm sẵn trong file khởi đầu, không ai phải làm lại:
+- **Phiếu lý lịch các query (`Sales`, `tblProduct`, `Target`)** (bước · học ở · vì sao có · nếu thiếu, sau Refresh thấy gì). Các bước này đã nằm sẵn trong file khởi đầu, không ai phải làm lại. Bước 1–7 thuộc query `Sales`, bước 8 thuộc `tblProduct`, bước 9 thuộc `Target`. Applied Steps của `Sales` (ảnh S14a) có 14 dòng: 7 dòng đầu, từ `Source` đến `Removed Columns`, do From Folder tự sinh, gom thành bước 1; ba dòng `Changed Type` là bước 2–3; bốn dòng cuối là bước 4–7.
 
 | # | Bước | Học ở | Vì sao có | Nếu thiếu |
 |---|---|---|---|---|
@@ -291,7 +293,7 @@ B1 Dữ liệu tidy (Table) ─▶ B2 Bảng làm giàu + KPI bằng SUMIFS ─�
 >
 > *(→ đi vòng nhanh; ai còn ✘ hoặc chưa dựng thì đưa `GiangVien/B7_KhoiDau_DaCoMoHinh.xlsx`, ghi tên vào phiếu đi vòng, chặng 0)* Bạn nào chưa xong, nhận file đã có mô hình, lưu thành tên mình và làm tiếp cùng lớp. Phần C3 của bạn mình ghi riêng, giảng viên chốt sau.
 >
-> Sáu measure cơ sở: năm measure KPI, cộng `Sales Rows` chỉ để đếm dòng đối soát. Còn phiếu lý lịch bên dưới là chín bước làm sạch có sẵn trong file, **đều học ở buổi 4 và 5**. Nhiều cột các bạn vừa nối là kết quả của các bước này: `Order_Date` mà các bạn nối sang `Calendar[Date]` không có trong CSV, nó do bước 7 sinh ra; `Branch_Code` nối được `tblBranch` nhờ bước 4. Cột cuối là chỗ quay lại nếu lát nữa bài kiểm tra Refresh ra số lạ.
+> Sáu measure cơ sở: năm measure KPI, cộng `Sales Rows` chỉ để đếm dòng đối soát. Còn phiếu lý lịch bên dưới là chín bước làm sạch có sẵn trong file, **đều học ở buổi 4 và 5**: bước 1 đến 7 thuộc query `Sales`, bước 8 thuộc `tblProduct`, bước 9 thuộc `Target`. Ảnh Applied Steps của `Sales` có mười bốn dòng: bảy dòng đầu, từ `Source` đến `Removed Columns`, do From Folder tự sinh, phiếu gom thành bước 1; ba dòng `Changed Type` là bước 2 và 3; bốn dòng cuối là bước 4 đến 7. Nhiều cột các bạn vừa nối là kết quả của các bước này: `Order_Date` mà các bạn nối sang `Calendar[Date]` không có trong CSV, nó do bước 7 sinh ra; `Branch_Code` nối được `tblBranch` nhờ bước 4. Cột cuối là chỗ quay lại nếu lát nữa bài kiểm tra Refresh ra số lạ.
 
 ### Slide 15 · THỰC HÀNH · Chặng 1: viết brief (chấm C1) · 10'
 - **Trên slide:**
@@ -384,7 +386,7 @@ B1 Dữ liệu tidy (Table) ─▶ B2 Bảng làm giàu + KPI bằng SUMIFS ─�
 **Lời giảng:**
 > Bài kiểm tra này cố ý đơn giản. Bước một: **ghi số trước**, nếu không ghi thì lát nữa các bạn không biết Refresh đã làm gì. Cột C của `Doi_soat` đọc thẳng Data Model nên sẽ tự đổi sau Refresh; vì vậy chép số của nó sang cột D ngay bây giờ. *(→ đưa file `GiangVien/New_Month/Sales_2025-12.csv` cho lớp)* Đây là dữ liệu tháng 12, các bạn chưa thấy. Thả vào thư mục `Sales` nằm trong `Du_lieu_Capstone`, Refresh All, ngồi yên. *(→ đi vòng, không giúp; ghi kết quả từng người vào phiếu đi vòng)*
 >
-> **Câu hỏi cho lớp sau khi mọi người xong: file tháng 12 có cùng ba lỗi như các file cũ không?** *(→ chờ)* Có: 18 dòng mã chi nhánh dính dấu cách, 5 dòng mã sản phẩm viết thường, 1 dòng trùng. Pipeline đúng thì không cần ai nhắc, vì Trim, UPPERCASE, Remove Duplicates đã nằm sẵn trong query, và cột `Order_Date` của tháng 12 cũng được bước 7 sinh ra rồi nối vào Calendar các bạn đã đánh dấu. Đây là điều "tự động hóa" (D3) nghĩa là gì. Ai ra 116.138 thì 11 dòng trùng chưa bị loại; ai báo lỗi thì đối chiếu phiếu lý lịch ở Slide 14.
+> **Câu hỏi cho lớp sau khi mọi người xong: file tháng 12 có cùng ba lỗi như các file cũ không?** *(→ chờ)* Có: 18 dòng mã chi nhánh dính dấu cách, 5 dòng mã sản phẩm viết thường, 1 dòng trùng. Pipeline đúng thì không cần ai nhắc, vì Trim, UPPERCASE, Remove Duplicates đã nằm sẵn trong query, và cột `Order_Date` của tháng 12 cũng được bước 7 sinh ra rồi nối vào Calendar các bạn đã đánh dấu. Đây là điều "tự động hóa" (D3) nghĩa là gì. Ai ra 116.139 thì 12 dòng trùng chưa bị loại (11 dòng của các file cũ và 1 dòng của tháng 12); ai báo lỗi thì đối chiếu phiếu lý lịch ở Slide 14.
 >
 > Một điều để không hoảng: sau Refresh, các dòng tổng không lọc tháng trong `Kiem_tra_KhoiDau` (số dòng, doanh thu, số đơn, GRAB, Cà phê, Silver) chuyển ✘. Đúng như vậy: đáp án ở sheet đó là số trước tháng 12. Số để so sau Refresh là 116.127 và 6.071.589.500 ở `Doi_soat`.
 >
@@ -453,7 +455,7 @@ B1 Dữ liệu tidy (Table) ─▶ B2 Bảng làm giàu + KPI bằng SUMIFS ─�
 ### Slide 23 · KHÁI NIỆM · Sửa C4: measure theo tầng và phép thử tính tay · 10'
 - **Trên slide:**
 
-| Tầng | Measure | Định nghĩa (DAX đủ ở sheet `Ghi_chu_DAX`) |
+| Tầng | Measure | Định nghĩa |
 |---|---|---|
 | Cơ sở | `Total Revenue` | `Qty × Unit_Price × (1 − Discount_Pct/100)`, **Unit_Price từ Sales** |
 | Cơ sở | `Total COGS` | `Qty × Unit_Cost` (từ `tblProduct`) |
@@ -479,7 +481,7 @@ B1 Dữ liệu tidy (Table) ─▶ B2 Bảng làm giàu + KPI bằng SUMIFS ─�
 >
 > **Câu hỏi cho lớp: vì sao `AOV` không viết `AVERAGE` của giá trị đơn?** *(→ chờ; chỉ ô B43 của sheet KPI_Cards)* Đơn nhiều dòng thì AVERAGE trên dòng không bằng AOV theo đơn: cùng danh mục Cà phê tháng 1, AVERAGE trên 1.792 dòng ra 43.235, còn AOV theo 1.508 đơn là 51.377.
 >
-> Một measure trợ giúp nữa: `Target Guard`. *(→ sheet Ghi_chu_DAX, ô D14 và D18)* Target không có chiều kênh, sản phẩm hay khách. Nếu chia thẳng cho `Total Target` rồi lọc một kênh, doanh thu co lại còn Target vẫn là của cả chuỗi, nên tỷ lệ ra thấp giả. `Target Guard` trả BLANK trong trường hợp đó, và thẻ trên dashboard ghi "Target không có chiều Kênh". Ai viết `DIVIDE([Total Revenue],[Total Target])` theo định nghĩa trong brief vẫn đúng khi chỉ lọc chi nhánh và tháng; có chốt là cách làm của Level 4. Đủ DAX của mười sáu measure nằm ở sheet Ghi_chu_DAX, ô D5:D20: `Commission_Rate` ở thang tỷ lệ nên nhân thẳng, còn `Discount_Pct` ở thang phần trăm nên chia 100.
+> Một measure trợ giúp nữa: `Target Guard`. *(→ mở `GiangVien/B7_Mau_GiangVien.xlsx`, sheet Ghi_chu_DAX, ô D14 và D18; chỉ chiếu, file này không phát cho học viên)* Target không có chiều kênh, sản phẩm hay khách. Nếu chia thẳng cho `Total Target` rồi lọc một kênh, doanh thu co lại còn Target vẫn là của cả chuỗi, nên tỷ lệ ra thấp giả. `Target Guard` trả BLANK trong trường hợp đó, và thẻ trên dashboard ghi "Target không có chiều Kênh". Ai viết `DIVIDE([Total Revenue],[Total Target])` theo định nghĩa trong brief vẫn đúng khi chỉ lọc chi nhánh và tháng; có chốt là cách làm của Level 4. Đủ DAX của mười sáu measure nằm ở bản mẫu của mình, sheet Ghi_chu_DAX, ô D5:D20, mình chiếu lên để các bạn so; các bạn viết theo định nghĩa trong brief, mục "Thuật ngữ nghiệp vụ". Lưu ý thang đo: `Commission_Rate` ở thang tỷ lệ nên nhân thẳng, còn `Discount_Pct` ở thang phần trăm nên chia 100.
 
 ### Slide 24 · KHÁI NIỆM · Sửa C5: thứ bậc, RAG, Slicer và phát hành · 8'
 - **Trên slide:**
@@ -746,7 +748,7 @@ Việc 1–2 sửa workbook đã lưu bằng Excel, nên làm tay trong Excel (o
 - **Rubric C6 và Calibration Notes mục 8** (Q&A: filter context và phản biện) mất chỗ chấm trực tiếp. Kịch bản chấm trên bài nộp: C6 theo sheet `Insight`; filter context (C4) qua phép thử tính tay và `KPI_Cards`. Cần quyết nếu vẫn muốn một buổi hỏi đáp một–một.
 - **Bốn câu chuyện:** không còn chừa lại hai câu. Học viên tự tìm cả bốn trong phần làm bài; giảng viên làm mẫu hai (Slide 25), mở hai câu còn lại (Slide 26) **sau** khi nộp bài.
 - **Slicer:** bản mẫu có 3 Slicer (Tháng, Kênh bán, Chi nhánh); học viên cần tối thiểu 2 (Tháng và một chiều khác). Bản mẫu cố ý không nối mọi Pivot với mọi Slicer (Slicer Tháng chỉ nối `PT_Kenh`; hai chart xu hướng không nghe Tháng; cột RAG chi nhánh không nghe Chi nhánh). Rubric C5 Level 3, brief, handout và infographic đã thống nhất "mọi visual cần lọc theo chiều đó".
-- **Bản học viên không có lời giải:** bảng lời giải Slide 8, brief mẫu Slide 21, hai mẫu SCR Slide 25 và bảng câu chuyện Slide 26 là shape `Answer …`; bản `_HocVien` chỉ còn khung đề để tự điền, không còn trang trống.
+- **Bản học viên không có lời giải:** bảng lời giải Slide 8, brief mẫu Slide 21, hai mẫu SCR Slide 25 và bảng câu chuyện Slide 26 là shape `Answer …`; các shape này hiện khi bấm (fade), trước đó chỉ thấy khung đề để học viên tự điền. Chỉ có một deck, không có bản `_HocVien`.
 - **Hạn nộp lại và ngày gửi nhận xét chưa có.** Slide 29 để "giảng viên báo".
 - **Sửa bài khi chưa chấm xong:** phần sửa dùng lỗi ghi từ lúc đi vòng (phiếu đi vòng), không dùng điểm Cowork. Slide 21–24 có ô `[ĐIỀN]` cho phần này. Nếu muốn chiếu bài ẩn danh thì cần Cowork chấm nhanh trong lúc nghỉ; chưa đưa vào kịch bản.
 - **Không có nghỉ giải lao.** 150 phút liền; đề xuất nghỉ 5–10 phút giữa Slide 19 và 20 (đang là lúc học viên vừa nộp bài).

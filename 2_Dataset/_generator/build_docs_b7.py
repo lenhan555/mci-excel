@@ -162,7 +162,7 @@ K = M["kd"]; CK = M["checks"]
 d = base_doc()
 para(d, "MCI · MAGIC CODE INSTITUTE", bold=True, color=GREY, size=9)
 d.add_heading("Handout Buổi 7: Ôn tập, làm bài tại lớp và bước tiếp theo", level=1)
-para(d, "Tài liệu giữ lại sau buổi cuối. Mục 1–2 gom sáu buổi vào vài trang để ôn; mục 3 là file khởi đầu B7_KhoiDau_HatViet.xlsx, việc dựng Data Model ở nhà, phiếu lý lịch query Sales và bài kiểm tra Refresh; "
+para(d, "Tài liệu giữ lại sau buổi cuối. Mục 1–2 gom sáu buổi vào vài trang để ôn; mục 3 là file khởi đầu B7_KhoiDau_HatViet.xlsx, việc dựng Data Model ở nhà, phiếu lý lịch các query và bài kiểm tra Refresh; "
         "mục 4 là sáu tiêu chí chấm kèm phép thử một phút để tự kiểm tra bài nộp; mục 5 nói về nhận xét và nộp lại; mục 6 là lộ trình học tiếp. "
         "Ví dụ viết trên bộ dữ liệu Hạt Việt Coffee (thư mục Du_lieu_Capstone) và file khởi đầu B7_KhoiDau_HatViet.xlsx phát cuối Buổi 6 cùng brief. "
         "Số trong ảnh chụp theo định dạng en-US: dấu phẩy ngăn nghìn, dấu chấm thập phân (110,028 trong ảnh là 110.028 trong bảng).",
@@ -170,7 +170,7 @@ para(d, "Tài liệu giữ lại sau buổi cuối. Mục 1–2 gom sáu buổi 
 d.add_heading("Mục lục", level=2)
 for s in ["1. Ba chuỗi xương sống của khóa (một trang)",
           "2. Ba điều cần nhớ mỗi buổi B1–B6 và thang 5 tầng",
-          "3. File khởi đầu, việc dựng Data Model ở nhà, phiếu lý lịch query Sales và bài kiểm tra Refresh",
+          "3. File khởi đầu, việc dựng Data Model ở nhà, phiếu lý lịch các query và bài kiểm tra Refresh",
           "4. Sáu tiêu chí chấm C1–C6: phép thử một phút và rubric tự đánh giá",
           "5. Nhận xét cá nhân và nộp lại",
           "6. Lộ trình tiếp theo: Power BI, thống kê, analytics"]:
@@ -214,7 +214,7 @@ table(d, [["Tầng", "Câu hỏi", "Dấu hiệu bạn đã lên tầng này"],
 para(d, "Nhớ một câu: nếu sau \"vậy thì sao?\" bạn chỉ nói lại con số, thì câu chuyện của bạn chưa rời Tầng 1. Tầng 4 chỉ có khi có người ra quyết định.")
 
 # ---------------------------------------------------------------- 3 Phiếu lý lịch
-d.add_heading("3. File khởi đầu, việc dựng Data Model ở nhà, phiếu lý lịch query Sales và bài kiểm tra Refresh", level=2)
+d.add_heading("3. File khởi đầu, việc dựng Data Model ở nhà, phiếu lý lịch các query và bài kiểm tra Refresh", level=2)
 para(d, "B7_KhoiDau_HatViet.xlsx do MCI dựng sẵn, phát cuối Buổi 6 cùng brief. File có phần Power Query của dự án Hạt Việt (tham số DataFolder, query Sales đọc từ folder, các lookup, Target đã Unpivot) "
         "và bảng Calendar 01/01/2024–31/12/2025, làm đúng kỹ thuật Buổi 4, tất cả đã nạp vào Data Model. File chưa có quan hệ và measure: đó là phần bạn tự dựng ở nhà bằng kỹ thuật Buổi 5, "
         "trước Buổi 7. Cả bảy mươi phút tại lớp dành cho phần còn lại: Brief, measure dẫn xuất, dashboard, insight và bài kiểm tra Refresh. "
@@ -231,13 +231,14 @@ bullet(d, f"Số khóa của file: bảng Sales {vn(CK['total_rows_clean_student
 para(d, "Chưa dựng xong thì vẫn đến lớp: giơ tay ở đầu phần làm bài, giảng viên đưa file đã có mô hình để bạn làm tiếp. Cách tính điểm C3 trong trường hợp này giảng viên báo riêng.", italic=True, color=GREY)
 lyl = md_table(14)
 need(len(lyl) == 10 and lyl[0][1] == "Bước", "phiếu lý lịch 9 bước ở Slide 14")
-d.add_heading("Phiếu lý lịch query Sales", level=3).paragraph_format.keep_with_next = True
+d.add_heading("Phiếu lý lịch các query (Sales, tblProduct, Target)", level=3).paragraph_format.keep_with_next = True
+para(d, "Bước 1–7 thuộc query Sales, bước 8 thuộc tblProduct, bước 9 thuộc Target. Applied Steps của Sales (ảnh bên dưới) có 14 dòng: 7 dòng đầu, từ Source đến Removed Columns, do From Folder tự sinh, gom thành bước 1; ba dòng Changed Type là bước 2–3; bốn dòng cuối là bước 4–7.")
 table(d, lyl, [0.8, 4.4, 1.6, 4.7, 4.5], size=8.5)
 figure(d, "Applied Steps của query Sales trong file khởi đầu, bước cuối thêm cột Order_Date đã đặt tên rõ", "B7_KhoiDau_HatViet.xlsx · Power Query Editor · query Sales", "H01_applied_steps_sales.png")
 figure(d, "Diagram View của Data Model: hai fact (Sales, Target_2025) dùng chung lookup tblBranch và Calendar", "B7_KhoiDau_DaCoMoHinh.xlsx (bản đã dựng đủ 7 quan hệ) · Power Pivot · Diagram View", "H02_star_schema.png")
 rich(d, [("TIP: ", {"bold": True, "color": NAVY}),
-         ("Cột \"Nếu thiếu\" là chỗ quay lại khi Refresh ra số lạ. Ra " + vn(M['after_dec_rows'] + 11) + " thay vì " + vn(M['after_dec_rows']) +
-          " nghĩa là 11 dòng trùng chưa bị loại: kiểm thứ tự Trim, UPPERCASE rồi mới Remove Duplicates.", {})])
+         ("Cột \"Nếu thiếu\" là chỗ quay lại khi Refresh ra số lạ. Ra " + vn(M['after_dec_rows'] + 12) + " thay vì " + vn(M['after_dec_rows']) +
+          " nghĩa là 12 dòng trùng chưa bị loại (11 dòng của các file cũ, 1 dòng của tháng mới): kiểm thứ tự Trim, UPPERCASE rồi mới Remove Duplicates.", {})])
 rich(d, [("PRO TIP: ", {"bold": True, "color": GOLD}),
          ("Calendar phải phủ hết năm 2025. Nếu dừng ở tháng 11, tháng 12 lọt ra ngoài Calendar và Refresh ra số thiếu mà không báo lỗi.", {})])
 d.add_heading("Bài kiểm tra Refresh (tiêu chí C2)", level=3).paragraph_format.keep_with_next = True

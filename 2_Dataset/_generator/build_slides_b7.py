@@ -531,7 +531,7 @@ tb(s, L, 1.42, 6.65, 1.55, [
 shot(s, 8.45, 4.52, 4.29, 2.2, "Applied Steps của query Sales", "bản sao B7_KhoiDau_HatViet.xlsx · Power Query Editor · query Sales", "S14a_applied_steps_sales.png")
 shot(s, 8.45, 1.45, 4.29, 2.98, "Diagram View đủ 7 quan hệ", "GiangVien/B7_KhoiDau_DaCoMoHinh.xlsx · Power Pivot · Diagram View", "S14b_star_schema.png")
 table(s, L, 3.05, [0.27, 1.95, 0.53, 2.05, 1.85], [
-    ["#", "Bước (phiếu lý lịch query Sales)", "Học ở", "Vì sao có", "Nếu thiếu"],
+    ["#", "Bước (1–7 query Sales · 8 tblProduct · 9 Target)", "Học ở", "Vì sao có", "Nếu thiếu"],
     ["1", "From Folder, Combine, tham số DataFolder", "B4", "Gom 12 file; đổi máy không sửa query", "Lỗi không tìm thấy nguồn khi đổi máy"],
     ["2", "Using Locale Order_Time", "B4", "Ngày dạng chữ Việt Nam", "Ngày đảo tháng/ngày hoặc lỗi"],
     ["3", "Using Locale Unit_Price", "B4", "\"45.000\"", "Giá thành 45 thay vì 45.000"],
@@ -680,6 +680,7 @@ S21_ROWS = [
     [[B("Dữ liệu chưa trả lời được", BAD_TXT)], "Gần hai phần ba dòng bán không có Customer_ID, nên không biết khách ngoài thẻ là ai"],
 ]
 table(s, L, 1.5, [2.4, 8.67], S21_ROWS, size=13, rowh=0.5, bold_first=True, name="Answer brief sample", fills=opaque(S21_ROWS))
+_reveal(s, [sh for sh in s.shapes if sh.name.startswith("Answer")])
 fill_line(s, L, 5.65, W, 1.05, "Lỗi hay gặp lúc đi vòng",
           "ví dụ: \"câu hỏi chỉ là chủ đề\" · \"thiếu mốc so sánh\" · \"visual không trả lời câu nào\"")
 notes(s, 21)
@@ -712,7 +713,7 @@ notes(s, 22)
 # 23 · Sửa C4
 s = content("Sửa C4: measure theo tầng và phép thử tính tay", R3)
 table(s, L, 1.45, [0.85, 1.65, 3.8], [
-    ["Tầng", "Measure", "Định nghĩa (DAX đủ ở sheet Ghi_chu_DAX)"],
+    ["Tầng", "Measure", "Định nghĩa"],
     ["Cơ sở", "Total Revenue", ["Qty × Unit_Price × (1 − Discount_Pct/100), ", B("Unit_Price từ Sales", INK)]],
     ["Cơ sở", "Total COGS", "Qty × Unit_Cost (từ tblProduct)"],
     ["Cơ sở", "Total Commission", "Doanh thu dòng × Commission_Rate (tỷ lệ: 0,25 = 25%)"],
@@ -769,7 +770,7 @@ STORY = [
 n0 = len(s.shapes)
 for k, (title, body) in enumerate(STORY):
     card(s, L + k * 5.62, 1.55, 5.45, 5.15, title, body, size=16, name=f"SCR story {k + 1}", space=12)
-as_answer(s, n0)
+_reveal(s, as_answer(s, n0))
 footnote(s, "Thao tác kiểm chứng trên sheet Dashboard của bản mẫu: Slicer Kênh (mẫu 1), Slicer Chi nhánh (mẫu 2)")
 notes(s, 25)
 
@@ -792,6 +793,7 @@ S26_ROWS = [
      "Đẩy mạnh Cold Brew (biên cao); cân nhắc cannibalization khi định giá và khuyến mãi"],
 ]
 table(s, L, 1.5, S26_W, S26_ROWS, size=12, rowh=0.5, align=["ctr", None, None, None, "ctr", None], name="Answer stories", fills=opaque(S26_ROWS))
+_reveal(s, [sh for sh in s.shapes if sh.name.startswith("Answer")])
 tb(s, L, 5.65, W, 0.5, [[B("Hiệu ứng nền (không phải câu chuyện chính): "), "Tết 10/02/2024 và 29/01/2025 (target lập theo cùng tháng 2024 nên lệch mùa); cà phê tăng giá 5% từ 01/07/2025; cuối tuần cao hơn."]], size=12)
 tip(s, L, 6.2, W, 0.55, "Câu chuyện nào các bạn tự tìm thấy, câu nào đi qua mà không để ý?", size=14)
 notes(s, 26)
@@ -882,6 +884,7 @@ assert len(prs.slides) == 31, len(prs.slides)
 for i, sl in enumerate(prs.slides, 1):      # mọi slide có speaker notes; quiz 9–12 và slide lời giải 8, 21, 25, 26 có shape đáp án
     assert sl.has_notes_slide and sl.notes_slide.notes_text_frame.text.strip(), i
     assert (i in ANSWER_SLIDES) == any(sh.name.startswith(("Answer ", "Dim ")) for sh in sl.shapes), i
+    assert (i not in ANSWER_SLIDES) or sl._element.find(qn("p:timing")) is not None, ("lời giải phải hiện khi bấm", i)
     # chữ còn lại ở bản demo _HocVien không được có lời nhắc nội bộ của giảng viên (phiếu đi vòng, ô [ĐIỀN] bỏ trống)
     kept = " ".join(sh.text_frame.text for sh in sl.shapes if sh.has_text_frame and not sh.name.startswith(("Answer ", "Dim ")))
     assert not any(t in kept for t in ("phiếu đi vòng", "giảng viên đọc", "[ĐIỀN", "___ ")), (i, kept[:120])
