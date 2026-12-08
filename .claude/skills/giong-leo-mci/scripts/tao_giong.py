@@ -18,13 +18,15 @@ ap.add_argument("--only", default="", help="danh sách id, cách bằng dấu ph
 ap.add_argument("--out", default="Audio_thu/Leo/v6", help="thư mục ra, tính từ Video_mau/")
 ap.add_argument("--steps", type=int, default=32)
 ap.add_argument("--seed", type=int, default=42)
-ap.add_argument("--pause", type=float, default=0.25, help="giây tiếng nền giữ trước mỗi câu (cộng 0,12 s đuôi câu trước = khoảng nghỉ)")
-# tốc độ theo sắc thái; mặc định đo từ mẫu thật (v6 ấm/giảng chậm hơn giọng thật ~25%, nhấn ~7%)
-ap.add_argument("--speed", default="am=1.2,giang=1.2,nhan=1.05", help="vd 1.1 hoặc am=1.2,giang=1.2,nhan=1.05")
+ap.add_argument("--pause", type=float, default=0.45, help="giây tiếng nền giữ trước mỗi câu (cộng 0,12 s đuôi câu trước = khoảng nghỉ)")
+# tốc độ theo sắc thái; nhịp Tuyết (vibi, video B7), người dùng chốt 08/12/2026: cũ am=1.2,giang=1.2,nhan=1.05
+ap.add_argument("--speed", default="am=1.0,giang=1.0,nhan=0.9", help="vd 1.1 hoặc am=1.0,giang=1.0,nhan=0.9")
 ap.add_argument("--pad", type=float, default=0.15, help="giây lặng đệm cuối đoạn")
 ap.add_argument("--lufs", type=float, default=-15.0, help="chuẩn âm lượng mỗi đoạn (LUFS); giọng v5 và video mẫu đã duyệt ở khoảng -15")
 ap.add_argument("--lang", default="auto", help="vi = ép tiếng Việt; auto = engine tự nhận (đọc từ tiếng Anh chuẩn hơn, người dùng chọn 15/11/2026)")
-ap.add_argument("--no-split", action="store_true", help="đọc cả đoạn một lần, không tách câu")
+ap.add_argument("--gap-max", type=float, default=0.6, help="chỗ ngừng giữa câu dài hơn mức này thì rút lại (trước 08/12: 0.45)")
+ap.add_argument("--gap-to", type=float, default=0.5, help="rút xuống còn bao nhiêu giây (trước 08/12: 0.35)")
+ap.add_argument("--no-split",action="store_true", help="đọc cả đoạn một lần, không tách câu")
 a = ap.parse_args()
 
 out_dir = ROOT / a.out
@@ -138,7 +140,7 @@ for line in open(ROOT / "Script/loi_doc.txt", encoding="utf-8"):
             else:
                 params, frames = tts(s, voice, speed.get(k, 1.0))
                 with wave.open(str(rp), "wb") as w: w.setparams(params); w.writeframes(frames)
-            chunks.append(trim(params, frames, lead=0.08 if i == 0 else a.pause, tail=0.12))
+            chunks.append(trim(params, frames, lead=0.08 if i == 0 else a.pause, tail=0.12, max_gap=a.gap_max, gap_to=a.gap_to))
         bpf = params.sampwidth * params.nchannels
         pad = b"\x00" * (int(a.pad * params.framerate) * bpf)
         with wave.open(str(out), "wb") as w:

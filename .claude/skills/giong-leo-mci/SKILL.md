@@ -60,11 +60,12 @@ Sửa cột 2 bằng Python, chỉ thay trong cột 2, và lưu bản trước k
 ```bash
 PYTHONIOENCODING=utf-8 python .claude/skills/giong-leo-mci/scripts/tao_giong.py --root "<Video_mau>" --only s0,s2b,s8d --out Audio_thu/Leo/thu
 ```
-- Thông số mặc định của script: `num_step=32`, `seed=42`, đọc **từng câu**, tốc độ `am=1.2, giang=1.2, nhan=1.05`.
+- Thông số mặc định của script: `num_step=32`, `seed=42`, đọc **từng câu**, tốc độ `am=1.0, giang=1.0, nhan=0.9`, `--pause 0.45`, `--gap-max 0.6`, `--gap-to 0.5`.
+  **Nhịp Tuyết** (người dùng chốt 08/12/2026 sau khi nghe thử B5 s0, s1a, s2b ở `Audio_thu/Leo/tuyet2`): đọc chậm, nghỉ dài như giọng Tuyết của Vibi trong video B7 (4,0 âm tiết/s, 5 lần nghỉ/10 s, nghỉ 0,49 s). Thông số cũ: `am=1.2, giang=1.2, nhan=1.05`, `--pause 0.25`, `--gap-max 0.45`, `--gap-to 0.35`; các buổi B1–B5 đã tạo giọng bằng thông số cũ.
 - **Hậu xử lý mỗi câu (hàm `trim`), không tắt được:**
   - bỏ âm lạ đầu câu ("i i");
-  - rút mọi chỗ ngừng giữa câu dài hơn 0,45 giây xuống 0,35 giây (engine hay ngừng 0,8–1,2 giây ở dấu phẩy, nghe như "đang nói thì dừng");
-  - giữ 0,25 giây tiếng nền của chính câu sau làm khoảng nghỉ và 0,12 giây đuôi câu trước. Tổng khoảng nghỉ khoảng 0,37 giây, giống giọng thật.
+  - rút mọi chỗ ngừng giữa câu dài hơn `--gap-max` xuống `--gap-to` (engine hay ngừng 0,8–1,2 giây ở dấu phẩy, nghe như "đang nói thì dừng");
+  - giữ `--pause` giây tiếng nền của chính câu sau làm khoảng nghỉ và 0,12 giây đuôi câu trước (mặc định tổng khoảng 0,57 giây).
   **Không chèn số 0** giữa câu: tiếng nền tắt phụt nghe như bị đứt.
 - **Chuẩn âm lượng:** sau khi nối, script nâng mỗi đoạn lên `--lufs -15` (đo ebur128, `volume` + `alimiter`; ra khoảng −16,4 LUFS). Engine trả giọng chỉ khoảng −21 LUFS, trong khi `dung_video.py` để nhạc nền cố định `volume=0.22`. Thiếu bước này, video B1 v6 bản đầu chỉ đạt −21,9 LUFS (video mẫu đã duyệt: −14,2) và nhạc lấn giọng. Bước này không đổi thời lượng đoạn, nên không phải quay lại.
 - Audio thô của engine lưu ở `<out>/_tho/<id>_<số câu>.wav`. Muốn đổi cách nối thì xóa `<out>/<id>.wav` rồi chạy lại: script dùng lại audio thô, mất vài giây thay vì vài phút.
@@ -88,7 +89,9 @@ Script so với 3 mẫu thật:
 | 50 ms cuối (sau khi bỏ phần đệm) | dưới khoảng −50 dB | Cao hơn khoảng −25 dB là **cụt âm cuối** |
 | Khoảng lặng dài nhất trong đoạn (ngưỡng −38 dB) | khoảng 0,4 giây | Trên 0,5 giây là "đang nói thì dừng" |
 
-Bản thử v6b (13/11/2026, thông số mặc định hiện tại; người dùng chưa duyệt bằng tai): ấm 4,1 · giảng 3,2 · nhấn 4,4 âm tiết/giây; nghỉ 0,32–0,51 s; âm cuối khoảng −60 dB.
+Nhịp Tuyết (08/12/2026, thông số mặc định hiện tại, B5): ấm 4,6 · giảng 3,9 · nhấn 4,8 âm tiết/giây; nghỉ 0,32–0,42 s. Giọng Tuyết B7 đo cùng script: 4,0 âm tiết/s, lên xuống 7,3 bán cung, 5,0 lần nghỉ/10 s, nghỉ 0,49 s.
+
+Bản thử v6b (13/11/2026, thông số cũ): ấm 4,1 · giảng 3,2 · nhấn 4,4 âm tiết/giây; nghỉ 0,32–0,51 s; âm cuối khoảng −60 dB.
 
 Số đo chỉ để chỉnh thông số, không thay được tai người. Khi cần chắc, đề nghị **nghe mù**: trộn 2–3 câu thu thật với 2–3 câu AI, nhờ 2–3 người chấm từ 1 đến 5 và đoán câu nào là AI.
 
