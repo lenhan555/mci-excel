@@ -4,7 +4,7 @@ Danh sách khởi đầu, bổ sung khi người dùng chốt thêm. Nguồn tha
 
 ## Giữ nguyên tiếng Anh (tên công cụ, hàm, nhãn giao diện Excel)
 
-PivotTable, Pivot, Slicer, Power Query, Query Editor, Table, XLOOKUP, SUMIFS, COUNTIFS, Data Validation, Circle Invalid Data, Refresh, Merge, Group By, Calculated Field, KPI, AOV, Insight, Dashboard, Capstone.
+PivotTable, Pivot, Slicer, Power Query, Query Editor, Table, XLOOKUP, SUMIFS, COUNTIF, COUNTIFS, Data Validation, Refresh, Merge, Group By, Calculated Field, KPI, AOV, Insight, Dashboard, Capstone.
 
 Dùng đúng chữ hoa chữ thường và nhãn giao diện như trên Excel 365 bản tiếng Anh.
 

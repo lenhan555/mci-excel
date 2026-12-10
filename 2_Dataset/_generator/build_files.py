@@ -200,7 +200,7 @@ for reg in ["Bắc", "Trung", "Nam"]:
 ws.cell(row=r, column=2, value="TỔNG CỘNG").font = Font(name=F, bold=True, color="C00000")
 ws.cell(row=r, column=9, value=int(clean.Quantity.sum())).font = Font(name=F, bold=True, color="C00000")
 set_widths(ws, [12, 15, 7, 12, 10, 11, 11, 40, 8, 11])
-# slide 27/30: Validation List lấy nguồn từ sheet Store
+# slide 33 / BN8 (slide 34): Validation List lấy nguồn từ sheet Store
 ws_st = wb.create_sheet("Store")
 write_table(ws_st, stores, "tblStore", formats={"Open_Date": DATE_FMT})
 set_widths(ws_st, [11, 24, 13, 9, 11, 12])
@@ -270,7 +270,7 @@ for k, (label, f, exp, fmt) in enumerate(checks, start=5):
     c = ws3.cell(row=k, column=3, value=f); c.number_format = fmt; c.font = BODY
     c = ws3.cell(row=k, column=4, value=exp); c.number_format = fmt; c.font = Font(name=F, size=10, color="0000FF")
     c = ws3.cell(row=k, column=5, value=f'=IF(ROUND(C{k},6)=ROUND(D{k},6),"✔","✘")'); c.font = BODY
-ws3["A14"] = "Ghi chú: C5 là ô tổng doanh thu mà cột Pct_Share tham chiếu tuyệt đối ($C$5) — ví dụ minh họa slide 19."
+ws3["A14"] = "Ghi chú: C5 là ô tổng doanh thu mà cột Pct_Share tham chiếu tuyệt đối ($C$5) — ví dụ minh họa slide 20."
 ws3["A14"].font = NOTE
 set_widths(ws3, [44, 2, 20, 16, 8])
 
@@ -285,8 +285,8 @@ rows = [
     (5, "Dòng trống giữa dữ liệu", "1 dòng", f"Giữa khối Miền Trung (dòng {blank_row_at} trong file Dirty)", "Xóa dòng; kiểm tra bằng Ctrl+↓"),
     (6, "Quantity lưu dạng text", "15 ô", "Tam giác xanh, căn trái", "Error Checking → Convert to Number"),
     (7, "Order_Date lưu dạng text dd/mm/yyyy", "20 ô", "Căn trái, không đổi định dạng được", "DATEVALUE hoặc Text to Columns (DMY)"),
-    (8, "Store_Code sai \"ST3\"", "3 ô", "Circle Invalid Data sau khi đặt Validation", "Sửa thành ST03 (cùng Miền Bắc, đối chiếu sheet Store)"),
-    (9, "Quantity âm", "2 ô", "Circle Invalid Data (Whole > 0)", "Lỗi dấu khi nhập — đổi thành số dương"),
+    (8, "Store_Code sai \"ST3\"", "3 ô", "Nút lọc cột Store_Code: mã ngoài ST01–ST12; đếm lại COUNTIF(tblSales[Store_Code],\"ST3\") = 0", "Sửa thành ST03 (cùng Miền Bắc, đối chiếu sheet Store)"),
+    (9, "Quantity âm", "2 ô", "Nút lọc cột Quantity: Number Filters ≤ 0; đếm lại COUNTIF(tblSales[Quantity],\"<=0\") = 0", "Lỗi dấu khi nhập — đổi thành số dương"),
     ("—", "Ghi chú, không tính là lỗi dữ liệu: định dạng thừa (tô màu theo miền, màu tiêu đề)", "—", "Toàn bảng", "Clear Formats trước khi Ctrl+T (tùy chọn)"),
 ]
 for i, rr in enumerate(rows, start=3):

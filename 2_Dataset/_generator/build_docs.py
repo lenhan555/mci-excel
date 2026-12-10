@@ -243,15 +243,15 @@ rich(d, [("File đề: ", {"bold": True}), ("B1_BTVN_MCI_Mart_T4_2025.xlsx", {"c
           "Nộp trước Buổi 2, đặt tên file B1_BTVN_<HoTen>.xlsx. Sheet De_bai trong file ghi đủ yêu cầu.", {})])
 rich(d, [("Nộp bài: ", {"bold": True, "color": NAVY}), ("https://hocvien.mcivietnam.com/auth#/", {"code": True}),
          (" — Tài khoản: email bạn đăng ký tại MCI · Mật khẩu: hv12345678", {})])
-for s_ in ["Làm sạch cấu trúc: xóa tiêu đề báo cáo, dòng \"Cửa hàng …\", dòng \"Cộng …\", \"TỔNG CỘNG\", dòng tiêu đề bị lặp lại và dòng trống.",
-           "Chuyển Quantity và Order_Date đang ở dạng text thành số và ngày.",
+for s_ in ["Làm sạch cấu trúc: xóa tiêu đề báo cáo và dòng trống trước, rồi dùng nút lọc cột Order_ID → Text Filters → Contains (\"Cửa hàng\", \"Cộng\", \"Order_ID\") để xóa dòng nhóm, dòng cộng, \"TỔNG CỘNG\" và dòng tiêu đề bị lặp lại (như BN6).",
+           "Chuyển Quantity và Order_Date đang ở dạng text thành số và ngày: Error Checking → Convert to Number; Text to Columns (DMY).",
            "Ctrl + T, đặt tên bảng tblSales_T4; thêm cột Revenue = [@Quantity]*[@Unit_Price].",
            "Tạo ô tổng doanh thu; thêm cột Pct_Share = Revenue ÷ ô tổng (dùng $).",
-           "Data Validation cho Store_Code (List từ sheet Store), Product_Code (List từ sheet Product), Quantity (số nguyên > 0); dùng Circle Invalid Data để tìm và sửa các ô sai.",
-           "Viết 1 câu insight có đủ con số, nguyên nhân, hàm ý (theo mẫu slide 40)."]:
+           "Tìm ô sai có sẵn bằng nút lọc (Store_Code không có trong sheet Store; Quantity ≤ 0) rồi sửa; đếm lại bằng COUNTIF cho tới khi bằng 0.",
+           "Data Validation cho Store_Code (List từ sheet Store) và Quantity (số nguyên > 0), viết thông báo lỗi tiếng Việt ở tab Error Alert."]:
     bullet(d, s_)
 rich(d, [("Tự kiểm tra trước khi nộp: ", {"bold": True, "color": NAVY}),
-         ("1.919 dòng dữ liệu; tổng doanh thu 296.965.000 VNĐ; tổng Quantity 3.448; tổng Pct_Share = 100%; Circle Invalid Data không còn ô nào.", {})])
+         ("1.919 dòng dữ liệu; tổng doanh thu 296.965.000 VNĐ; tổng Quantity 3.448; tổng Pct_Share = 100%; COUNTIF đếm Quantity ≤ 0 bằng 0, nút lọc Store_Code không còn mã lạ.", {})])
 
 # 11 Checklist
 # Giữ trọn mục 11 trên một trang (keep_with_next cho tiêu đề và mọi dòng trừ dòng cuối)
@@ -262,7 +262,7 @@ for s in ["Máy đã qua kiểm tra: có Get Data, có tab Power Pivot, biết b
           "File B1 của bạn: là Table tên tblSales, không ô gộp, không dòng tổng, không dòng trống.",
           "Có cột Revenue và Pct_Share; tổng Pct_Share = 100%.",
           "Tổng doanh thu Q1/2025 = 941.454.000 VNĐ; 6.187 dòng. Nếu chưa khớp: dùng file khởi đầu Buổi 2 do lớp phát.",
-          "Đã viết câu insight cuối Buổi 1.",
+          "Đã làm đủ bài nhanh BN1–BN8 (file B1_Bai_Nhanh.xlsx và file Dirty), các ô tự kiểm hiện ✔.",
           "Đã nộp bài tập về nhà (B1_BTVN_<HoTen>.xlsx), tự kiểm tra khớp 1.919 dòng và 296.965.000 VNĐ."]:
     bullet(d, "☐  " + s).paragraph_format.keep_with_next = True
 d.paragraphs[-1].paragraph_format.keep_with_next = False

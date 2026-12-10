@@ -77,7 +77,7 @@ Cấu trúc thư mục và quy ước chung: xem `README.md`. Tài liệu gốc:
 - Không chèn hay sửa ảnh bằng tay trong `.pptx` / `.docx`: lần dựng lại sau sẽ ghi đè.
 - Thêm ảnh xong: chạy lại script dựng slide → script handout → xuất PDF bằng Word.
 - Trước khi phát tài liệu cho học viên: deck và handout PDF **không còn khung [CHỤP]**. Còn thì báo người dùng danh sách ảnh thiếu thay vì phát.
-- B1 dựng deck trước khi có quy ước này (ảnh đã chèn sẵn, tên cũ `H01…` và `_capture/shots/`); giữ nguyên, không cần đổi tên.
+- Deck B1 dựng bằng `build_slides_b1.py` từ 10/12/2026, ảnh slide theo tên `S<số>_…` như các buổi khác; ảnh handout B1 giữ tên cũ `H01…H07`. Khuôn chung của deck B1–B7 là `Materials/Design/MCI_Deck_Khuon.pptx` (bản chép deck B1 cũ), không dựng lại từ `Slide_B1.pptx`.
 
 ## Infographic tóm tắt buổi
 

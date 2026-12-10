@@ -1,0 +1,30 @@
+{
+ "bn1_st07_rows": 309,
+ "bn2_pct_t1": 1.206,
+ "bn2_pct_t2": 0.825,
+ "bn2_pct_t3": 0.946,
+ "bn2_target": {
+  "1": 353000000,
+  "2": 298000000,
+  "3": 285000000
+ },
+ "bn2_pct_q1": 1.006,
+ "bn3_t3": {
+  "Bắc": 90210000,
+  "Nam": 129438000,
+  "Trung": 49960000
+ },
+ "bn3_total": 1815378952,
+ "bn3_i7": 163780363,
+ "bn4_gm": 0.342,
+ "bn4_doanhthu": 37411333,
+ "bn4_ln_rong": 5594676,
+ "bn4_payback": 8.9,
+ "bn5_rows": 6192,
+ "bn5_date_text": 20,
+ "bn5_qty_text": 15,
+ "bn5_date_blank": 5,
+ "bn5_qty_blank": 1,
+ "bn6_qty_truoc_bn8": 10984,
+ "bn7_rev_truoc_bn8": 941314000
+}

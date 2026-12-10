@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 """
 Chấm bài tập về nhà Buổi 1 (BTVN_MCI_Mart_T4_2025): làm sạch báo cáo, Table, Revenue,
-Pct_Share, Data Validation, Circle Invalid Data, Insight.
+Pct_Share, Data Validation (Store_Code, Quantity), tìm và sửa ô sai có sẵn (nút lọc, COUNTIF).
 
 Chỉ ĐỌC file học viên (openpyxl, không save) và đọc thẳng XML trong file zip cho Data Validation
 (kể cả extLst / x14). Đáp án lấy từ file _Answer (sheet Sales, Store, Product, Kiem_tra cột D).
 
 Chấm điểm: điểm chính = việc 1-7 (mỗi việc như nhau; Đạt 100%, Một phần 50%, Chưa đạt 0) quy về thang 10.
-Việc 8 (insight) optional, điểm cộng: có viết +0,5, đủ 3 thành phần +1. Tổng tối đa 10, làm tròn số nguyên.
+Đề từ 12/2026 không còn việc 8 (insight); nếu học viên tự viết, cộng qua --insight-file: có viết +0,5, đủ 3 thành phần +1. Tổng tối đa 10, làm tròn số nguyên.
 Không còn kết luận "nộp lại"/"cần sửa nhỏ": khóa không yêu cầu nộp lại, chỉ chấm điểm.
 Tên sheet Kiem_tra / Kiem tra / Kiểm tra coi là giống nhau.
 
@@ -39,7 +39,6 @@ SEEDED = {
                                         ["HD2504-00075", 3], ["HD2504-00655", 1], ["HD2504-00465", 1],
                                         ["HD2504-00053", 4], ["HD2504-00629", 1], ["HD2504-00213", 1]],
     "Store_Code sai (ST5)": [["HD2504-00645", 2], ["HD2504-00684", 1]],
-    "Product_Code thiếu số 0": [["HD2504-00601", 1], ["HD2504-00383", 2], ["HD2504-00413", 4]],
     "Quantity âm": [["HD2504-00200", 1], ["HD2504-00632", 2]],
 }
 
@@ -47,19 +46,17 @@ SEED_FIELD = {
     "Quantity dạng text": "Quantity",
     "Order_Date dạng text dd/mm/yyyy": "Order_Date",
     "Store_Code sai (ST5)": "Store_Code",
-    "Product_Code thiếu số 0": "Product_Code",
     "Quantity âm": "Quantity",
 }
 
 VIEC_TEN = {
     1: "Làm sạch cấu trúc sheet",
     2: "Sửa kiểu dữ liệu (Quantity, Order_Date)",
-    3: "Excel Table tblSales_T4, sheet Sales",
+    3: "Excel Table tblSales_T4",
     4: "Cột Revenue",
     5: "Kiem_tra!C5 và Pct_Share",
     6: "Data Validation",
-    7: "Circle Invalid Data (sửa lỗi, không còn ô sai)",
-    8: "Insight",
+    7: "Tìm và sửa ô sai có sẵn (không còn ô sai)",
 }
 
 CANON = {"orderid": "Order_ID", "lineno": "Line_No", "orderdate": "Order_Date", "storecode": "Store_Code",
@@ -466,8 +463,7 @@ def grade(path, ans_path, ans=None):
             else:
                 bad_orig = (isinstance(sv, str) and f in ("Quantity", "Order_Date")) or \
                            (name == "Quantity âm" and is_num(sv) and sv < 0) or \
-                           (name == "Store_Code sai (ST5)" and sv == "ST5") or \
-                           (name == "Product_Code thiếu số 0" and isinstance(sv, str) and len(sv) == 3)
+                           (name == "Store_Code sai (ST5)" and sv == "ST5")
                 if bad_orig:
                     st["con_loi_nguyen"] += 1
                 else:
@@ -576,7 +572,7 @@ def grade(path, ans_path, ans=None):
         ev3.append(f"Table '{tn}' phạm vi {bk.table['ref']} trên sheet '{bk.ws_name}'"
                    + (" (bật Total Row)" if bk.table["totals_row"] else ""))
         extra = []
-        for label, act, exp in (("bảng", tn, "tblSales_T4"), ("sheet", bk.ws_name, "Sales")):
+        for label, act, exp in (("bảng", tn, "tblSales_T4"),):  # đề từ 12/2026 không còn yêu cầu đổi tên sheet
             stt = name_state(act, exp)
             if stt == "sai":
                 extra.append(f"tên {label} '{act}' (đề: {exp})")
@@ -721,7 +717,7 @@ def grade(path, ans_path, ans=None):
     dvs = read_dv(path, bk.ws_name)
     ev6 = []
     dv_res = {}
-    want = {"Store_Code": ("list", "Store"), "Product_Code": ("list", "Product"), "Quantity": ("whole", None)}
+    want = {"Store_Code": ("list", "Store"), "Quantity": ("whole", None)}  # đề từ 12/2026 bỏ Validation Product_Code
     data_rows_set = {r["row"] for r in rows if r["kind"] == "data"}
     for col, (typ, src) in want.items():
         ci = bk.cols.get(col)
@@ -778,18 +774,18 @@ def grade(path, ans_path, ans=None):
                    + (" | VẤN ĐỀ: " + "; ".join(item["van_de"]) if item["van_de"] else ""))
     n_have = sum(1 for v in dv_res.values() if v["co"])
     n_clean = sum(1 for v in dv_res.values() if v["co"] and not v["van_de"])
-    v6 = "Đạt" if n_clean == 3 else ("Chưa đạt" if n_have == 0 else "Một phần")
+    v6 = "Đạt" if n_clean == len(want) else ("Chưa đạt" if n_have == 0 else "Một phần")
     res["data_validation"] = dv_res
     res["so_dv_trong_sheet"] = len(dvs)
 
-    # ---- Việc 7: Circle Invalid Data ----
+    # ---- Việc 7: tìm và sửa ô sai có sẵn (nút lọc, COUNTIF) ----
     con_sai = st_bad + pr_bad + q_le0  # Quantity text đã tính ở việc 2 (một lỗi gốc chỉ tính một lần)
     ev7 = [f"Còn {st_bad} Store_Code ngoài danh mục, {pr_bad} Product_Code ngoài danh mục, "
-           f"{q_le0} Quantity ≤ 0" + (f"; còn {q_text} ô Quantity dạng text vẫn bị khoanh (đã tính ở việc 2)" if q_text else "")]
+           f"{q_le0} Quantity ≤ 0" + (f"; còn {q_text} ô Quantity dạng text vẫn vi phạm Validation (đã tính ở việc 2)" if q_text else "")]
     sa = {k: v for k, v in seeded.items() if k in ("Store_Code sai (ST5)", "Product_Code thiếu số 0", "Quantity âm")}
     tong7 = sum(v["tong"] for v in sa.values())
     ok7 = sum(v["da_sua_dung"] for v in sa.values())
-    ev7.append(f"Đối chiếu 7 ô cài sẵn: {ok7}/{tong7} đã sửa đúng giá trị; "
+    ev7.append(f"Đối chiếu {tong7} ô cài sẵn: {ok7}/{tong7} đã sửa đúng giá trị; "
                + "; ".join(f"{k}: xóa dòng {v['xoa_dong']}, còn nguyên {v['con_loi_nguyen']}, sửa sai {v['sua_sai']}"
                            for k, v in sa.items() if v["xoa_dong"] or v["con_loi_nguyen"] or v["sua_sai"]) or "")
     if con_sai == 0 and ok7 == tong7:
@@ -797,7 +793,7 @@ def grade(path, ans_path, ans=None):
     elif ok7 == tong7:
         v7 = "Một phần"  # đúng giá trị nhưng còn ô sai khác
     elif con_sai == 0:
-        v7 = "Một phần"  # hết ô bị khoanh nhưng giá trị không giống đáp án (xóa dòng / đổi sai)
+        v7 = "Một phần"  # hết ô sai nhưng giá trị không giống đáp án (xóa dòng / đổi sai)
     else:
         v7 = "Chưa đạt" if ok7 == 0 else "Một phần"
     if sai_bo:
@@ -832,8 +828,8 @@ def grade(path, ans_path, ans=None):
         if name_state(ins_sheet, "Insight") == "sai":
             ev8.append(f"Tên sheet '{ins_sheet}' khác đề (Insight)")
 
-    viec = [(1, v1, ev1), (2, v2, ev2), (3, v3, ev3), (4, v4, ev4), (5, v5r, ev5), (6, v6, ev6), (7, v7, ev7),
-            (8, v8, ev8)]
+    viec = [(1, v1, ev1), (2, v2, ev2), (3, v3, ev3), (4, v4, ev4), (5, v5r, ev5), (6, v6, ev6), (7, v7, ev7)]
+    # đề từ 12/2026 bỏ việc 8 (insight); câu học viên tự viết vẫn ghi ở res["insight"], cộng điểm qua --insight-file
     if sai_bo:
         ghi = ("Bài làm trên bộ dữ liệu khác với đề (không khớp khóa Order_ID + Line_No nào với đáp án); "
                "các kết quả dưới đây chấm trên dữ liệu học viên dùng")
@@ -894,8 +890,6 @@ def check_seed(de_path, ans_path):
             found["Order_Date dạng text dd/mm/yyyy"].append([key[0], key[1]])
         if g("Store_Code") != a["Store_Code"]:
             found["Store_Code sai (ST5)"].append([key[0], key[1]])
-        if g("Product_Code") != a["Product_Code"]:
-            found["Product_Code thiếu số 0"].append([key[0], key[1]])
     out = {"junk": junk, "sum_Quantity_cot_H_chua_sach": qsum, "khop_SEEDED": {}}
     for k in SEEDED:
         out["khop_SEEDED"][k] = {"tim_thay": len(found[k]), "dung_voi_SEEDED": sorted(map(tuple, found[k])) ==

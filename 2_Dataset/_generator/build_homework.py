@@ -1,8 +1,8 @@
 """Build B1 homework (bài tập về nhà bắt buộc): đề (file bẩn tháng 4/2025) + đáp án.
 
 Đọc MCI_Mart_Master.xlsx đã có, không cần thư mục build/. Số liệu tháng 4/2025 là dữ liệu thật của dataset.
-Đề khác bài trên lớp về hình thức lỗi (nhóm theo cửa hàng, dòng tiêu đề lặp lại, mã sản phẩm thiếu số 0)
-để học viên áp dụng lại kỹ năng B1 chứ không làm lại y hệt.
+Đề khác bài trên lớp về hình thức (nhóm theo cửa hàng thay vì theo miền) nhưng mọi thao tác đều đã dạy trên lớp
+(Course_Plan v4.0: bài tập về nhà chỉ dùng kiến thức đã dạy). Đã bỏ lỗi Product_Code, việc insight, đổi tên sheet (10/12/2026).
 """
 import os, random
 import pandas as pd
@@ -66,7 +66,7 @@ exp_qty = int(clean.Quantity.sum())
 idx = list(clean.index)
 bad_store = rnd.sample(list(clean.index[clean.Store_Code == "ST05"]), 2)          # "ST5"
 rest = [i for i in idx if i not in bad_store]
-bad_prod = rnd.sample(rest, 3); rest = [i for i in rest if i not in bad_prod]     # "P25" thay vì "P025"
+bad_prod = rnd.sample(rest, 3); rest = [i for i in rest if i not in bad_prod]     # không cài lỗi nữa; giữ lệnh rút để vị trí các lỗi khác không đổi (grade_b1.SEEDED)
 neg_qty = rnd.sample(rest, 2); rest = [i for i in rest if i not in neg_qty]
 txt_qty = rnd.sample(rest, 10); rest = [i for i in rest if i not in txt_qty]
 txt_date = rnd.sample(rest, 12)
@@ -107,7 +107,6 @@ for sc in store_list:
             log["blank_row"] = r; r += 1
         oid, ln, od, s, cid, pc, pn, qty, up = row.tolist()
         if i in bad_store: s = "ST5"
-        if i in bad_prod: pc = "P" + str(int(pc[1:]))
         if i in neg_qty: qty = -int(qty)
         vals = [oid, int(ln), od.to_pydatetime(), s, cid, pc, pn, int(qty), int(up)]
         if i in txt_qty: vals[7] = str(int(qty))
@@ -130,45 +129,39 @@ ws.freeze_panes = "A5"
 set_widths(ws, [15, 7, 12, 10, 11, 11, 40, 9, 11])
 
 # Tổng cột Quantity nếu SUM nguyên cột khi chưa làm sạch (dùng cho insight mẫu)
-dirty_sum = sum(int(q) for i, q in clean.Quantity.items() if i not in txt_qty and i not in neg_qty) \
-            - sum(int(clean.Quantity[i]) for i in neg_qty) + exp_qty * 2
-
 s = wb.create_sheet("Store"); write_df(s, stores[["Store_Code", "Store_Name", "City", "Region"]]); set_widths(s, [11, 24, 13, 9])
 p = wb.create_sheet("Product"); write_df(p, products[["Product_Code", "Product_Name", "Category", "Unit_Price"]], formats={"Unit_Price": NUM_FMT}); set_widths(p, [13, 40, 18, 12])
 
 tasks = [
     ("1", "Làm sạch cấu trúc sheet BaoCao_T4_2025",
-     "Xóa tiêu đề báo cáo, các dòng \"Cửa hàng …\", \"Cộng …\", \"TỔNG CỘNG\", dòng tiêu đề bị lặp lại và dòng trống. Kết quả: 1 dòng tiêu đề ở dòng 1, ngay bên dưới là dữ liệu."),
-    ("2", "Sửa kiểu dữ liệu", "Chuyển các ô Quantity và Order_Date đang ở dạng text thành số và ngày."),
-    ("3", "Tạo Excel Table", "Ctrl + T, đặt tên bảng tblSales_T4. Đổi tên sheet thành Sales."),
+     "Xóa tiêu đề báo cáo, các dòng \"Cửa hàng …\", \"Cộng …\", \"TỔNG CỘNG\", dòng tiêu đề bị lặp lại và dòng trống. Gợi ý (như BN6): xóa dòng tiêu đề báo cáo và dòng trống trước (Ctrl + ↓ dừng ở dòng trống), để nút lọc phủ hết dữ liệu; rồi Ctrl + Shift + L bật nút lọc, cột Order_ID → Text Filters → Contains \"Cửa hàng\" → chọn các dòng đang hiện → chuột phải → Delete Row → Clear Filter; làm lại với \"Cộng\", \"Order_ID\". Kết quả: 1 dòng tiêu đề ở dòng 1, ngay bên dưới là dữ liệu."),
+    ("2", "Sửa kiểu dữ liệu", "Chuyển các ô Quantity và Order_Date đang ở dạng text thành số và ngày (như BN6): Quantity dùng Error Checking → Convert to Number; Order_Date dùng Text to Columns, định dạng DMY."),
+    ("3", "Tạo Excel Table", "Ctrl + T, đặt tên bảng tblSales_T4 (Table Design → Table Name)."),
     ("4", "Cột Revenue", "Thêm cột Revenue = [@Quantity]*[@Unit_Price]."),
     ("5", "Tổng doanh thu và % đóng góp",
      "Tạo sheet Kiem_tra, ô C5 = tổng doanh thu. Thêm cột Pct_Share = Revenue ÷ ô tổng, dùng tham chiếu $ để kéo/tự điền không bị lệch."),
     ("6", "Data Validation",
-     "Store_Code: List lấy từ sheet Store. Product_Code: List lấy từ sheet Product. Quantity: Whole number > 0. Viết thông báo lỗi tiếng Việt."),
-    ("7", "Circle Invalid Data",
-     "Khoanh các ô sai sẵn có, đối chiếu sheet Store / Product để sửa về giá trị đúng. Làm lại đến khi không còn ô nào bị khoanh."),
-    ("8", "Viết insight", "Tạo sheet Insight, viết 1 câu có đủ: con số, nguyên nhân, hàm ý (theo mẫu slide 40)."),
+     "Store_Code: List lấy từ sheet Store. Quantity: Whole number > 0. Viết thông báo lỗi tiếng Việt ở tab Error Alert."),
+    ("7", "Tìm và sửa ô sai có sẵn",
+     "Data Validation không báo ô đã sai từ trước. Dùng nút lọc ở cột Store_Code tìm mã không có trong sheet Store, sửa thành mã của khối cửa hàng chứa dòng đó; nút lọc cột Quantity (Number Filters → Less Than Or Equal To 0) tìm số âm, sửa thành số dương. Đếm lại bằng COUNTIF cho tới khi bằng 0."),
 ]
 
 V_ = lambda x: f"{x:,}".replace(",", ".")
 EXPECT = [
     (f"Dòng 1 là dòng tiêu đề (Order_ID … Unit_Price), dữ liệu liền ngay bên dưới. Không còn dòng tiêu đề báo cáo, dòng tên cửa hàng, dòng cộng, dòng tổng, tiêu đề lặp hay dòng trống. Còn {V_(n)} dòng dữ liệu.",
      f"Chọn ô Order_ID đầu tiên → Ctrl + Shift + ↓: Count trên Status Bar = {V_(n)}."),
-    ("Mọi ô Quantity và Order_Date căn phải, không còn tam giác xanh ở góc ô; Order_Date hiện dạng dd/mm/yyyy.",
+    ("Mọi ô Quantity và Order_Date căn phải, không còn tam giác xanh ở góc ô.",
      "Mở bộ lọc cột Order_Date: có nhóm Năm, Tháng, Ngày (chỉ khi mọi ô là ngày thật)."),
-    ("Dữ liệu thành Excel Table tên tblSales_T4, có nút lọc ở mọi tiêu đề, hàng sọc xen kẽ. Sheet đổi tên thành Sales.",
-     f"Gõ tblSales_T4 vào Name Box: chọn đúng cả bảng ({V_(n)} dòng dữ liệu)."),
+    ("Dữ liệu thành Excel Table tên tblSales_T4, có nút lọc ở mọi tiêu đề, hàng sọc xen kẽ.",
+     f"Bấm một ô trong bảng → tab Table Design: Table Name = tblSales_T4. Chọn ô Order_ID đầu tiên → Ctrl + Shift + ↓: Count = {V_(n)}."),
     ("Cột Revenue là cột cuối của bảng, tự điền xuống mọi dòng với công thức dạng =[@Quantity]*[@Unit_Price].",
      "Ô Revenue đầu tiên bằng Quantity × Unit_Price của đúng dòng đó; gõ thêm một dòng cuối bảng thì Revenue tự có công thức (Ctrl + Z để hủy)."),
     (f"Sheet Kiem_tra có ô C5 là tổng doanh thu; cột Pct_Share nằm sau Revenue, công thức trỏ $C$5, định dạng %. Khi xong cả việc 7, C5 = {V_(exp_rev)} VNĐ.",
      "Tổng cột Pct_Share = 100%. Kéo hoặc tự điền công thức xuống mọi dòng, $C$5 không bị lệch."),
-    (f"Ba cột có Data Validation: Store_Code chọn trong 12 mã ST01–ST12, Product_Code chọn trong 40 mã P001–P040, Quantity chỉ nhận số nguyên lớn hơn 0. Gõ sai thì hiện thông báo tiếng Việt do bạn viết.",
+    (f"Hai cột có Data Validation: Store_Code chọn trong 12 mã ST01–ST12, Quantity chỉ nhận số nguyên lớn hơn 0. Gõ sai thì hiện thông báo tiếng Việt do bạn viết.",
      "Chọn một ô Store_Code: mũi tên hiện đúng 12 mục. Gõ thử ST99: có thông báo lỗi, bấm Cancel để hủy."),
-    (f"Lần Circle Invalid Data đầu tiên khoanh được ô ở cả ba cột Store_Code, Product_Code, Quantity. Sau khi sửa, không còn ô nào bị khoanh. Tổng Quantity = {V_(exp_qty)}, tổng doanh thu = {V_(exp_rev)} VNĐ.",
-     "Data → Data Validation → Circle Invalid Data: không có vòng đỏ nào. Kiem_tra!C5 khớp tổng doanh thu."),
-    (f"Sheet Insight có đúng 1 câu đủ ba thành phần: con số, nguyên nhân, hàm ý. Con số trong câu khớp dữ liệu của bạn (ví dụ {V_(n)} dòng, tổng Quantity {V_(exp_qty)}).",
-     "Đọc lại câu: có con số cụ thể không, có chữ chỉ nguyên nhân (do, vì) không, có chữ chỉ việc cần làm (nên, cần) không."),
+    (f"Nút lọc tìm được ô sai ở cột Store_Code và Quantity. Sau khi sửa, nút lọc Store_Code chỉ còn mã có trong sheet Store (ST01–ST12), không còn Quantity ≤ 0. Tổng Quantity = {V_(exp_qty)}, tổng doanh thu = {V_(exp_rev)} VNĐ.",
+     'COUNTIF(tblSales_T4[Quantity],"<=0") = 0. Kiem_tra!C5 khớp tổng doanh thu.'),
 ]
 tasks = [t + e for t, e in zip(tasks, EXPECT)]
 de["A1"] = "BÀI TẬP VỀ NHÀ BUỔI 1 (BẮT BUỘC) — LÀM SẠCH BÁO CÁO BÁN HÀNG THÁNG 4/2025"; de["A1"].font = TITLE
@@ -185,7 +178,7 @@ checks_hv = [
     f"Tổng doanh thu = {exp_rev:,} VNĐ".replace(",", "."),
     f"Tổng Quantity = {exp_qty:,}".replace(",", "."),
     "Tổng cột Pct_Share = 100%",
-    "Circle Invalid Data: không còn ô nào bị khoanh",
+    "Không còn ô sai: COUNTIF(tblSales_T4[Quantity],\"<=0\") = 0; nút lọc Store_Code không còn mã lạ",
 ]
 for i, t in enumerate(checks_hv, start=k + 1):
     de.cell(row=i, column=2, value="☐ " + t).font = BODY
@@ -213,15 +206,12 @@ set_widths(ws, [15, 7, 12, 10, 11, 11, 40, 9, 11, 13, 10])
 for dv in [
     DataValidation(type="list", formula1="=Store!$A$2:$A$13", showErrorMessage=True,
                    errorTitle="Mã cửa hàng không hợp lệ", error="Chỉ nhập mã có trong sheet Store (ST01–ST12)."),
-    DataValidation(type="list", formula1=f"=Product!$A$2:$A${len(products) + 1}", showErrorMessage=True,
-                   errorTitle="Mã sản phẩm không hợp lệ", error="Chỉ nhập mã có trong sheet Product (P001–P040)."),
     DataValidation(type="whole", operator="greaterThan", formula1="0", showErrorMessage=True,
                    errorTitle="Số lượng không hợp lệ", error="Quantity phải là số nguyên lớn hơn 0."),
 ]:
     ws.add_data_validation(dv)
 ws.data_validations.dataValidation[0].add(f"D2:D{n + 1}")
-ws.data_validations.dataValidation[1].add(f"F2:F{n + 1}")
-ws.data_validations.dataValidation[2].add(f"H2:H{n + 1}")
+ws.data_validations.dataValidation[1].add(f"H2:H{n + 1}")
 
 s = wb.create_sheet("Store"); write_df(s, stores[["Store_Code", "Store_Name", "City", "Region"]]); set_widths(s, [11, 24, 13, 9])
 p = wb.create_sheet("Product"); write_df(p, products[["Product_Code", "Product_Name", "Category", "Unit_Price"]], formats={"Unit_Price": NUM_FMT}); set_widths(p, [13, 40, 18, 12])
@@ -253,15 +243,14 @@ e["A1"] = "ĐÁP ÁN — CÁC LỖI CÀI SẴN TRONG ĐỀ VÀ CÁCH SỬA"; e["
 rows = [
     ("#", "Loại lỗi", "Số lượng", "Vị trí / nhận biết", "Cách sửa"),
     (1, "Tiêu đề báo cáo (dòng 1–2) và dòng trống (dòng 3)", "3 dòng", "Trên cùng sheet", "Xóa dòng 1–3"),
-    (2, "Dòng nhóm \"Cửa hàng STxx — …\" (ô gộp A:I)", f"{len(store_list)} dòng", "Đầu mỗi khối cửa hàng, nền vàng", "Filter cột A chứa \"Cửa hàng\" → xóa"),
-    (3, "Dòng cộng \"Cộng STxx\" và \"TỔNG CỘNG\"", f"{len(store_list)} + 1 dòng", f"Cuối mỗi khối, nền xám; TỔNG CỘNG ở dòng {grand_row}", "Filter cột A chứa \"Cộng\" → xóa"),
+    (2, "Dòng nhóm \"Cửa hàng STxx — …\" (ô gộp A:I)", f"{len(store_list)} dòng", "Đầu mỗi khối cửa hàng, nền vàng", "Nút lọc cột Order_ID → Text Filters → Contains \"Cửa hàng\" → Delete Row các dòng đang hiện"),
+    (3, "Dòng cộng \"Cộng STxx\" và \"TỔNG CỘNG\"", f"{len(store_list)} + 1 dòng", f"Cuối mỗi khối, nền xám; TỔNG CỘNG ở dòng {grand_row}", "Nút lọc cột Order_ID → Text Filters → Contains \"Cộng\" → Delete Row các dòng đang hiện"),
     (4, "Dòng tiêu đề lặp lại giữa dữ liệu", "1 dòng", f"Dòng {log['repeat_hdr_row']} (sau khối {repeat_hdr_after})", "Xóa dòng"),
     (5, "Dòng trống giữa dữ liệu", "1 dòng", f"Dòng {log['blank_row']} (giữa khối {blank_store})", "Xóa dòng; kiểm tra bằng Ctrl + ↓"),
     (6, "Quantity lưu dạng text", f"{len(txt_qty)} ô", "Tam giác xanh, căn trái", "Error Checking → Convert to Number"),
     (7, "Order_Date lưu dạng text dd/mm/yyyy", f"{len(txt_date)} ô", "Căn trái", "DATEVALUE hoặc Text to Columns (DMY)"),
-    (8, "Store_Code sai \"ST5\"", f"{len(bad_store)} ô", "Circle Invalid Data (List từ Store)", "Sửa thành ST05 (nằm trong khối ST05)"),
-    (9, "Product_Code thiếu số 0 (\"P25\" thay vì \"P025\")", f"{len(bad_prod)} ô", "Circle Invalid Data (List từ Product)", "Đối chiếu Product_Name với sheet Product, sửa về mã 3 chữ số"),
-    (10, "Quantity âm", f"{len(neg_qty)} ô", "Circle Invalid Data (Whole > 0)", "Lỗi dấu khi nhập — đổi thành số dương"),
+    (8, "Store_Code sai \"ST5\"", f"{len(bad_store)} ô", "Nút lọc cột Store_Code: mã không có trong sheet Store", "Sửa thành ST05 (nằm trong khối ST05)"),
+    (9, "Quantity âm", f"{len(neg_qty)} ô", "Nút lọc cột Quantity: Number Filters ≤ 0; COUNTIF(…,\"<=0\")", "Lỗi dấu khi nhập — đổi thành số dương"),
 ]
 for i, rr in enumerate(rows, start=3):
     for j, v in enumerate(rr, start=1):
@@ -271,14 +260,5 @@ for i, rr in enumerate(rows, start=3):
 set_widths(e, [4, 44, 14, 40, 54])
 e.cell(row=len(rows) + 4, column=1, value=f"Sau khi sửa: {n:,} dòng dữ liệu; tổng doanh thu {exp_rev:,} VNĐ; tổng Quantity {exp_qty:,}.".replace(",", ".")).font = BOLD
 
-ins = wb.create_sheet("Insight_mau")
-ins["A1"] = "INSIGHT MẪU (tham khảo khi chấm; học viên viết theo cách của mình)"; ins["A1"].font = TITLE
-vn = lambda x: f"{x:,}".replace(",", ".")                      # chỉ đổi dấu nghìn của con số, không đụng dấu câu
-ins["A3"] = (f"\"Báo cáo tháng 4/2025 có {vn(n)} dòng giao dịch và tôi tìm thấy 10 loại lỗi. Lỗi nguy hiểm nhất là {len(store_list) + 1} dòng cộng "
-             f"(\"Cộng STxx\" và \"TỔNG CỘNG\") nằm lẫn trong dữ liệu, nên nếu không sửa thì SUM cột Quantity ra {vn(dirty_sum)} thay vì {vn(exp_qty)}, "
-             f"gần gấp ba, và mọi báo cáo theo cửa hàng đều sai theo.\"")
-ins["A3"].font = BODY; ins["A3"].alignment = Alignment(wrap_text=True, vertical="top")
-ins["A5"] = "Chấm: đủ 3 thành phần (con số · nguyên nhân · hàm ý) và con số khớp dữ liệu."; ins["A5"].font = NOTE
-set_widths(ins, [120])
 wb.save(f"{HW}/B1_BTVN_MCI_Mart_T4_2025_Answer.xlsx")
-print("ok", n, exp_rev, exp_qty, "dirty SUM Quantity:", dirty_sum, log)
+print("ok", n, exp_rev, exp_qty, log)

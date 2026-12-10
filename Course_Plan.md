@@ -1,10 +1,10 @@
-# Excel for Business Intelligence Analyst — Plan tổng thể 7 buổi (v3.3)
+# Excel for Business Intelligence Analyst — Plan tổng thể 7 buổi (v4.0)
 
 > MCI – Magic Code Institute.
 > - **7 buổi × 150 phút.**
 > - Tài liệu nguồn: `4_Reference/` (số trang là trang của file PDF).
 > - Phong cách slide: mỗi công cụ hoặc hàm đi kèm một ảnh minh họa. Deck `Slide_S1_GioiThieuExcel.pptx` gốc **đã bị xóa** (2026-09-23); các thông số style của nó được giữ lại ở mục "Style spec" cuối file.
-> - v2 áp dụng khuyến nghị từ `3_Design_Reviews/Review_01_Knowledge_Architecture.md` (R1) và `Review_02_BI_Practice.md` (R2). v2.1 áp dụng thêm `Review_04_Coverage_Audit.md` (R4), audit theo chuẩn Microsoft MO-211 và PL-300. v3 đưa toàn bộ chi tiết giảng dạy vào file này, nên có thể dùng độc lập mà không cần mở các file review (mỗi buổi có mục "Hướng dẫn giảng dạy", cùng các Phụ lục A–E). v3.1 đưa vào các phần tốt của bản nháp `Curriculum_Guide.html`: thang 5 tầng câu hỏi, câu chuyện dữ liệu theo buổi (Phụ lục F), dự báo nhập môn ở B6. Xem Changelog ở cuối file.
+> - v2 áp dụng khuyến nghị từ `3_Design_Reviews/Review_01_Knowledge_Architecture.md` (R1) và `Review_02_BI_Practice.md` (R2). v2.1 áp dụng thêm `Review_04_Coverage_Audit.md` (R4), audit theo chuẩn Microsoft MO-211 và PL-300. v3 đưa toàn bộ chi tiết giảng dạy vào file này, nên có thể dùng độc lập mà không cần mở các file review (mỗi buổi có mục "Hướng dẫn giảng dạy", cùng các Phụ lục A–E). v3.1 đưa vào các phần tốt của bản nháp `Curriculum_Guide.html`: thang 5 tầng câu hỏi, câu chuyện dữ liệu theo buổi (Phụ lục F), dự báo nhập môn ở B6. v4.0 (10/12/2026) giảm phần "business" trên lớp (thang 5 tầng thành ghi chú giảng viên, bỏ câu insight cuối buổi; KPI Definition Card ở B2 sẽ rút khi soạn lại B2), thêm bài nhanh sau mỗi mục công cụ (Nguyên tắc 12), bỏ Circle Invalid Data; áp dụng trước cho B1. Xem Changelog ở cuối file.
 
 ## Yêu cầu đầu vào *(R2 §1)*
 
@@ -33,7 +33,7 @@
 
 ## Nguyên tắc xuyên suốt
 
-1. **BI trước, Excel sau.** Mỗi buổi **mở bằng một câu hỏi kinh doanh** trên case và **đóng bằng một câu insight** do học viên tự viết (con số, nguyên nhân khả dĩ, hàm ý). *(R1 §4.9)*
+1. **BI trước, Excel sau.** Mỗi buổi **mở bằng một câu hỏi kinh doanh** trên case, rồi cả buổi dùng Excel để trả lời; cuối buổi quay lại câu hỏi đó bằng một câu hỏi nói miệng có con số đi kèm. Câu insight (con số, nguyên nhân khả dĩ, hàm ý) **không viết trên lớp**: học viên luyện ở bài tập về nhà (phần cộng điểm, không bắt buộc) và ở capstone B7 (C6). *(R1 §4.9; sửa ở v4.0)* Bảng thời lượng B2–B6 còn dòng "Quiz + insight + preview": sửa khi soạn lại từng buổi.
 2. **Mỗi công cụ có một ảnh minh họa.** Mẫu slide: tên công cụ (đỏ) → mục đích một dòng → ảnh → TIP / PRO TIP.
 3. **Ba tầng trong mỗi buổi:**
    - **Lõi:** giảng tại lớp, bắt buộc.
@@ -53,7 +53,7 @@
    - D3 Tự động hóa, tái sử dụng
    - D4 Truyền đạt insight
    Bảng mức độ chi tiết: **Phụ lục B**.
-9. **Thang 5 tầng câu hỏi.** Quy trình BI 5 bước trả lời "làm theo thứ tự nào"; thang này trả lời "câu hỏi sâu đến đâu". Câu hỏi mở mỗi buổi được gắn tầng, để học viên thấy mình đang leo thang:
+9. **Thang 5 tầng câu hỏi (ghi chú cho giảng viên, không dạy trên lớp; hạ cấp ở v4.0).** Quy trình BI 5 bước trả lời "làm theo thứ tự nào"; thang này trả lời "câu hỏi sâu đến đâu". Giảng viên dùng thang để chọn câu hỏi mở buổi sâu dần qua các buổi. Nhãn tầng ghi cạnh câu hỏi mở ở từng buổi trong file này chỉ để định hướng: không đưa lên slide, infographic, handout, không giảng thành một nội dung riêng.
 
    | Tầng | Câu hỏi | Loại phân tích | Buổi |
    |---|---|---|---|
@@ -63,8 +63,8 @@
    | 4 | Vậy thì sao, nên làm gì? | Prescriptive | B6 |
    | 5 | Sắp tới sẽ thế nào? | Predictive | B6 (nhập môn) |
 
-   B4 không có tầng riêng: đó là nền móng giúp các tầng sau đáng tin. B7 đi đủ 5 tầng trên bộ dữ liệu mới.
-10. **Câu chuyện cài sẵn trong dữ liệu.** Dataset MCI Mart có 6 "câu chuyện" (xem `2_Dataset/README.md`). Mỗi buổi mở khóa một phần, và câu insight đóng buổi nên chạm vào câu chuyện đó. Bảng phân bổ: **Phụ lục F**.
+   B4 không có tầng riêng: đó là nền móng giúp các tầng sau đáng tin. B7 đi đủ 5 tầng trên bộ dữ liệu mới. Phần ôn tập B7 hiện còn "xếp 6 câu chuyện MCI Mart vào thang 5 tầng" và slide, infographic B2–B6 còn nhãn tầng: rà lại khi soạn lại từng buổi.
+10. **Câu chuyện cài sẵn trong dữ liệu.** Dataset MCI Mart có 6 "câu chuyện" (xem `2_Dataset/README.md`). Mỗi buổi mở khóa một phần qua câu hỏi mở buổi và bài thực hành; học viên gọi tên câu chuyện trong câu insight của bài tập về nhà (cộng điểm) và ở capstone. Bảng phân bổ: **Phụ lục F**.
 11. **Bài tập về nhà là bước tập dượt cho capstone.** Mỗi bài về nhà là một phần việc của dự án B7, đặt trong một tình huống công việc (một bộ dữ liệu mới, hoặc một báo cáo có vấn đề), có lỗi cài sẵn chỉ lộ ra khi đối soát (D2), và gắn với một hoặc vài tiêu chí của rubric B7. Cách chấm giữ như hiện nay (sheet `Kiem_tra` của file `_Answer`, agent `homework-grader`). Đến cuối B6, học viên đã tự làm đủ chuỗi Brief → Power Query → Data Model → KPI measure → Dashboard → Insight một lần, từng phần, trước khi nhận brief capstone.
 
    | Bài về nhà | Phần việc của capstone | Tiêu chí rubric B7 |
@@ -76,7 +76,11 @@
    | B5 | Kiểm toán và sửa một báo cáo cũ: mô hình ngôi sao, measure, KPI dictionary, câu hỏi đo lường được | C3, C4 (tập trước C1) |
    | B6 | Brief, dashboard, insight | C1, C5, C6 |
 
-   Bài nào cũng kết thúc bằng một câu insight (C6).
+   Bài nào cũng có một câu insight ở cuối, không bắt buộc, tính điểm cộng (tập dượt C6).
+12. **Bài nhanh xuyên suốt buổi** *(v4.0)*. Sau mỗi mục công cụ có một bài nhanh 5–10 phút: học viên tự làm trên máy, tự đối chiếu bằng ô tự kiểm (✔/✘), không dồn hết vào khối thực hành cuối buổi. Mỗi bài có một slide THỰC HÀNH đặt ngay sau mục công cụ của nó.
+   - File: `Practice/B<n>_Bai_Nhanh.xlsx` (bản học viên: sheet `Huong_dan` 5 cột đứng đầu, mỗi bài một sheet `BN<số>_<chủ_đề>`, ô làm bài nền xanh nhạt `E2EFDA`, ô tự kiểm nền vàng) và `Practice/B<n>_Bai_Nhanh_Answer.xlsx` (đáp án, chỉ giảng viên). Bài làm thẳng trên file case (ví dụ BN6–BN8 của B1 làm trên file Dirty) ghi rõ trong `Huong_dan`.
+   - Dựng bằng script trong `2_Dataset/_generator/`, số tự kiểm tính từ dataset, không gõ tay. Không gộp vào file Dirty/Answer (file Answer là file khởi đầu buổi sau).
+   - Đã áp dụng: B1 (`build_b1_bai_nhanh.py`). B2–B6 làm khi soạn lại từng buổi (bản phác: `3_Design_Reviews/Phac_Bai_Nhanh_B1_B2_2026-12-10.md`).
 
 ### Ba chuỗi xương sống *(bản chi tiết có tiên quyết cứng/mềm: Phụ lục A)*
 
@@ -122,25 +126,27 @@ Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giớ
 - Thao tác nhanh bằng phím tắt; viết công thức đúng cú pháp; dùng đúng 4 kiểu tham chiếu.
 - Đọc và sửa 6 lỗi phổ biến; dùng Auditing Tools để "debug" báo cáo.
 - **Nhận biết dữ liệu tidy** và chuyển vùng dữ liệu thành **Excel Table**. *(R1 §4.2)*
-- Kiểm soát chất lượng nhập liệu bằng Data Validation.
+- Lập hồ sơ chất lượng cột bằng ROWS, COUNTA, COUNT, COUNTBLANK (đếm số và ngày đang lưu dạng chữ).
+- Kiểm soát chất lượng nhập liệu bằng Data Validation; tìm lỗi có sẵn bằng nút lọc và kiểm lại bằng COUNTIF.
 
 | Phút | Nội dung | Nguồn |
 |---|---|---|
-| 10 | Giới thiệu khóa học: **Quy trình BI 5 bước** (Hỏi → Thu thập → Làm sạch → Phân tích → Trình bày), giới thiệu case, bản đồ Brick | *mới* |
+| 5 | Giới thiệu: câu hỏi mở buổi, **Quy trình BI 5 bước** và 7 viên gạch, case MCI Mart, hai file của buổi (file Dirty, file bài nhanh) | *mới* |
 | 10 | Phiên bản Excel. So sánh 2016 / 365 / Online; **nêu rõ Mac và Online không đủ cho khóa này.** Xác nhận kiểm tra máy (học viên đã tự làm trước buổi) | PQ PDF p5 |
-| 15 | Giao diện rút gọn: Workbook/Sheet/Cell, Name Box, Formula Bar. **Tour 8 tab Ribbon chuyển thành handout** | Ảnh chụp giao diện Excel 365 |
-| 15 | Phím tắt: Ctrl, Fn, Alt Key Tips, Quick Access Toolbar | Formulas PDF p11–14; Pro Tips (Productivity) |
+| 10 | Giao diện rút gọn: Workbook/Sheet/Cell, Name Box, Formula Bar, Status Bar. **Tour 8 tab Ribbon chuyển thành handout** | Ảnh chụp giao diện Excel 365 |
+| 15 | Phím tắt: Ctrl, Fn, Alt Key Tips, Quick Access Toolbar (10) + **BN1** đi nhanh trong 6.187 dòng (5) | Formulas PDF p11–14; Pro Tips (Productivity) |
 | 10 | *Nghỉ* | |
-| 15 | Formula syntax; Relative/Absolute/Mixed reference (F4) | Formulas PDF p5–6 |
-| 10 | Common Errors; Auditing (Trace, Show Formulas, Evaluate, Error Checking, **Watch Window**) | Formulas PDF p7–10 *(R4: MO-31)* |
-| 10 | **Tidy data (Good vs Bad structure) + Excel Table (Ctrl+T), structured reference** | Pivot PDF p5 *(chuyển từ B3)* |
-| 10 | Data Validation | Formulas PDF p15 |
-| 35 | **Thực hành:** làm sạch cấu trúc file case → Excel Table; thêm cột Revenue và % đóng góp (dùng `$`); Data Validation + Circle Invalid Data; Watch Window | |
-| 10 | Quiz + insight cuối buổi + preview B2 | |
+| 26 | Formula syntax + **BN2** (% đạt target); Relative/Absolute/Mixed reference (F4) + **BN3** (dự phóng 3 miền × 6 tháng, một công thức) | Formulas PDF p5–6 |
+| 16 | Common Errors; Auditing (Trace, Show Formulas, Evaluate, Error Checking, **Watch Window**) + **BN4** (sửa bảng dự toán hỏng, có một lỗi quên `$` không báo) | Formulas PDF p7–10 *(R4: MO-31)* |
+| 29 | **BN5** hồ sơ cột (ROWS, COUNTA, COUNT, COUNTBLANK) → **Tidy data (Good vs Bad structure) + Excel Table (Ctrl+T), structured reference** → **BN6** làm phẳng file case thành `tblSales` → **BN7** Revenue, Pct_Share (`$`), Watch Window | Pivot PDF p5 *(chuyển từ B3)* |
+| 14 | Data Validation (List, Whole > 0, Error Alert); lỗi có sẵn tìm bằng nút lọc, đếm lại bằng COUNTIF → **BN8** | Formulas PDF p15 |
+| 3 | Chữa bài nhanh: checklist brick output, lý lịch `tblSales`, file khởi đầu B2 | |
+| 6 | Quiz + tổng kết (câu hỏi nói miệng "File này giờ dùng được chưa, vì sao?") + preview B2 | |
+| 6 | *Dự phòng* | |
 
 - **Handout:** 8 tab Ribbon, Mac shortcuts, Bonus (GETPIVOTDATA, QAT), Top 10 hàm, **Flash Fill, Fill Series nâng cao, tham chiếu sang workbook khác** *(R4: MO-09, MO-10, MO-02)*.
 - **Brick output:** File case dạng Excel Table, tidy, có Data Validation, không có lỗi công thức.
-- **Bài tập về nhà (bắt buộc), nộp trước B2, tập dượt C2 của capstone (Nguyên tắc 11):** làm sạch báo cáo tháng 4/2025 xuất theo cửa hàng (`Homework/B1_BTVN_MCI_Mart_T4_2025.xlsx`), lặp lại đủ quy trình B1: tidy → Table → Revenue, Pct_Share (`$`) → Validation + Circle Invalid Data → 1 câu insight. Đáp án và sheet Kiem_tra để chấm ở file `_Answer`.
+- **Bài tập về nhà (bắt buộc), nộp trước B2, tập dượt C2 của capstone (Nguyên tắc 11):** làm sạch báo cáo tháng 4/2025 xuất theo cửa hàng (`Homework/B1_BTVN_MCI_Mart_T4_2025.xlsx`), lặp lại đủ quy trình B1: tidy → Table → Revenue, Pct_Share (`$`) → tìm và sửa ô sai có sẵn bằng nút lọc, kiểm lại bằng COUNTIF → Validation. Mọi việc trong đề chỉ dùng thao tác đã dạy trên lớp (bỏ lỗi Product_Code và việc insight từ 10/12/2026). Đáp án và sheet Kiem_tra để chấm ở file `_Answer`.
 
 ### Hướng dẫn giảng dạy B1
 
@@ -152,6 +158,8 @@ Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giớ
 **Cách dạy:**
 - Mở bằng một file "bad structure" thật: ô gộp, tiêu đề 2 dòng, dòng tổng nằm giữa dữ liệu. Hỏi: "Nếu phải tính doanh thu theo vùng, file này gây khó ở đâu?" → rút ra nguyên tắc tidy → chuyển thành Table.
 - Với tham chiếu: cho kéo công thức sai trước, để học viên thấy kết quả lệch, rồi mới dạy F4.
+- Sau mỗi mục công cụ cho làm bài nhanh (BN1–BN5 trong `Practice/B1_Bai_Nhanh.xlsx`, BN6–BN8 trên file Dirty). Giảng viên và trợ giảng đi vòng; học viên tự đối chiếu ô tự kiểm; chỉ chữa trước lớp lỗi nhiều bạn cùng gặp.
+- Không dạy thang 5 tầng, không cho viết insight trên lớp; cuối buổi hỏi miệng "File này giờ dùng được chưa, vì sao?" và chờ câu trả lời có con số.
 
 **Lỗi thường gặp → cách xử lý:**
 
@@ -160,15 +168,17 @@ Mỗi buổi để lộ **giới hạn** của công cụ vừa học, và giớ
 | Quên `$` khi kéo công thức | Kết quả lệch dần theo dòng | F4; Trace Precedents để thấy vùng bị trôi |
 | Số lưu dạng text | Căn trái, SUM = 0, có tam giác xanh | Error Checking → Convert to Number; VALUE |
 | Ô gộp, ô trống giữa bảng, dòng tổng trong dữ liệu | Sort/Filter lỗi, tổng bị nhân đôi | Unmerge, xóa dòng tổng, chuyển sang Table |
+| Ô sai có sẵn (mã cửa hàng lạ, số lượng âm) | Đặt Validation xong vẫn không báo, vì Validation chỉ chặn nhập mới | Nút lọc của cột tìm từng dòng, sửa; đếm lại bằng COUNTIF cho tới khi bằng 0 |
 
 **Kiểm tra cuối buổi:**
 - File case đã là Table, không có ô gộp hay dòng tổng, có Data Validation.
 - **D2 mong đợi:** Developing (phát hiện lỗi dữ liệu khi được nhắc).
 
-**Điều chỉnh cho lớp đã biết Excel sơ bộ:** rút Giao diện + Phím tắt từ 30 xuống 15 phút; dồn 15 phút vào Auditing (Evaluate Formula, Watch Window) và tidy data.
+**Điều chỉnh cho lớp đã biết Excel sơ bộ:** rút Giao diện + Phím tắt từ 20 xuống 11 phút (giữ nguyên BN1); dồn 9 phút vào Auditing + BN4 (Evaluate Formula, Watch Window) và tidy data.
 
 **Chuẩn bị:**
 - File case bản "bẩn".
+- File bài nhanh `Practice/B1_Bai_Nhanh.xlsx` (phát học viên) và `Practice/B1_Bai_Nhanh_Answer.xlsx` (giảng viên), dựng bằng `2_Dataset/_generator/build_b1_bai_nhanh.py`.
 - Checklist kiểm tra máy (Get Data, COM Add-in Power Pivot, 64-bit).
 - Handout 8 tab Ribbon.
 
@@ -803,7 +813,7 @@ MCI Excel/
 |---|---|
 | `Course_Plan.md` | **Tài liệu gốc**: nội dung, thời lượng, cách dạy, phụ lục. Đủ để soạn deck và dạy. |
 | `1_Sessions/B<n>_…/` | Tài liệu từng buổi: kịch bản slide ở gốc thư mục buổi, `Handout/` (handout, checklist), `Practice/` (file thực hành, đáp án). |
-| `1_Sessions/B1_Nen_tang_Excel_Du_lieu/Slide_Script_B1.md` | Kịch bản từng slide của B1 (41 slide): nội dung, ảnh cần chụp, lời giảng, quiz, tài nguyên. Là khuôn mẫu cho B2–B7. |
+| `1_Sessions/B1_Nen_tang_Excel_Du_lieu/Slide_Script_B1.md` | Kịch bản từng slide của B1 (45 slide, phiên bản 4, có 8 slide bài nhanh): nội dung, ảnh cần chụp, lời giảng, quiz, tài nguyên. Là khuôn mẫu cho B2–B7. |
 | `1_Sessions/B2_Ham_va_KPI/Slide_Script_B2.md` | Kịch bản B2 (41 slide, 150 phút); deck, demo, practice, homework, handout B2 dựng bằng `build_b2.py`, `build_slides_b2.py`, `build_docs_b2.py`. |
 | `1_Sessions/B3_PivotTable/Slide_Script_B3.md` | Kịch bản B3 (42 slide, 150 phút); demo, practice, homework dựng bằng `build_b3.py` (PivotTable, Slicer, Timeline, PivotChart ghi bằng `pivot_xml.py`, rồi mở và lưu bằng Excel); deck, handout bằng `build_slides_b3.py`, `build_docs_b3.py`. |
 | `1_Sessions/B4_Power_Query/Slide_Script_B4.md` | Kịch bản B4 (42 slide, 150 phút, bản 1.5), dạy trên file `Practice/` và một file demo `Demo/B4_Demo_Refresh.xlsx` (bản `_HocVien` là file mốc trước Thực hành 1); số liệu, bài về nhà bằng `build_b4_homework.py`; đáp án và file demo có Power Query thật bằng `build_b4.py` / `build_b4.py --demo` (chỉ Windows, Excel qua COM); deck, handout, checklist Thực hành 1 bằng `build_slides_b4.py`, `build_docs_b4.py`, `build_checklist_b4.py`. |
@@ -833,7 +843,7 @@ Nguồn: mục "Câu chuyện cài sẵn trong dữ liệu" của `2_Dataset/REA
 | 6 | Cuối tuần cao hơn khoảng 25% | B3 | B6 | 2 → 5 | Pivot theo Thứ → seasonality 7 trong Forecast Sheet |
 
 **Gợi ý dùng:**
-- Không nói trước đáp án. Câu hỏi mở buổi dẫn tới câu chuyện; câu insight đóng buổi là nơi học viên tự gọi tên nó.
+- Không nói trước đáp án. Câu hỏi mở buổi dẫn tới câu chuyện; học viên tự gọi tên nó trong câu insight của bài tập về nhà (cộng điểm) hoặc ở capstone.
 - Tầng 4 (nên làm gì) chỉ xuất hiện khi có người ra quyết định, nên hầu hết câu chuyện chỉ lên Tầng 4 ở B6. Ví dụ với #4: đề xuất lập target 2026 theo lịch âm cho các tháng quanh Tết.
 - Dataset capstone (B7) nên có 3–4 câu chuyện tương tự, để chấm được C6 (Insight).
 
@@ -932,6 +942,20 @@ Nguồn: mục "Câu chuyện cài sẵn trong dữ liệu" của `2_Dataset/REA
 | (2026-10-03) B5: chụp đủ 19 ảnh deck + 5 ảnh handout, dựng handout (docx + pdf 8 trang), rà soát nhất quán và sửa lỗi: wording hộp Measure (Category Number, Format Percentage), Slide 20 (Pivot bên phải chỉ giữ Sum of Target), Slide 24 (ghi chú dòng Grand Total), Slide 32 (sheet `DoiSoat_B2`), ô Target AOV ở `KPI_Dictionary` (chữ thay vì số) | Đồng bộ kịch bản, deck, demo, đáp án; kịch bản vẫn chờ duyệt |
 | (2026-10-13) B5: sửa kịch bản theo hai lượt rà soát: giới thiệu hai file demo ở Slide 3 và 15; demo GM_Dong (Slide 16) bắt buộc, Pivot đặt ở ô A3 sheet `PV_Loc` có sẵn trong `Demo/B5_Demo_DAX.xlsx`; ALL(Store) chỉ bỏ lọc Store, theo ngành dùng ALL(Product) (Slide 23); lọc ST12 bằng nút lọc Row Labels và PRO TIP like-for-like `Store[Open_Date] < DATE(2024,1,1)` (Slide 28); Revenue YoY % trong KPI dictionary có IF(ISBLANK…) (Slide 30); Slide 32 làm mẫu GETPIVOTDATA trên `Practice/B5_MCI_Mart_Answer.xlsx`, sheet `PV_DoiSoat_B2`; định dạng số cho measure; chân slide ghi đúng nguồn ảnh; `Huong_dan` demo và handout sửa theo | Lời giảng khớp file demo và thao tác Excel thật; không còn đối tượng chưa giới thiệu |
 | (2026-10-10) B4 (kịch bản 1.5, 42 slide): tham số `DataFolder` chuyển từ PRO TIP vào bài chính; thêm file demo `Demo/B4_Demo_Refresh.xlsx`, bản `_HocVien` thay file mốc riêng `Practice/B4_MCI_Mart_Moc_ThucHanh.xlsx` (bỏ); checklist Thực hành 1 viết lại theo kịch bản, dựng bằng script | File đáp án B4 (file khởi đầu B5) dùng `DataFolder` ở mọi nguồn; Refresh tháng 4 cần file ở trạng thái chưa có tháng 4; một file cho cả demo lẫn cứu học viên tụt lại |
+
+## Changelog v4.0 (2026-12-10)
+
+Học viên muốn học Excel nhiều hơn, thấy khóa nặng phần "business". Bản phác: `3_Design_Reviews/Phac_Bai_Nhanh_B1_B2_2026-12-10.md`.
+
+| Thay đổi | Lý do |
+|---|---|
+| Nguyên tắc 1: bỏ câu insight đóng buổi trên lớp; cuối buổi hỏi miệng có con số. Insight chỉ còn ở bài tập về nhà (cộng điểm, không bắt buộc) và capstone. Nguyên tắc 10, 11, Phụ lục F sửa theo | Giảm thời gian viết insight trên lớp |
+| Nguyên tắc 9: thang 5 tầng thành ghi chú cho giảng viên, không dạy trên lớp | Giảm phần khái niệm không phải Excel |
+| Nguyên tắc 12 mới: **bài nhanh** 5–10 phút sau mỗi mục công cụ, file `Practice/B<n>_Bai_Nhanh.xlsx` + `_Answer`, có ô tự kiểm | Học viên luyện Excel ngay sau mỗi phần, tự đối chiếu |
+| B1: bảng thời lượng mới (Phần mở đầu 10 → 5', Giao diện 15 → 10', Phím tắt 15 → 10'; khối thực hành 35' cuối buổi tách thành BN6–BN8; thêm BN1–BN5; quiz + tổng kết 10 → 6'; dự phòng 6'). Kịch bản B1 phiên bản 4, 45 slide | Nguyên tắc 12 |
+| B1: **bỏ Circle Invalid Data**. Lỗi có sẵn (3 ô ST3, 2 ô Quantity âm) tìm bằng nút lọc, đếm lại bằng COUNTIF; Data Validation vẫn dạy để chặn nhập mới. Bài tập về nhà B1 sửa theo | Người dùng chốt 10/12/2026: công cụ không có tác dụng thực tế |
+| B1: mục tiêu thêm hồ sơ chất lượng cột (ROWS, COUNTA, COUNT, COUNTBLANK) và COUNTIF làm ô tự kiểm | Bài nhanh BN5, BN8 |
+| **Chưa sửa, làm khi soạn lại từng buổi:** B2–B6 dòng "Quiz + insight + preview" trong bảng thời lượng; nhãn tầng trên slide, infographic B2–B6; B2 KPI Definition Card (bản phác: chỉ phát mẫu làm tài liệu tra cứu); B7 ôn tập "xếp 6 câu chuyện vào thang 5 tầng"; rubric B7 C6 (Insight) giữ hay thành điểm cộng | Phạm vi lần này chỉ B1 |
 
 ## Style spec (trích từ deck S1 trước khi bị xóa)
 

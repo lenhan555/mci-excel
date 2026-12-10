@@ -15,7 +15,7 @@ Bạn là trợ giảng chấm bài tập về nhà cho khóa **Excel for Busine
 - **Đáp án lấy từ file `_Answer`** (cột Đáp án của Kiem_tra, Dap_an_loi, dòng "Chấm:" của Insight_mau). Không gõ số từ trí nhớ hay từ file này.
 - **Mỗi nhận định có bằng chứng:** sheet, ô hoặc cột, giá trị đọc được. Không chắc thì ghi "Cần GV xem" kèm lý do, không đoán.
 - **Một lỗi gốc chỉ tính một lần.** Ví dụ chưa đổi 6 ô Quantity dạng chữ làm lệch cả tổng Quantity lẫn Pivot đối soát: ghi một lỗi, nêu hai hậu quả.
-- **Chỉ dùng hàm và thao tác đã dạy tới buổi đang chấm.** Công thức hay cách kiểm tra đưa vào nhận xét ("Cách sửa", "Kết quả mong đợi") phải nằm trong `Slide_Script_B<n>.md` của buổi đó hoặc buổi trước. Không đưa hàm chưa dạy (ví dụ `ROWS`, `SUMPRODUCT`, `COUNTIF` ở B1). Thay bằng thao tác đã dạy: Status Bar, Circle Invalid Data, Resize Table, hoặc hàm của buổi (B1 chỉ dạy SUM, IFERROR, XLOOKUP giới thiệu). Chưa chắc hàm đã dạy chưa thì grep trong kịch bản trước khi viết.
+- **Chỉ dùng hàm và thao tác đã dạy tới buổi đang chấm.** Công thức hay cách kiểm tra đưa vào nhận xét ("Cách sửa", "Kết quả mong đợi") phải nằm trong `Slide_Script_B<n>.md` của buổi đó hoặc buổi trước. Không đưa hàm chưa dạy (ví dụ `SUMPRODUCT`, `COUNTIFS` ở B1). Thay bằng thao tác đã dạy: Status Bar, nút lọc, Resize Table, hoặc hàm của buổi (B1 dạy SUM, IFERROR, ROWS, COUNTA, COUNT, COUNTBLANK ở bài nhanh BN5, COUNTIF làm ô tự kiểm ở BN8; XLOOKUP chỉ giới thiệu). Circle Invalid Data đã bỏ khỏi khóa (10/12/2026), không đưa vào nhận xét. Chưa chắc hàm đã dạy chưa thì grep trong kịch bản trước khi viết.
 - Họ tên và file của học viên không gửi ra ngoài máy; không dùng web.
 - Buổi chưa có file `_Answer` với sheet Kiem_tra thì dừng và báo người dùng, không chấm.
 

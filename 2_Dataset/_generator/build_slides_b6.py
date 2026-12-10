@@ -1,6 +1,6 @@
 """Dựng deck Buổi 6: Slide_B6.pptx từ Slide_Script_B6.md, theo style của Slide_B1.pptx (cùng khung với build_slides_b4.py).
 
-- Master, layout, theme và slide bìa lấy từ Slide_B1.pptx (không sửa file B1; chỉ đọc làm khuôn).
+- Master, layout, theme và slide bìa lấy từ Materials/Design/MCI_Deck_Khuon.pptx (chỉ đọc làm khuôn).
 - Chữ trên slide khai báo trong script này, khớp phần "Trên slide" của kịch bản.
 - Speaker notes lấy NGUYÊN VĂN từ kịch bản (Lời giảng, Ghi chú giảng viên), bỏ định dạng markdown,
   nên sửa lời giảng thì sửa Slide_Script_B6.md rồi chạy lại script này.
@@ -23,7 +23,7 @@ from pptx.oxml.ns import qn
 from lxml import etree
 
 ROOT = os.environ.get("MCI_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TEMPLATE = os.path.join(ROOT, "1_Sessions", "B1_Nen_tang_Excel_Du_lieu", "Slide_B1.pptx")
+TEMPLATE = os.path.join(ROOT, "Materials", "Design", "MCI_Deck_Khuon.pptx")   # bản chép khuôn của Slide_B1.pptx cũ (10/12/2026); B1 nay dựng bằng build_slides_b1.py
 B6 = os.path.join(ROOT, "1_Sessions", "B6_Dashboard")
 SCRIPT = os.path.join(B6, "Slide_Script_B6.md")
 OUT = os.path.join(B6, "Slide_B6.pptx")

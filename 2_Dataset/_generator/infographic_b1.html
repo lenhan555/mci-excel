@@ -145,7 +145,6 @@ code { font-family: Consolas, Menlo, "Courier New", monospace; font-size: 0.93em
     <div class="qbox">
       <div class="lbl">Câu hỏi mở buổi</div>
       <div class="q">“Công ty có một file bán hàng. Trước khi phân tích, làm sao biết file này dùng được?”</div>
-      <span class="chip-tier">Tầng 1 — Descriptive</span>
     </div>
   </header>
 
@@ -161,7 +160,7 @@ code { font-family: Consolas, Menlo, "Courier New", monospace; font-size: 0.93em
           <div class="step"><div class="chev"><span class="n">4</span>Phân tích</div><div class="under">Pivot – DAX</div></div>
           <div class="step"><div class="chev"><span class="n">5</span>Trình bày</div><div class="under">Dashboard</div></div>
         </div>
-        <div class="rule">Quy tắc của khóa: mỗi buổi <b>mở bằng một câu hỏi kinh doanh</b> và <b>kết thúc bằng một câu insight</b> bạn tự viết. Đừng nhảy thẳng vào bước 4: câu hỏi sai thì phân tích đẹp đến đâu cũng vô ích.</div>
+        <div class="rule">Mỗi buổi <b>mở bằng một câu hỏi kinh doanh</b>; sau mỗi phần có một <b>bài nhanh</b> 5–10 phút, ô tự kiểm hiện ✔ khi đúng (<code>B1_Bai_Nhanh.xlsx</code>). Đừng nhảy thẳng vào bước 4: câu hỏi sai thì phân tích đẹp đến đâu cũng vô ích.</div>
       </div>
       <div>
         <div class="sec-title">7 viên gạch</div>
@@ -269,8 +268,8 @@ code { font-family: Consolas, Menlo, "Courier New", monospace; font-size: 0.93em
           <li><b>Whole number &gt; 0</b> cho <code>Quantity</code></li>
           <li>Tab <b>Error Alert</b>: thông báo lỗi tiếng Việt</li>
         </ul>
-        <p><span class="tool">Circle Invalid Data</span> khoanh đỏ ô sai <b>đã có sẵn</b>. File case có <b>5 ô</b>: 3 ô <code>ST3</code> và 2 ô Quantity âm.</p>
-        <div class="tip"><span class="tag">TIP</span><span>Sửa xong, chạy lại Circle Invalid Data: không còn ô nào bị khoanh là đạt.</span></div>
+        <p>Ô sai <b>đã có sẵn</b> Validation không báo: tìm bằng <span class="tool">nút lọc</span> của cột. File case có <b>5 ô</b>: 3 ô <code>ST3</code> và 2 ô Quantity âm.</p>
+        <div class="tip"><span class="tag">TIP</span><span>Sửa xong, đếm lại bằng <code>COUNTIF</code>: bằng 0 là đạt.</span></div>
       </section>
     </div>
 
@@ -283,19 +282,19 @@ code { font-family: Consolas, Menlo, "Courier New", monospace; font-size: 0.93em
           <div class="kpi"><div class="v">941.454.000</div><div class="c">Tổng doanh thu Q1/2025 (VNĐ)</div></div>
           <div class="kpi"><div class="v">10.990</div><div class="c">Tổng Quantity</div></div>
           <div class="kpi"><div class="v">100%</div><div class="c">Tổng cột Pct_Share</div></div>
-          <div class="kpi"><div class="v">0</div><div class="c">ô bị khoanh (ban đầu là 5)</div></div>
+          <div class="kpi"><div class="v">0</div><div class="c">ô ST3, Quantity ≤ 0 (ban đầu là 5)</div></div>
           <div class="kpi"><div class="v">0</div><div class="c">ô gộp, dòng tổng, lỗi công thức</div></div>
         </div>
         <p class="note">Chưa khớp? Đầu Buổi 2 lớp phát file khởi đầu (đáp án B1) để bạn theo tiếp.</p>
       </div>
       <div>
-        <div class="sec-title">Câu insight cuối buổi</div>
+        <div class="sec-title">Câu hỏi cuối buổi</div>
         <div class="insight">
-          <p class="s">“File case có <span class="blank"></span> dòng, tôi tìm thấy <span class="blank"></span> loại lỗi dữ liệu. Lỗi nguy hiểm nhất là <span class="blank" style="min-width:120px"></span>, nên nếu không sửa thì <span class="blank" style="min-width:150px"></span>.”</p>
+          <p class="s">“File này giờ dùng được chưa, vì sao?” Trả lời bằng con số kiểm được, không trả lời “chắc là ổn”.</p>
           <div class="three">
-            <div><b>Con số</b><span>bao nhiêu?</span></div>
-            <div><b>Nguyên nhân</b><span>vì sao?</span></div>
-            <div><b>Hàm ý</b><span>vậy thì sao?</span></div>
+            <div><b>Cấu trúc</b><span>Table 6.187 dòng, không dòng tổng</span></div>
+            <div><b>Đối soát</b><span>tổng khớp 941.454.000</span></div>
+            <div><b>Kiểm soát</b><span>ô sai = 0, có Validation</span></div>
           </div>
         </div>
       </div>
@@ -307,7 +306,7 @@ code { font-family: Consolas, Menlo, "Courier New", monospace; font-size: 0.93em
     <div>
       <h4>Trước Buổi 2</h4>
       <ol>
-        <li><b>Bài tập về nhà (bắt buộc):</b> <code>B1_BTVN_MCI_Mart_T4_2025.xlsx</code>. Làm lại đủ quy trình: tidy → Table → Revenue, Pct_Share → Validation → 1 câu insight.</li>
+        <li><b>Bài tập về nhà (bắt buộc):</b> <code>B1_BTVN_MCI_Mart_T4_2025.xlsx</code>. Làm lại đủ quy trình: tidy → Table → Revenue, Pct_Share → tìm ô sai bằng nút lọc → Validation. Chỉ dùng thao tác đã làm trên lớp.</li>
         <li>Nộp tại hocvien.mcivietnam.com, tên file <code>B1_BTVN_&lt;HoTen&gt;.xlsx</code>.</li>
         <li>Đọc handout B1, ôn dấu <code>$</code>, tick “Checklist trước Buổi 2” (mục 11 handout).</li>
       </ol>
@@ -315,7 +314,7 @@ code { font-family: Consolas, Menlo, "Courier New", monospace; font-size: 0.93em
     <div>
       <h4>Buổi 2 sẽ trả lời</h4>
       <p class="bq">“Doanh thu, số đơn, biên lợi nhuận của từng miền tháng này là bao nhiêu?”</p>
-      <p class="tools">Nguyên liệu: <b>tblSales</b> hôm nay + bảng Product · Công cụ: KPI Definition Card, SUMIFS, XLOOKUP</p>
+      <p class="tools">Nguyên liệu: <b>tblSales</b> hôm nay + bảng Product · Công cụ: Dimension / Measure / Grain, SUMIFS, XLOOKUP</p>
     </div>
   </footer>
   <div class="foot"><span>MCI – Magic Code Institute · Excel for Business Intelligence Analyst</span><span>Tóm tắt Buổi 1 · Dữ liệu case MCI Mart</span></div>

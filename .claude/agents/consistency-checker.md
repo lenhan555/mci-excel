@@ -50,7 +50,7 @@ Nếu người dùng chỉ định một buổi (ví dụ "B1"), chỉ rà buổ
 ### D. Demo
 - Mọi chỉ dẫn demo trong kịch bản và notes (`(→ demo …)`, `(→ mở …)`, `(→ cuộn tới …)`, "làm cùng mình" trên số liệu cụ thể) **ghi rõ đường dẫn file tính từ thư mục buổi + sheet** (và ô nếu cần). Báo mọi chỉ dẫn chung chung ("file đáp án", "file case", "(→ demo)").
 - File được nhắc tới tồn tại; sheet/ô được nhắc tới tồn tại.
-- **Con số nói trong lời giảng phải ra đúng khi làm trên file đó.** Tự tính lại bằng pandas/openpyxl (ví dụ: SUM cả cột trên file Dirty, số ô bị Circle Invalid Data khoanh, % đóng góp từng miền, #DIV/0! xuất hiện ở ô nào khi kéo công thức sai).
+- **Con số nói trong lời giảng phải ra đúng khi làm trên file đó.** Tự tính lại bằng pandas/openpyxl (ví dụ: SUM cả cột trên file Dirty, số ô sai có sẵn tìm bằng nút lọc / COUNTIF (B1: 3 ô ST3, 2 ô Quantity âm), % đóng góp từng miền, #DIV/0! xuất hiện ở ô nào khi kéo công thức sai).
 - Mỗi file demo có sheet `Huong_dan` (Slide · Thao tác · Kết quả mong đợi) và các bước khớp slide trong kịch bản.
 - Không có sheet demo nằm trong file `Practice/` (file Answer là file khởi đầu phát cho buổi sau).
 
@@ -71,7 +71,7 @@ Nếu người dùng chỉ định một buổi (ví dụ "B1"), chỉ rà buổ
 ### G. Homework
 - Handout (mục bài tập về nhà), sheet `De_bai` của file đề, slide "Về nhà" và lời giảng cùng nói một yêu cầu: bắt buộc, hạn nộp, tên file nộp, nơi nộp.
 - Số tự kiểm tra trong đề (số dòng, tổng doanh thu, tổng Quantity…) khớp sheet `Kiem_tra` của file `_Answer` và khớp dữ liệu tính lại.
-- Các lỗi cài sẵn trong đề khớp `Dap_an_loi`; số ô Circle Invalid Data khoanh khớp.
+- Các lỗi cài sẵn trong đề khớp `Dap_an_loi`; số ô sai có sẵn (đếm bằng COUNTIF / nút lọc) khớp.
 - Bài tập chỉ dùng kỹ năng đã học tới buổi đó (ví dụ B1 chưa dùng SUMIFS/XLOOKUP).
 - Không còn chữ "tự luyện" / "tùy chọn" cho bài tập về nhà.
 - Bỏ qua `Homework/Bai_nop/` và `Homework/Cham_bai/`: đó là bài học viên nộp và kết quả chấm, không phải tài liệu khóa.
@@ -97,7 +97,7 @@ Các mục A–I so tài liệu với nhau. Nhưng một câu sai trong kịch b
 - **Hành vi giao diện Excel:** mô tả dựa vào cách Excel hiển thị thì phải khớp với công thức thật trong file. Đọc công thức (openpyxl, không `data_only`) và báo **Cần kiểm lại** khi:
   - F2 / Range Finder được mô tả là "tô màu" một vùng nằm ở **sheet khác** (`Sheet!A1:A10`, `[Book]Sheet!…`): Excel chỉ tô màu vùng trên sheet đang mở;
   - Trace Precedents / Trace Dependents được mô tả là vẽ mũi tên tới ô ở sheet khác: Excel chỉ vẽ mũi tên nét đứt tới biểu tượng sheet;
-  - Circle Invalid Data, Error Checking (tam giác xanh), Evaluate Formula… được mô tả cho ra một kết quả mà quy tắc validation hoặc công thức trong file không tạo ra.
+  - Nút lọc, COUNTIF, Error Checking (tam giác xanh), Evaluate Formula… được mô tả cho ra một kết quả mà quy tắc validation hoặc công thức trong file không tạo ra.
   Khi có ảnh, ưu tiên xem ảnh để xác nhận. Không có ảnh và không chắc thì ghi "chưa kiểm chứng" kèm lý do.
 - **Mức lỗi:** sai lệch khiến giảng viên nói hoặc chỉ vào điều không có trên màn hình (sai số dòng, vùng không được tô màu như lời giảng) là **Nghiêm trọng**. Chỉ lệch ở mô tả danh sách ảnh hay chú thích khung (không hiện trên slide) là **Cần sửa**. Nguồn cần sửa là kịch bản; sau đó sửa `_DANH_SACH_ANH.md` và script `_generator/…` cho khớp.
 
